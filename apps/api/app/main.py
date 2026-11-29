@@ -5,9 +5,6 @@
 เอกสาร API:   เปิด /docs (Swagger UI สร้างให้เอง)
 """
 
-import os
-from pathlib import Path
-
 import psycopg
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,7 +13,7 @@ from pydantic import BaseModel
 app = FastAPI(
     title="จีนรู้ใจ API",
     description="Backend ของติวเตอร์เตรียมสอบ HSK 1-2 สำหรับคนไทย — pyBKT · FSRS · Thai-L1 diagnosis",
-    version="0.2.0",
+    version="0.3.0",
 )
 
 app.add_middleware(
@@ -27,19 +24,12 @@ app.add_middleware(
 )
 
 
-def _load_env():
-    env = {}
-    p = Path(__file__).resolve().parent.parent / ".env"
-    if p.exists():
-        for line in p.read_text(encoding="utf-8").splitlines():
-            if "=" in line and not line.strip().startswith("#"):
-                k, v = line.split("=", 1)
-                env[k.strip()] = v.strip()
-    return env
+from . import config
+from .admin import router as admin_router
 
-
-_ENV = _load_env()
-DB_URL = os.environ.get("SUPABASE_DB_URL") or _ENV.get("SUPABASE_DB_URL")
+_ENV = config.ENV
+DB_URL = config.DB_URL
+app.include_router(admin_router)
 
 
 @app.get("/")

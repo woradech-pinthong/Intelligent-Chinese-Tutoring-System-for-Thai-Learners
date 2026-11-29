@@ -27,3 +27,16 @@ uvicorn app.main:app --reload --port 8000
 - ตั้ง secrets ในหน้า Settings → Variables and secrets ของ Space:
   `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_URL`
 - ห้าม commit `.env` — ค่าจริงอยู่ใน HF secrets เท่านั้น
+
+## หลังบ้าน `/admin/*` (เพิ่ม 30 พ.ย. 2569 — ตามนัดอาจารย์รอบ 9)
+ทุกปลายทางต้องส่งหัว `X-Admin-Token: <ADMIN_TOKEN>` (ค่าใน `.env` / Environment ของ Render) — ชั่วคราวจนกว่าจะมีล็อกอิน
+| ปลายทาง | ทำอะไร |
+|---|---|
+| `GET /admin/catalog` | ตัวเลือกหน้าสร้างชุด: ชนิดชุด · หมวด (คำที่ใช้ได้) · รูปแบบข้อ (พร้อมใช้ไหม) |
+| `POST /admin/forms/compose` | ปุ่ม **"เจน"**: `{kind, hsk_level, blueprint:[{item_format, category, item_count}], dry_run}` → ชุด draft มีเลขรัน (code + version) · ข้อทุกข้อลง `items` อ้างรหัสคำ |
+| `POST /admin/forms/prepost` | ปุ่ม **"เจน pre/post"**: หยิบคำทุกหมวด `per_category` ข้อ → ชุด `pretest` (ชุดเดียวใช้ทั้งก่อน-หลัง · ข้อไม่ซ้ำชุดฝึก PL-09) |
+| `POST /admin/forms/import` | นำเข้าไฟล์ข้อสอบที่ AI ร่าง (วัดระดับ/จำลอง): `{name_th, kind, items:[{stem, choices[], answer_index}]}` → ข้อสถานะ **รอตรวจ** + ช้อยส์ลง `item_choice_texts` |
+| `POST /admin/items/{id}/review` | ทีมตรวจข้อ import: approved / rejected (อนุมัติต้องส่ง `approved_by` ของบัญชี approver — trigger RO-03) |
+| `POST /admin/forms/{id}/publish` | ติ๊ก **"เปิดใช้"**: ชุด approved + แช่แข็ง · ฉบับอื่นรหัสเดียวกันถูกพัก · มีข้อรอตรวจ = เปิดไม่ได้ |
+| `GET /admin/forms` · `GET /admin/forms/{id}` | รายการชุด / รายละเอียดชุด (พิมพ์เขียว + ข้อ + เฉลย) |
+ทุก POST รองรับ `"dry_run": true` = ลองดูผลไม่บันทึก · migration ที่ต้องรันก่อน: `20261130000007_admin_compose.sql` (`python scripts/db_migrate.py --apply`)
