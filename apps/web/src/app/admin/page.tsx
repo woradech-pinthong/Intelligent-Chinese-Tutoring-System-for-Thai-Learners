@@ -383,11 +383,12 @@ function FormDetail({ id, fresh, shortages, token, catalog, approvers, onChanged
   useEffect(() => { void load(); }, [load]);
   const act = async (path: string, method = "POST", body?: unknown, after?: () => void) => {
     setBusy(true); setErr(null);
-    try { await api(path, token, { method, body: body ? JSON.stringify(body) : undefined }); await onChanged(); if (method !== "DELETE") await load(); after?.(); }
+    try { await api(path, token, { method, body: body ? JSON.stringify(body) : undefined }); await onChanged(); if (method !== "DELETE" || path.includes("/items/")) await load(); after?.(); }
     catch (ex) { setErr((ex as Error).message); }
     finally { setBusy(false); }
   };
   const pending = items.filter((i) => i.status && i.status !== "approved").length;
+  const editable = form?.status === "draft" && !form.published_at && form.sessions === 0;   // แก้รายข้อได้เฉพาะชุดร่างที่ยังไม่เคยเปิด (PL-09)
   const fmtLabel = (f: string) => catalog.formats.find((x) => x.id === f)?.label ?? f;
   if (!form) return <p className="text-[#555B63]">{err ?? "กำลังโหลด…"}</p>;
   return (
@@ -404,7 +405,7 @@ function FormDetail({ id, fresh, shortages, token, catalog, approvers, onChanged
           {form.status !== "approved" && form.sessions === 0 && <Btn kind="danger" disabled={busy} onClick={() => { if (confirm("ลบชุดนี้และข้อที่สร้างให้ชุดนี้?")) void act(`/admin/forms/${id}`, "DELETE", undefined, onBack); }}>ลบชุด</Btn>}
         </div>
       </div>
-      {fresh && <Notice>สร้างชุดแล้ว — ข้อทั้งหมดถูกบันทึกเป็นแถวในตารางข้อสอบ (items) และผูกเข้าชุดนี้ (form_items) · ตรวจดูแล้วกด “เปิดให้ผู้เรียน” หรือเก็บไว้เป็นร่าง</Notice>}
+      {fresh && <Notice>สร้างชุดแล้ว — ข้อทั้งหมดถูกบันทึกเป็นแถวในตารางข้อสอบ (items) และผูกเข้าชุดนี้ (form_items) · ไม่พอใจข้อไหนกด “สุ่มข้อนี้ใหม่” หรือ “ตัดข้อนี้ออก” ได้ตราบที่ยังเป็นร่าง · ตรวจดูแล้วกด “เปิดให้ผู้เรียน”</Notice>}
       {shortages.length > 0 && <Notice tone="warn">ได้ไม่ครบตามที่ขอ: {shortages.join(" · ")}</Notice>}
       {pending > 0 && (
         <Card className="border-[#F3D9A4] bg-star-soft">
@@ -431,9 +432,17 @@ function FormDetail({ id, fresh, shortages, token, catalog, approvers, onChanged
                 <div className="mt-0.5 font-[family-name:var(--font-sc)] text-lg">{it.stem}</div>
                 {it.audio_path && <audio controls preload="none" src={audioUrl(it.audio_path)} className="mt-1 h-8 w-56" />}
               </div>
-              <ul className="flex flex-wrap gap-2 self-center text-sm">
-                {it.choices.map((c, i) => <li key={i} className={`rounded-lg border px-2.5 py-1 ${c.correct ? "border-correct bg-[#E3F4EB] font-semibold text-[#146C43]" : "border-[#DEDED8]"}`}>{c.label}{c.correct ? " ✓" : ""}</li>)}
-              </ul>
+              <div className="flex flex-col gap-2 self-center">
+                <ul className="flex flex-wrap gap-2 text-sm">
+                  {it.choices.map((c, i) => <li key={i} className={`rounded-lg border px-2.5 py-1 ${c.correct ? "border-correct bg-[#E3F4EB] font-semibold text-[#146C43]" : "border-[#DEDED8]"}`}>{c.label}{c.correct ? " ✓" : ""}</li>)}
+                </ul>
+                {editable && (
+                  <div className="flex flex-wrap gap-2">
+                    {it.format !== "นำเข้า (AI ร่าง)" && <button type="button" disabled={busy} onClick={() => void act(`/admin/forms/${id}/items/${it.id}/regenerate`)} className="text-xs text-ocean-700 underline-offset-2 hover:underline disabled:opacity-40">สุ่มข้อนี้ใหม่</button>}
+                    <button type="button" disabled={busy || items.length <= 1} onClick={() => { if (confirm(`ตัดข้อ ${it.position} ออกจากชุด?`)) void act(`/admin/forms/${id}/items/${it.id}`, "DELETE"); }} className="text-xs text-[#9B3B30] underline-offset-2 hover:underline disabled:opacity-40">ตัดข้อนี้ออก</button>
+                  </div>
+                )}
+              </div>
             </li>
           ))}
         </ol>

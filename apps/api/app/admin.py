@@ -509,3 +509,93 @@ def delete_form(form_id: int):
             cur.execute("delete from public.items where id = any(%s)", (orphan,))  # cascade: item_skills · item_choice_texts
         conn.commit()
     return dict(deleted_form=form_id, deleted_items=len(orphan))
+
+
+# ── แก้รายข้อในชุดที่ยังเป็นร่าง (ตามร่างหน้าของตะวัน: "สร้างใหม่" · "ลบ" ต่อข้อ) ──
+def _format_of(item: dict) -> str | None:
+    """เดารูปแบบข้อจาก module/item_type (ตาราง items ไม่เก็บรูปแบบข้อ — พิมพ์เขียวเก็บ)"""
+    if item["item_type"] == "true_false": return "true_false"
+    if item["item_type"] == "listen_pick_image": return "listen_image"
+    if item["item_type"] == "mcq":
+        return {"listening": "listen_word", "reading": "read_meaning", "vocab": "meaning_hanzi"}.get(item["module"])
+    return None
+
+
+def _draft_form_or_409(cur, form_id: int) -> dict:
+    cur.execute("select id, status, hsk_level, published_at, (select count(*) from public.sessions s where s.form_id = f.id) as n from public.exam_forms f where id = %s", (form_id,))
+    f = cur.fetchone()
+    if not f:
+        raise HTTPException(404, f"ไม่พบชุด id={form_id}")
+    if f["status"] != "draft" or f["published_at"] or f["n"]:
+        raise HTTPException(409, "แก้รายข้อได้เฉพาะชุดที่ยังเป็น 'ร่าง' — ชุดที่เคยเปิดให้ผู้เรียนแล้วถูกแช่แข็ง (PL-09) ให้สร้างฉบับใหม่แทน")
+    return f
+
+
+@router.post("/forms/{form_id}/items/{item_id}/regenerate", dependencies=[Depends(require_admin)])
+def regenerate_item(form_id: int, item_id: int):
+    """สุ่มคำเป้าหมาย/ตัวลวงใหม่เฉพาะข้อนี้ (รูปแบบ+หมวดเดิม · เลขข้อเดิม) — ข้ออื่นในชุดไม่เปลี่ยน · ใช้ได้เฉพาะชุดร่าง · ไม่ใช้กับข้อ import"""
+    with connect() as conn, conn.cursor() as cur:
+        f = _draft_form_or_409(cur, form_id)
+        cur.execute("select i.* from public.items i join public.form_items fi on fi.item_id = i.id where fi.form_id = %s and i.id = %s", (form_id, item_id))
+        it = cur.fetchone()
+        if not it:
+            raise HTTPException(404, f"ข้อ {item_id} ไม่อยู่ในชุด {form_id}")
+        fmt = _format_of(it)
+        if not fmt or it["item_type"] == "imported_mcq":
+            raise HTTPException(409, "ข้อ import สุ่มใหม่ไม่ได้ — แก้ในไฟล์แล้วนำเข้าใหม่")
+        # คำเป้าหมายที่ข้ออื่นในชุดใช้อยู่ → ไม่ซ้ำ
+        cur.execute("select i.answer_key, i.choices from public.items i join public.form_items fi on fi.item_id = i.id where fi.form_id = %s and i.id <> %s", (form_id, item_id))
+        used = set()
+        for r in cur.fetchall():
+            ak = r["answer_key"] or {}
+            if "word_id" in ak: used.add(ak["word_id"])
+            for c in (r["choices"] or []):
+                if c.get("role") == "stem": used.add(c.get("word_id"))
+        old_target = (it["answer_key"] or {}).get("word_id") or next((c.get("word_id") for c in (it["choices"] or []) if c.get("role") == "stem"), None)
+        used.add(old_target)
+        everyone = _words(cur, f["hsk_level"])
+        by_cat: dict[int, list] = {}
+        for w in everyone:
+            by_cat.setdefault(w["category"], []).append(w)
+        pool = by_cat.get(it["category"], []) if it["category"] else everyone
+        need = FORMATS[fmt]["needs"]
+        if need == "audio": pool = [w for w in pool if w["audio_path"]]
+        if need == "image": pool = [w for w in pool if w["image_path"]]
+        rng = random.Random()
+        fresh = [w for w in pool if w["id"] not in used] or [w for w in pool if w["id"] != old_target]
+        new = None
+        for w in rng.sample(fresh, len(fresh)):
+            new = _build_item(rng, fmt, w, by_cat.get(w["category"], []), everyone)
+            if new: break
+        if not new:
+            raise HTTPException(422, "ไม่มีคำในหมวดนี้ให้สุ่มใหม่แล้ว")
+        cur.execute(
+            "update public.items set stem = %s, choices = %s, answer_key = %s, audio_path = %s, category = %s where id = %s",
+            (new["stem"], Jsonb(new["choices"]), Jsonb(new["answer_key"]), new["audio_path"], new["category"], item_id),
+        )
+        conn.commit()
+    return dict(item_id=item_id, item_format=fmt, stem=new["stem"], choices=[c["label"] for c in new["choices"]])
+
+
+@router.delete("/forms/{form_id}/items/{item_id}", dependencies=[Depends(require_admin)])
+def remove_item(form_id: int, item_id: int):
+    """ตัดข้อออกจากชุดร่าง (เลขข้อถัดไปเลื่อนขึ้น) — ข้อที่ไม่ได้อยู่ในชุดอื่น/ไม่มีคำตอบ ถูกลบทิ้งด้วย"""
+    with connect() as conn, conn.cursor() as cur:
+        _draft_form_or_409(cur, form_id)
+        cur.execute("delete from public.form_items where form_id = %s and item_id = %s returning position", (form_id, item_id))
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(404, f"ข้อ {item_id} ไม่อยู่ในชุด {form_id}")
+        cur.execute("select item_id, position from public.form_items where form_id = %s and position > %s order by position", (form_id, row["position"]))
+        for r in cur.fetchall():   # เลื่อนทีละแถวเรียงจากน้อยไปมาก กัน unique (form_id, position) ชน
+            cur.execute("update public.form_items set position = position - 1 where form_id = %s and item_id = %s", (form_id, r["item_id"]))
+        cur.execute(
+            """select not exists (select 1 from public.form_items o where o.item_id = %s)
+                  and not exists (select 1 from public.attempts a where a.item_id = %s) as orphan""", (item_id, item_id))
+        orphan = cur.fetchone()["orphan"]
+        if orphan:
+            cur.execute("delete from public.items where id = %s", (item_id,))
+        cur.execute("update public.exam_forms set item_count = (select count(*) from public.form_items where form_id = %s) where id = %s returning item_count", (form_id, form_id))
+        n = cur.fetchone()["item_count"]
+        conn.commit()
+    return dict(form_id=form_id, removed_item=item_id, item_deleted=orphan, item_count=n)
