@@ -333,7 +333,9 @@ def list_forms():
         cur.execute(
             """select f.id, f.code, f.version, f.name_th, f.kind, f.hsk_level, f.item_count, f.status, f.published_at, f.created_at,
                       (select string_agg(distinct coalesce(b.category::text, 'รวม'), ',') from public.form_blueprints b where b.form_id = f.id) as categories,
-                      (select count(*) from public.sessions s where s.form_id = f.id) as sessions
+                      (select count(*) from public.sessions s where s.form_id = f.id) as sessions,
+                      (select count(*) from public.form_items fi join public.items i on i.id = fi.item_id where fi.form_id = f.id and i.status <> 'approved') as pending_items,
+                      (select count(*) from public.form_items fi join public.items i on i.id = fi.item_id where fi.form_id = f.id and i.item_type = 'imported_mcq') as imported_items
                  from public.exam_forms f order by f.created_at desc, f.id desc"""
         )
         return dict(forms=cur.fetchall())
@@ -445,3 +447,57 @@ def unpublish(form_id: int):
     if not out:
         raise HTTPException(404, f"ไม่พบชุด id={form_id}")
     return out
+
+@router.get("/approvers", dependencies=[Depends(require_admin)])
+def approvers():
+    """บัญชีที่กดอนุมัติข้อได้ (role = approver — RO-03) ไว้ให้หน้าแอดมินเลือกตอน "อนุมัติทุกข้อในชุด" """
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("select id, display_name, role from public.users where role in ('approver','admin') and anonymized_at is null order by role, display_name")
+        return dict(approvers=cur.fetchall())
+
+
+class ApproveAllIn(BaseModel):
+    approved_by: str = Field(description="uuid ของบัญชีผู้ตรวจ (role approver) — trigger RO-03 ตรวจซ้ำฝั่งฐานข้อมูล")
+
+
+@router.post("/forms/{form_id}/approve-all", dependencies=[Depends(require_admin)])
+def approve_all(form_id: int, body: ApproveAllIn):
+    """ทีมตรวจไฟล์ที่ import แล้วกด "อนุมัติทุกข้อในชุด" (ตามร่างหน้าของตะวัน: ตรวจทั้งไฟล์แล้วบันทึกทีเดียว) — ข้อที่ถูกตีกลับ (rejected) ไม่ถูกแตะ"""
+    with connect() as conn, conn.cursor() as cur:
+        try:
+            cur.execute(
+                """update public.items i set status = 'approved', approved_by = %s
+                     from public.form_items fi where fi.item_id = i.id and fi.form_id = %s and i.status = 'pending' returning i.id""",
+                (body.approved_by, form_id),
+            )
+        except psycopg.Error as e:
+            conn.rollback()
+            raise HTTPException(409, "อนุมัติไม่ได้: " + str(e).splitlines()[0])
+        ids = [r["id"] for r in cur.fetchall()]
+        conn.commit()
+    return dict(form_id=form_id, approved=len(ids), item_ids=ids)
+
+
+@router.delete("/forms/{form_id}", dependencies=[Depends(require_admin)])
+def delete_form(form_id: int):
+    """ลบชุดได้เฉพาะชุดที่ยังไม่มีผู้เรียนทำ (ร่าง/พัก และไม่มี sessions) — ชุดที่มีคนทำแล้วใช้ "เลิกใช้" แทน (กติกาตะวัน ①)
+    ข้อที่สร้างให้ชุดนี้และไม่ได้อยู่ในชุดอื่น/ไม่มีคำตอบ ถูกลบไปด้วย (ไม่ทิ้งข้อกำพร้า)"""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("select id, status, (select count(*) from public.sessions s where s.form_id = f.id) as n from public.exam_forms f where id = %s", (form_id,))
+        f = cur.fetchone()
+        if not f:
+            raise HTTPException(404, f"ไม่พบชุด id={form_id}")
+        if f["n"]:
+            raise HTTPException(409, f"ชุดนี้มีผู้เรียนทำแล้ว {f['n']} รอบ — ลบไม่ได้ ใช้ 'เลิกใช้' แทน")
+        cur.execute(
+            """select fi.item_id from public.form_items fi where fi.form_id = %s
+                 and not exists (select 1 from public.form_items o where o.item_id = fi.item_id and o.form_id <> %s)
+                 and not exists (select 1 from public.attempts a where a.item_id = fi.item_id)""",
+            (form_id, form_id),
+        )
+        orphan = [r["item_id"] for r in cur.fetchall()]
+        cur.execute("delete from public.exam_forms where id = %s", (form_id,))   # cascade: form_items · form_blueprints
+        if orphan:
+            cur.execute("delete from public.items where id = any(%s)", (orphan,))  # cascade: item_skills · item_choice_texts
+        conn.commit()
+    return dict(deleted_form=form_id, deleted_items=len(orphan))

@@ -39,4 +39,8 @@ uvicorn app.main:app --reload --port 8000
 | `POST /admin/items/{id}/review` | ทีมตรวจข้อ import: approved / rejected (อนุมัติต้องส่ง `approved_by` ของบัญชี approver — trigger RO-03) |
 | `POST /admin/forms/{id}/publish` | ติ๊ก **"เปิดใช้"**: ชุด approved + แช่แข็ง · ฉบับอื่นรหัสเดียวกันถูกพัก · มีข้อรอตรวจ = เปิดไม่ได้ |
 | `GET /admin/forms` · `GET /admin/forms/{id}` | รายการชุด / รายละเอียดชุด (พิมพ์เขียว + ข้อ + เฉลย) |
+| `GET /admin/approvers` | บัญชีที่อนุมัติข้อได้ (role approver) — ใช้เลือกตอนอนุมัติ |
+| `POST /admin/forms/{id}/approve-all` | ทีมตรวจไฟล์ import แล้วอนุมัติทุกข้อในชุดทีเดียว `{approved_by}` (trigger RO-03 ตรวจซ้ำ) |
+| `DELETE /admin/forms/{id}` | ลบชุดที่ยังไม่มีผู้เรียนทำ (ร่าง/พัก) พร้อมข้อกำพร้าของชุดนั้น — ชุดที่มีคนทำแล้วใช้ unpublish แทน |
+หน้าเว็บที่เรียกใช้: `apps/web/src/app/admin/page.tsx` (เส้นทาง `/admin`) · บัญชีผู้ตรวจสาธิต: `supabase/seed/demo_approver.sql` · ย้อน 0007: `supabase/rollback/down_20261130000007_admin_compose.sql`
 ทุก POST รองรับ `"dry_run": true` = ลองดูผลไม่บันทึก · migration ที่ต้องรันก่อน: `20261130000007_admin_compose.sql` (`python scripts/db_migrate.py --apply`)
