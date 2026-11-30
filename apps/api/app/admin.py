@@ -26,9 +26,11 @@ router = APIRouter(prefix="/admin", tags=["หลังบ้าน"])
 # ── รูปแบบข้อ (ค่าในช่อง items/form_blueprints.item_format) → ทางเดินในโค้ด ──
 FORMATS: dict[str, dict] = {
     "listen_word":   dict(label="ฟังเสียง แล้วเลือกคำที่ได้ยิน",        module="listening", item_type="mcq",               skill="SKILL-LISTEN", needs="audio"),
+    "listen_tone":   dict(label="ฟังเสียง แล้วเลือกพินอินที่ถูก (แยกวรรณยุกต์)", module="listening", item_type="pick_pinyin", skill="SKILL-LISTEN", needs="tone"),
     "read_meaning":  dict(label="อ่านตัวจีน แล้วเลือกคำแปล",             module="reading",   item_type="mcq",               skill="SKILL-READ",   needs=None),
     "meaning_hanzi": dict(label="อ่านคำแปล แล้วเลือกตัวจีน",             module="vocab",     item_type="mcq",               skill="SKILL-READ",   needs=None),
     "true_false":    dict(label="ตัวจีนกับคำแปลตรงกันไหม (จริง/เท็จ)",   module="reading",   item_type="true_false",        skill="SKILL-READ",   needs=None),
+    "word_order":    dict(label="เรียงคำให้เป็นประโยค",                  module="grammar",   item_type="word_order",        skill="SKILL-ORDER",  needs="sentence"),
     "listen_image":  dict(label="ฟังเสียง แล้วเลือกรูป",                 module="listening", item_type="listen_pick_image", skill="SKILL-LISTEN", needs="image"),
 }
 KINDS = {"quiz": "ควิซท้ายหมวด", "practice": "ชุดฝึกในหมวด", "pretest": "แบบทดสอบก่อน-หลังเรียน", "mock": "ข้อสอบจำลอง", "placement": "แบบทดสอบวัดระดับ"}   # ชื่อตามร่างตะวัน
@@ -145,6 +147,106 @@ def _words(cur, level: int) -> list[dict]:
     return cur.fetchall()
 
 
+# ── วรรณยุกต์ (ข้อฟังแยกวรรณยุกต์ — วินิจฉัยจุดผิดคนไทยกลุ่ม TL-TONE) ──
+TONE_MARKS = {"a": "āáǎà", "e": "ēéěè", "i": "īíǐì", "o": "ōóǒò", "u": "ūúǔù", "ü": "ǖǘǚǜ"}
+_MARK = {ch: (base, i + 1) for base, s in TONE_MARKS.items() for i, ch in enumerate(s)}
+
+
+def _syl_tone(s: str) -> tuple[int, int, str | None]:
+    """พยางค์ → (เสียง 0–4, ตำแหน่งตัวที่มีเครื่องหมาย, สระฐาน) · 0 = เสียงเบา"""
+    for i, ch in enumerate(s):
+        if ch in _MARK:
+            b, t = _MARK[ch]
+            return t, i, b
+    return 0, -1, None
+
+
+def _with_tone(s: str, t: int) -> str:
+    _, i, b = _syl_tone(s)
+    return s[:i] + TONE_MARKS[b][t - 1] + s[i + 1:]
+
+
+def _tone_ok(w: dict) -> bool:
+    """ใช้ออกข้อฟังแยกวรรณยุกต์ได้ไหม — ตัดคำที่เสียงจริงไม่ตรงพินอินที่เขียน (变调: 3+3 → 2+3 · 一/不 ในคำหลายพยางค์) ไม่งั้นเฉลยกำกวม"""
+    if not w.get("audio_path"):
+        return False
+    syl = w["pinyin"].split()
+    if any(sum(ch in _MARK for ch in s) > 1 for s in syl):   # พินอินไม่เว้นวรรคต่อพยางค์ → แยกพยางค์ไม่ได้
+        return False
+    tones = [_syl_tone(s)[0] for s in syl]
+    if not any(tones):
+        return False
+    if len(w["hanzi"]) > 1 and any(ch in "一不" for ch in w["hanzi"]):
+        return False
+    if any(a == 3 and b == 3 for a, b in zip(tones, tones[1:])):
+        return False
+    return True
+
+
+def _tone_variants(rng, w: dict) -> list[tuple[str, str | None]] | None:
+    """ตัวลวง 3 ตัว = พินอินเดิมที่เปลี่ยนวรรณยุกต์ 1 พยางค์ · ให้ความสำคัญคู่ 2↔3 ก่อน (จุดผิดคนไทยที่พบบ่อยสุด) → คืน (ป้าย, รหัสหน่วยความรู้ที่ดัก)"""
+    syl = w["pinyin"].split()
+    cands = []
+    for i, s in enumerate(syl):
+        t = _syl_tone(s)[0]
+        if t == 0:
+            continue
+        for nt in (1, 2, 3, 4):
+            if nt == t:
+                continue
+            lab = " ".join(syl[:i] + [_with_tone(s, nt)] + syl[i + 1:])
+            trap = "TL-TONE-T2AS3" if (t, nt) == (2, 3) else "TL-TONE-T3AS2" if (t, nt) == (3, 2) else None
+            cands.append((0 if trap else 1, rng.random(), lab, trap))
+    cands.sort()
+    picked, seen = [], {w["pinyin"]}
+    for _, _, lab, trap in cands:
+        if lab in seen:
+            continue
+        seen.add(lab)
+        picked.append((lab, trap))
+        if len(picked) == 3:
+            break
+    return picked if len(picked) == 3 else None
+
+
+def _sentences(cur) -> list[dict]:
+    """ประโยคที่ทีมอนุมัติแล้ว (ใช้ออกข้อเรียงประโยค) + รหัสคำตามลำดับ"""
+    cur.execute(
+        """select s.id, s.category, s.tokens, s.meaning_th, s.pinyin, sk.code as skill_code,
+                  array(select sw.word_id from public.sentence_words sw where sw.sentence_id = s.id order by sw.position) as word_ids
+             from public.sentences s left join public.skills sk on sk.id = s.skill_id
+            where s.status = 'approved' order by s.id"""
+    )
+    return [s for s in cur.fetchall() if len(s["word_ids"]) == len(s["tokens"]) >= 2]
+
+
+def _build_order_item(rng, s: dict) -> dict | None:
+    """ข้อเรียงประโยค: โจทย์ = คำแปลไทย · ตัวเลือก = คำของประโยคสลับลำดับ (อ้างรหัสคำ) · เฉลย = ลำดับที่ถูก"""
+    pairs = list(zip(s["word_ids"], s["tokens"]))
+    shuf = pairs
+    for _ in range(12):
+        shuf = rng.sample(pairs, len(pairs))
+        if [t for _, t in shuf] != s["tokens"]:
+            break
+    return dict(module="grammar", item_type="word_order", category=s["category"], audio_path=None, stem=s["meaning_th"],
+                choices=[{"word_id": i, "label": tk} for i, tk in shuf], answer_key={"order": s["tokens"], "sentence_id": s["id"]},
+                item_format="word_order", target_id=None, kcs=[s["skill_code"]] if s["skill_code"] else [])
+
+
+def _sync_kcs(cur, item_id: int, answer_key: dict) -> None:
+    """ป้ายหน่วยความรู้จุดผิดคนไทยของข้อ ให้ตรงกับเนื้อข้อปัจจุบัน (หลังสุ่มใหม่/เลิกทำ)"""
+    codes = set((answer_key or {}).get("traps", {}).values())
+    sid = (answer_key or {}).get("sentence_id")
+    if sid:
+        cur.execute("select sk.code from public.sentences s join public.skills sk on sk.id = s.skill_id where s.id = %s", (sid,))
+        r = cur.fetchone()
+        if r:
+            codes.add(r["code"])
+    cur.execute("delete from public.item_skills where item_id = %s and skill_id in (select id from public.skills where type = 'thai_l1')", (item_id,))
+    for c in codes:
+        cur.execute("insert into public.item_skills (item_id, skill_id) select %s, id from public.skills where code = %s on conflict do nothing", (item_id, c))
+
+
 def _next_version(cur, code: str) -> int:
     """เลขฉบับใหม่ = เลขสูงสุดที่เคยใช้กับรหัสนี้ + 1 — จำไว้ในตาราง exam_form_counters จึงไม่ซ้ำแม้ลบชุดกลางทาง"""
     cur.execute(
@@ -226,6 +328,17 @@ def _build_item(rng, fmt: str, target: dict, same_cat: list, everyone: list) -> 
                      {"word_id": shown["id"], "label": shown["meaning_th"], "role": "shown"}],
             answer_key={"answer": shown["id"] == target["id"]},
         )
+    elif fmt == "listen_tone":
+        if not _tone_ok(target):
+            return None
+        v = _tone_variants(rng, target)
+        if not v:
+            return None
+        ch = [{"word_id": target["id"], "label": target["pinyin"]}] + [{"word_id": None, "label": lab} for lab, _ in v]
+        rng.shuffle(ch)
+        traps = {lab: trap for lab, trap in v if trap}
+        row.update(stem="ฟังเสียง แล้วเลือกพินอินที่ถูก", audio_path=target["audio_path"], choices=ch,
+                   answer_key={"word_id": target["id"], "traps": traps}, kcs=sorted(set(traps.values())))
     elif fmt == "listen_image":
         pool_img = [w for w in same_cat if w["image_path"]]
         ds = _distractors(rng, target, pool_img, [w for w in everyone if w["image_path"]], lambda w: w["image_path"])
@@ -246,6 +359,8 @@ def compose_form(cur, spec: ComposeIn) -> dict:
             raise HTTPException(422, f"ไม่รู้จักรูปแบบข้อ '{b.item_format}' — ใช้: {', '.join(FORMATS)}")
     if spec.kind == "placement":
         raise HTTPException(422, "ข้อสอบวัดระดับนำเข้าจากไฟล์เท่านั้น (POST /admin/forms/import)")
+    if spec.kind == "mock" and any(b.item_format == "word_order" for b in spec.blueprint):
+        raise HTTPException(422, "ข้อสอบจำลอง HSK 1 มีแต่ฟังกับอ่าน — ไม่มีข้อเรียงประโยค")
     rule = RULES[spec.kind]
     bp_cats = [b.category for b in spec.blueprint]
     if rule["scope"] == "one":
@@ -281,6 +396,8 @@ def compose_form(cur, spec: ComposeIn) -> dict:
     form_id = cur.fetchone()["id"]
 
     used_targets: set[int] = set()
+    used_sentences: set[int] = set()
+    sentences = _sentences(cur) if any(b.item_format == "word_order" for b in spec.blueprint) else []
     built: list[dict] = []
     shortages: list[str] = []
     for b in spec.blueprint:
@@ -289,7 +406,23 @@ def compose_form(cur, spec: ComposeIn) -> dict:
             "insert into public.form_blueprints (form_id, module, item_format, category, skill_id, item_count) values (%s,%s,%s,%s,%s,%s)",
             (form_id, f["module"], b.item_format, b.category, skills.get(f["skill"]), b.item_count),
         )
+        if b.item_format == "word_order":
+            pool_s = [s for s in sentences if (s["category"] == b.category or not b.category) and s["id"] not in used_sentences]
+            made = 0
+            for s in rng.sample(pool_s, len(pool_s)):
+                if made >= b.item_count:
+                    break
+                item = _build_order_item(rng, s)
+                if item:
+                    built.append(item)
+                    used_sentences.add(s["id"])
+                    made += 1
+            if made < b.item_count:
+                shortages.append(f"{f['label']} หมวด {b.category or 'รวม'}: ขอ {b.item_count} ได้ {made} (ประโยคที่ทีมอนุมัติแล้วไม่พอ)")
+            continue
         pool = by_cat.get(b.category, []) if b.category else everyone
+        if f["needs"] == "tone":
+            pool = [w for w in pool if _tone_ok(w)]
         if f["needs"] == "audio":
             pool = [w for w in pool if w["audio_path"]]
         if f["needs"] == "image":
@@ -323,12 +456,14 @@ def compose_form(cur, spec: ComposeIn) -> dict:
             (it["module"], it["item_type"], it["category"], it["stem"], Jsonb(it["choices"]), Jsonb(it["answer_key"]), it["audio_path"], spec.hsk_level),
         )
         item_id = cur.fetchone()["id"]
-        sk = {skills.get(FORMATS[it["item_format"]]["skill"]), skills.get(f"VOCAB-C{it['category']}")} - {None}
+        sk = ({skills.get(FORMATS[it["item_format"]]["skill"]), skills.get(f"VOCAB-C{it['category']}")} | {skills.get(k) for k in it.get("kcs", [])}) - {None}
         for s in sk:
             cur.execute("insert into public.item_skills (item_id, skill_id) values (%s,%s) on conflict do nothing", (item_id, s))
         cur.execute("insert into public.form_items (form_id, item_id, position) values (%s,%s,%s)", (form_id, item_id, pos))
         ans = it["answer_key"]
-        answer_label = next((c["label"] for c in it["choices"] if c.get("word_id") == ans.get("word_id")), None) if "word_id" in ans else ("จริง" if ans.get("answer") else "เท็จ")
+        answer_label = (" ".join(ans["order"]) if "order" in ans
+                        else next((c["label"] for c in it["choices"] if c.get("word_id") == ans.get("word_id")), None) if "word_id" in ans
+                        else ("จริง" if ans.get("answer") else "เท็จ"))
         preview.append(dict(position=pos, item_id=item_id, item_format=it["item_format"], category=it["category"], stem=it["stem"],
                             audio_path=it["audio_path"], choices=[c["label"] for c in it["choices"]], answer=answer_label))
     cur.execute("update public.exam_forms set item_count = %s where id = %s", (len(built), form_id))
@@ -397,17 +532,31 @@ def catalog():
     with connect() as conn, conn.cursor() as cur:
         cur.execute(
             """select c.id, c.name_th, count(w.id) filter (where w.meaning_th <> '' and (w.th_reviewed or w.review_status='approved')) as words_ready,
-                      count(w.audio_path) as words_with_audio, count(w.image_path) as words_with_image
+                      count(w.audio_path) as words_with_audio, count(w.image_path) as words_with_image,
+                      (select count(*) from public.sentences s where s.category = c.id and s.status = 'approved') as sentences_ready,
+                      (select count(*) from public.sentences s where s.category = c.id and s.status in ('draft','pending')) as sentences_pending
                  from public.categories c left join public.words w on w.category = c.id group by c.id, c.name_th order by c.id"""
         )
         cats = cur.fetchall()
+        tone_ok = {}
+        for w in _words(cur, 1):
+            if _tone_ok(w):
+                tone_ok[w["category"]] = tone_ok.get(w["category"], 0) + 1
+        for c in cats:
+            c["tone_ready"] = tone_ok.get(c["id"], 0)
         cur.execute("select id, code, name_th, type from public.skills where type in ('skill','vocab') order by id")
         skills = cur.fetchall()
     img = sum(c["words_with_image"] for c in cats)
-    fmts = [dict(id=k, label=v["label"], module=v["module"], skill=v["skill"],
-                 available=not (v["needs"] == "image" and img == 0),
-                 note=None if not (v["needs"] == "image" and img == 0) else "ยังไม่มีรูปในคลังคำ (words.image_path ว่างทั้ง 300 คำ)")
-            for k, v in FORMATS.items()]
+    sen = sum(c["sentences_ready"] for c in cats)
+    pend = sum(c["sentences_pending"] for c in cats)
+
+    def avail(v):
+        if v["needs"] == "image" and img == 0:
+            return False, "ยังไม่มีรูปในคลังคำ (words.image_path ว่างทั้ง 300 คำ)"
+        if v["needs"] == "sentence" and sen == 0:
+            return False, f"ยังไม่มีประโยคที่ทีมอนุมัติ (รอตรวจ {pend} ประโยค — ตรวจได้ที่ คลังคำศัพท์ › ประโยค)"
+        return True, None
+    fmts = [dict(id=k, label=v["label"], module=v["module"], skill=v["skill"], available=avail(v)[0], note=avail(v)[1]) for k, v in FORMATS.items()]
     return dict(kinds=[dict(id=k, label=v, **RULES[k]) for k, v in KINDS.items()], categories=cats, formats=fmts, skills=skills, status_th=STATUS_TH)
 
 
@@ -670,6 +819,8 @@ def delete_form(form_id: int):
 def _format_of(item: dict) -> str | None:
     """เดารูปแบบข้อจาก module/item_type (ตาราง items ไม่เก็บรูปแบบข้อ — พิมพ์เขียวเก็บ)"""
     if item["item_type"] == "true_false": return "true_false"
+    if item["item_type"] == "pick_pinyin": return "listen_tone"
+    if item["item_type"] == "word_order": return "word_order"
     if item["item_type"] == "listen_pick_image": return "listen_image"
     if item["item_type"] == "mcq":
         return {"listening": "listen_word", "reading": "read_meaning", "vocab": "meaning_hanzi"}.get(item["module"])
@@ -698,6 +849,20 @@ def regenerate_item(form_id: int, item_id: int):
         fmt = _format_of(it)
         if not fmt or it["item_type"] == "imported_mcq":
             raise HTTPException(409, "ข้อ import สุ่มใหม่ไม่ได้ — แก้ในไฟล์แล้วนำเข้าใหม่")
+        rng = random.Random()
+        if fmt == "word_order":   # ข้อเรียงประโยค → เลือกประโยคอื่นที่อนุมัติแล้วในหมวดเดียวกัน
+            cur.execute("select (i.answer_key->>'sentence_id')::bigint as sid from public.items i join public.form_items fi on fi.item_id = i.id where fi.form_id = %s and i.id <> %s", (form_id, item_id))
+            used_s = {r["sid"] for r in cur.fetchall() if r["sid"]} | {(it["answer_key"] or {}).get("sentence_id")}
+            pool_s = [s for s in _sentences(cur) if s["category"] == it["category"] and s["id"] not in used_s]
+            if not pool_s:
+                raise HTTPException(422, "ไม่มีประโยคอื่นที่ทีมอนุมัติแล้วในหมวดนี้ให้สุ่มใหม่")
+            new = _build_order_item(rng, rng.choice(pool_s))
+            cur.execute("update public.items set stem = %s, choices = %s, answer_key = %s, audio_path = %s, category = %s where id = %s",
+                        (new["stem"], Jsonb(new["choices"]), Jsonb(new["answer_key"]), None, new["category"], item_id))
+            _sync_kcs(cur, item_id, new["answer_key"])
+            conn.commit()
+            previous = dict(stem=it["stem"], choices=it["choices"], answer_key=it["answer_key"], audio_path=it["audio_path"], category=it["category"])
+            return dict(item_id=item_id, item_format=fmt, stem=new["stem"], choices=[c["label"] for c in new["choices"]], previous=previous)
         # คำเป้าหมายที่ข้ออื่นในชุดใช้อยู่ → ไม่ซ้ำ
         cur.execute("select i.answer_key, i.choices from public.items i join public.form_items fi on fi.item_id = i.id where fi.form_id = %s and i.id <> %s", (form_id, item_id))
         used = set()
@@ -715,8 +880,8 @@ def regenerate_item(form_id: int, item_id: int):
         pool = by_cat.get(it["category"], []) if it["category"] else everyone
         need = FORMATS[fmt]["needs"]
         if need == "audio": pool = [w for w in pool if w["audio_path"]]
+        if need == "tone": pool = [w for w in pool if _tone_ok(w)]
         if need == "image": pool = [w for w in pool if w["image_path"]]
-        rng = random.Random()
         fresh = [w for w in pool if w["id"] not in used] or [w for w in pool if w["id"] != old_target]
         new = None
         for w in rng.sample(fresh, len(fresh)):
@@ -728,6 +893,7 @@ def regenerate_item(form_id: int, item_id: int):
             "update public.items set stem = %s, choices = %s, answer_key = %s, audio_path = %s, category = %s where id = %s",
             (new["stem"], Jsonb(new["choices"]), Jsonb(new["answer_key"]), new["audio_path"], new["category"], item_id),
         )
+        _sync_kcs(cur, item_id, new["answer_key"])
         conn.commit()
     previous = dict(stem=it["stem"], choices=it["choices"], answer_key=it["answer_key"], audio_path=it["audio_path"], category=it["category"])
     return dict(item_id=item_id, item_format=fmt, stem=new["stem"], choices=[c["label"] for c in new["choices"]], previous=previous)
@@ -759,6 +925,7 @@ def undo_item(form_id: int, item_id: int, body: UndoItemIn):
             "update public.items set stem = %s, choices = %s, answer_key = %s, audio_path = %s, category = %s where id = %s",
             (body.stem, Jsonb(body.choices), Jsonb(body.answer_key), body.audio_path, body.category, item_id),
         )
+        _sync_kcs(cur, item_id, body.answer_key)
         conn.commit()
     return dict(item_id=item_id, restored=True)
 
@@ -797,3 +964,86 @@ def remove_item(form_id: int, item_id: int):
         n = cur.fetchone()["item_count"]
         conn.commit()
     return dict(form_id=form_id, removed_item=item_id, item_deleted=orphan, item_count=n)
+
+
+# ── คลังประโยค (ทีมตรวจประโยคที่ AI ร่างก่อนใช้ออกข้อเรียงประโยค — CG-01) ──
+@router.get("/sentences", dependencies=[Depends(require_admin)])
+def list_sentences():
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            """select s.id, s.category, s.tokens, s.pinyin, s.meaning_th, s.focus_th, s.status, s.approved_at, s.source_attribution,
+                      sk.code as skill_code, sk.name_th as skill_name, u.display_name as approved_by_name,
+                      (select count(*) from public.items i where i.item_type = 'word_order' and (i.answer_key->>'sentence_id')::bigint = s.id) as used_in_items
+                 from public.sentences s left join public.skills sk on sk.id = s.skill_id left join public.users u on u.id = s.approved_by
+                order by (s.status = 'approved'), s.category nulls first, s.id"""
+        )
+        return dict(sentences=cur.fetchall())
+
+
+class SentenceEditIn(BaseModel):
+    category: Optional[int] = Field(default=None, ge=1, le=5)
+    tokens: Optional[list[str]] = Field(default=None, min_length=2, max_length=12, description="คำเรียงตามลำดับที่ถูก — ทุกคำต้องอยู่ในคลังคำ HSK 1")
+    pinyin: Optional[str] = Field(default=None, max_length=200)
+    meaning_th: Optional[str] = Field(default=None, min_length=1, max_length=200)
+    focus_th: Optional[str] = Field(default=None, max_length=200)
+
+
+@router.patch("/sentences/{sid}", dependencies=[Depends(require_admin)])
+def edit_sentence(sid: int, body: SentenceEditIn):
+    """แก้ประโยคก่อนอนุมัติ (หมวด · คำ · พินอิน · คำแปล · จุดที่ฝึก) — ประโยคที่อนุมัติแล้วต้อง 'ถอนอนุมัติ' ก่อน · ข้อที่ออกไปแล้วไม่เปลี่ยนตาม (แช่แข็งในข้อ)"""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("select id, status from public.sentences where id = %s", (sid,))
+        s = cur.fetchone()
+        if not s:
+            raise HTTPException(404, f"ไม่พบประโยค id={sid}")
+        if s["status"] == "approved":
+            raise HTTPException(409, "ประโยคนี้อนุมัติแล้ว — กด 'ถอนอนุมัติ' ก่อนแก้")
+        fields, vals = [], []
+        if body.tokens is not None:
+            toks = [x.strip() for x in body.tokens if x.strip()]
+            cur.execute("select hanzi, id from public.words where hsk_level = 1 and hanzi = any(%s)", (toks,))
+            ids = dict((r["hanzi"], r["id"]) for r in cur.fetchall())
+            missing = [x for x in toks if x not in ids]
+            if missing:
+                raise HTTPException(422, f"คำนอกคลังคำ HSK 1: {' '.join(missing)} — ใช้ได้เฉพาะคำในคลัง (แยกคำด้วยช่องว่าง)")
+            cur.execute("delete from public.sentence_words where sentence_id = %s", (sid,))
+            for pos, x in enumerate(toks, start=1):
+                cur.execute("insert into public.sentence_words (sentence_id, word_id, position) values (%s,%s,%s)", (sid, ids[x], pos))
+            fields.append("tokens = %s"); vals.append(Jsonb(toks))
+        for k in ("category", "pinyin", "meaning_th", "focus_th"):
+            v = getattr(body, k)
+            if v is not None:
+                fields.append(f"{k} = %s"); vals.append(v.strip() if isinstance(v, str) else v)
+        if fields:
+            cur.execute(f"update public.sentences set {', '.join(fields)} where id = %s", (*vals, sid))
+        conn.commit()
+    return dict(id=sid, updated=len(fields))
+
+
+class SentenceReviewIn(BaseModel):
+    status: Literal["approved", "rejected", "pending"]
+    approved_by: Optional[str] = Field(default=None, description="uuid บัญชีผู้ตรวจ (role approver) — ต้องมีเมื่ออนุมัติ · trigger ตรวจซ้ำ (RO-03)")
+
+
+@router.post("/sentences/{sid}/review", dependencies=[Depends(require_admin)])
+def review_sentence(sid: int, body: SentenceReviewIn):
+    """อนุมัติ / ตีกลับ / ถอนอนุมัติ (กลับเป็นรอตรวจ) — อนุมัติแล้วจึงใช้ออกข้อเรียงประโยคได้"""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("select id, category from public.sentences where id = %s", (sid,))
+        s = cur.fetchone()
+        if not s:
+            raise HTTPException(404, f"ไม่พบประโยค id={sid}")
+        if body.status == "approved":
+            if not body.approved_by:
+                raise HTTPException(422, "เลือกบัญชีผู้ตรวจก่อนอนุมัติ")
+            if not s["category"]:
+                raise HTTPException(422, "ใส่หมวดของประโยคก่อนอนุมัติ")
+        try:
+            cur.execute("update public.sentences set status = %s, approved_by = %s where id = %s returning id, status, approved_at",
+                        (body.status, body.approved_by if body.status == "approved" else None, sid))
+        except psycopg.Error as e:
+            conn.rollback()
+            raise HTTPException(409, "อนุมัติไม่ได้: " + str(e).splitlines()[0])
+        out = cur.fetchone()
+        conn.commit()
+    return out

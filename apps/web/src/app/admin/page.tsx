@@ -19,7 +19,7 @@ type Kind = "quiz" | "practice" | "pretest" | "mock" | "placement";
 type KindRule = { id: Kind; label: string; minutes: number; min: number; scope: "one" | "all"; clock: boolean; exact?: number; listen?: number; pass_pct?: number };
 type Catalog = {
   kinds: KindRule[];
-  categories: { id: number; name_th: string; words_ready: number; words_with_audio: number; words_with_image: number }[];
+  categories: { id: number; name_th: string; words_ready: number; words_with_audio: number; words_with_image: number; sentences_ready: number; sentences_pending: number; tone_ready: number }[];
   formats: { id: string; label: string; module: string; skill: string; available: boolean; note: string | null }[];
 };
 type Status = "draft" | "pending" | "approved" | "closed" | "rejected" | "suspended";
@@ -31,12 +31,16 @@ type FormRow = {
 type BlueprintRow = { id: number; module: string; item_format: string; category: number | null; skill_id: number | null; item_count: number };
 type Approver = { id: string; display_name: string | null; role: string };
 type Choice = { label: string; correct: boolean };
-type ItemView = { position: number; id: number; format: string; category: number | null; stem: string; audio_path: string | null; choices: Choice[]; status: string; imported: boolean };
+type ItemView = { position: number; id: number; format: string; category: number | null; stem: string; audio_path: string | null; choices: Choice[]; status: string; imported: boolean; answerText?: string; traps?: Record<string, string> };
 type FormHead = { id: number; code: string; version: number; name_th: string; kind: Kind; item_count: number; status: string };
 type DetailItem = {
   position: number; id: number; item_type: string; module: string; category: number | null; stem: string; audio_path: string | null; status: string;
-  choices: { word_id?: number; label: string; role?: string }[] | null; answer_key: { word_id?: number; answer?: boolean; position?: number };
+  choices: { word_id?: number | null; label: string; role?: string }[] | null; answer_key: { word_id?: number; answer?: boolean; position?: number; order?: string[]; traps?: Record<string, string> };
   choice_texts: { position: number; text: string; is_correct: boolean }[] | null;
+};
+type Sentence = {
+  id: number; category: number | null; tokens: string[]; pinyin: string; meaning_th: string; focus_th: string | null; status: string; approved_at: string | null;
+  source_attribution: string | null; skill_code: string | null; skill_name: string | null; approved_by_name: string | null; used_in_items: number;
 };
 type Word = { id: number; hanzi: string; pinyin: string; meaning_th: string | null; category: number | null; audio_path: string | null; th_reviewed: boolean; review_status: string | null };
 
@@ -49,12 +53,16 @@ const KIND_DESC: Record<Kind, string> = {
   placement: "แบบทดสอบวัดระดับ — นำเข้าจากไฟล์ที่ให้ AI ร่าง ทีมตรวจก่อนเปิด",
 };
 // จำนวนข้อเริ่มต้นต่อหมวด เมื่อเลือกชนิดชุด (ตามร่างตะวัน: ควิซ/ฝึก ฟัง 4 อ่าน 4 จริงเท็จ 2 · ก่อน-หลัง รวม 20 · จำลอง ฟัง 20 อ่าน 20)
+// ควิซ/ฝึก (ต่อชุด) ตามกฎ QZ-01 ฟัง 4 + อ่าน 4 + เขียน 2: ฟังคำ 2 · ฟังแยกวรรณยุกต์ 2 · อ่านความหมาย 2 · ความหมาย→ตัวจีน 2 · เรียงประโยค 2
+//   (หมวดที่ประโยคอนุมัติยังไม่พอ ใช้จริง/เท็จ 2 แทนเรียงประโยคชั่วคราว) · ก่อน-หลังเรียน หมวดละ 4 · จำลอง หมวดละ ฟัง 4 อ่าน 4 = 40
 const DEFAULT_COUNTS: Record<string, Record<string, number>> = {
-  quiz: { listen_word: 4, read_meaning: 4, true_false: 2 },
-  practice: { listen_word: 4, read_meaning: 4, true_false: 2 },
+  quiz: { listen_word: 2, listen_tone: 2, read_meaning: 2, meaning_hanzi: 2, word_order: 2 },
+  practice: { listen_word: 2, listen_tone: 2, read_meaning: 2, meaning_hanzi: 2, word_order: 2 },
   pretest: { listen_word: 2, read_meaning: 2 },
-  mock: { listen_word: 4, read_meaning: 4 },
+  mock: { listen_word: 2, listen_tone: 2, read_meaning: 2, meaning_hanzi: 2 },
 };
+const moduleTh = (m: string) => (m === "listening" ? "ฟัง" : m === "grammar" ? "เรียงประโยค (เขียน)" : "อ่าน");
+const TRAP_TH: Record<string, string> = { "TL-TONE-T3AS2": "ดักจุดผิดคนไทย: ได้ยินเสียง 3 เป็นเสียง 2", "TL-TONE-T2AS3": "ดักจุดผิดคนไทย: ได้ยินเสียง 2 เป็นเสียง 3" };
 const timeText = (k: KindRule | undefined, s?: number | null) => {
   const min = s ? Math.round(s / 60) : k?.minutes;
   if (!min) return "ไม่จำกัดเวลา";
@@ -93,8 +101,11 @@ function fromDetail(it: DetailItem): ItemView {
   }
   const imported = it.item_type === "imported_mcq";
   const format = imported ? "imported" : it.item_type === "true_false" ? "true_false" : it.item_type === "listen_pick_image" ? "listen_image"
+    : it.item_type === "pick_pinyin" ? "listen_tone" : it.item_type === "word_order" ? "word_order"
     : it.module === "listening" ? "listen_word" : it.module === "vocab" ? "meaning_hanzi" : "read_meaning";
-  return { position: it.position, id: it.id, format, category: it.category, stem: it.stem, audio_path: it.audio_path, choices, status: it.status, imported };
+  if (it.item_type === "word_order") choices = (it.choices ?? []).map((c) => ({ label: c.label, correct: false }));
+  return { position: it.position, id: it.id, format, category: it.category, stem: it.stem, audio_path: it.audio_path, choices, status: it.status, imported,
+    answerText: it.answer_key.order?.join(" "), traps: it.answer_key.traps };
 }
 
 // ---------- ชิ้นส่วน UI เล็ก ๆ ----------
@@ -303,7 +314,7 @@ function Admin({ token, onLogout }: { token: string; onLogout: () => void }) {
               onManyDone={(n, shortages) => { setDirty(false); setCrumb(null); void reload(); setFlash(`สร้างแล้ว ${n} ชุด (หมวดละ 1 ชุด) — เป็นร่างทั้งหมด กด “ดูข้อสอบ” ทีละชุดเพื่อตรวจแล้วเปิดให้ผู้เรียน` + (shortages.length ? ` · ได้ไม่ครบ: ${shortages.join(" · ")}` : "")); setView({ name: "list" }); }}
               onCancel={() => void go({ name: "list" })} />}
             {view.name === "import" && <ImportView token={token} catalog={catalog} onDirty={setDirty} onCrumb={setCrumb} onDone={(id) => { setDirty(false); setCrumb(null); void reload(); setView({ name: "form", id, fresh: true }); }} onCancel={() => void go({ name: "list" })} />}
-            {view.name === "bank" && <WordBank token={token} catalog={catalog} onCrumb={setCrumb} />}
+            {view.name === "bank" && <WordBank token={token} catalog={catalog} approvers={approvers} ask={ask} onChanged={reload} onCrumb={setCrumb} />}
             {view.name === "form" && <FormDetail key={view.id} id={view.id} fresh={!!view.fresh} shortages={view.shortages ?? []} token={token} catalog={catalog} forms={forms} approvers={approvers} ask={ask} onChanged={reload}
               onBack={() => void go({ name: "list" })}
               onCopyNext={(p) => void go({ name: "create", preset: p, key: ++createKey.current })} />}
@@ -454,13 +465,15 @@ function CreateWizard({ preset, catalog, forms, token, onDirty, onCrumb, onDone,
   const [step, setStep] = useState(preset?.step ?? 1);
   const [kind, setKind] = useState<Kind | null>(preset?.kind ?? null);
   const [cats, setCats] = useState<number[]>(preset?.cats ?? []);
-  const [counts, setCounts] = useState<Record<string, number>>(preset?.counts ?? {});
+  const [counts, setCountsRaw] = useState<Record<string, number>>(preset?.counts ?? {});
+  const [touched, setTouched] = useState(!!preset);
+  const setCounts = (fn: (p: Record<string, number>) => Record<string, number>) => { setTouched(true); setCountsRaw(fn); };
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const kinds = catalog.kinds.filter((k) => k.id !== "placement");
-  const formats = catalog.formats.filter((f) => f.available);
   const rule = kind ? kindRule(catalog, kind) : undefined;
+  const formats = catalog.formats.filter((f) => f.available && !(kind === "mock" && f.id === "word_order"));
   const scopeAll = rule?.scope === "all";
   const chosenCats = scopeAll ? catalog.categories.map((c) => c.id) : cats;
   const perCat = formats.reduce((a, f) => a + (counts[f.id] ?? 0), 0);
@@ -468,6 +481,17 @@ function CreateWizard({ preset, catalog, forms, token, onDirty, onCrumb, onDone,
   const total = perCat * chosenCats.length;
   const setTotal = scopeAll ? total : perCat;   // จำนวนข้อต่อ 1 ชุด
   const minReady = Math.min(...chosenCats.map((id) => catalog.categories.find((c) => c.id === id)?.words_ready ?? 0), Infinity);
+  const catOf = (id: number) => catalog.categories.find((c) => c.id === id);
+  const sentShort = chosenCats.filter((id) => (catOf(id)?.sentences_ready ?? 0) < (counts.word_order ?? 0));
+  const toneShort = chosenCats.filter((id) => (catOf(id)?.tone_ready ?? 0) < (counts.listen_tone ?? 0));
+  // ค่าเริ่มต้นตามชนิดชุด — เรียงประโยคเฉพาะเมื่อทุกหมวดที่เลือกมีประโยคที่อนุมัติพอ ไม่งั้นใช้จริง/เท็จแทนชั่วคราว
+  const defaultsFor = (k: Kind, cs: number[]) => {
+    const d = { ...(DEFAULT_COUNTS[k] ?? {}) };
+    if (d.word_order && (!catalog.formats.some((f) => f.id === "word_order" && f.available) || cs.some((id) => (catOf(id)?.sentences_ready ?? 0) < d.word_order))) {
+      d.true_false = (d.true_false ?? 0) + d.word_order; delete d.word_order;
+    }
+    return d;
+  };
   const countProblem = (() => {
     if (!rule) return null;
     if (perCat === 0) return "ยังไม่ได้ใส่จำนวนข้อ";
@@ -477,6 +501,8 @@ function CreateWizard({ preset, catalog, forms, token, onDirty, onCrumb, onDone,
       if (setTotal !== rule.exact || listen !== rule.listen) return `${rule.label}ต้องมี ${rule.exact} ข้อพอดี ฟัง ${rule.listen} อ่าน ${read} (หมวดละ ฟัง ${(rule.listen ?? 0) / 5} อ่าน ${read / 5}) — ตอนนี้ ${setTotal} ข้อ ฟัง ${listen} อ่าน ${setTotal - listen}`;
     }
     if (setTotal < rule.min) return `${rule.label}ต้องมีอย่างน้อย ${rule.min} ข้อต่อชุด — ตอนนี้ ${setTotal} ข้อ`;
+    if (sentShort.length) return `ประโยคที่ทีมอนุมัติแล้วไม่พอ: ${sentShort.map((id) => `หมวด ${id} มี ${catOf(id)?.sentences_ready ?? 0}`).join(" · ")} — ลดข้อเรียงประโยค หรือให้ทีมอนุมัติประโยคที่ คลังคำศัพท์ › ประโยค`;
+    if (toneShort.length) return `คำที่ออกข้อแยกวรรณยุกต์ได้ไม่พอ: ${toneShort.map((id) => `หมวด ${id} มี ${catOf(id)?.tone_ready ?? 0}`).join(" · ")}`;
     if (perCat > minReady) return `เกินจำนวนคำที่ใช้ได้ในหมวดที่เล็กสุด (${minReady} คำ) — ลดจำนวนลง`;
     return null;
   })();
@@ -488,8 +514,13 @@ function CreateWizard({ preset, catalog, forms, token, onDirty, onCrumb, onDone,
 
   const pickKind = (k: Kind) => {
     setKind(k);
-    setCounts({ ...(DEFAULT_COUNTS[k] ?? {}) });
-    if (kindRule(catalog, k)?.scope === "all") setCats([]);
+    const all = kindRule(catalog, k)?.scope === "all";
+    setCountsRaw(defaultsFor(k, all ? catalog.categories.map((c) => c.id) : cats)); setTouched(false);
+    if (all) setCats([]);
+  };
+  const goStep = (n: number) => {
+    if (n === 3 && kind && !touched) setCountsRaw(defaultsFor(kind, chosenCats));   // ปรับค่าเริ่มต้นตามหมวดที่เลือก (ถ้ายังไม่ได้แก้เอง)
+    setStep(n);
   };
   // หมวดที่ "ยังไม่มี" ชุดชนิดนี้ (ปุ่มเลือกทุกหมวดที่ยังไม่มี — ร่างตะวัน)
   const missingCats = kind && !scopeAll ? catalog.categories.map((c) => c.id).filter((c) => !forms.some((f) => f.kind === kind && f.status !== "suspended" && (f.categories ?? "").split(",").includes(String(c)))) : [];
@@ -525,7 +556,7 @@ function CreateWizard({ preset, catalog, forms, token, onDirty, onCrumb, onDone,
           const can = s.n !== step && reachable(s.n);
           return (
             <li key={s.n}>
-              <button type="button" disabled={!can && s.n !== step} onClick={() => { if (can) setStep(s.n); }} aria-current={s.n === step ? "step" : undefined}
+              <button type="button" disabled={!can && s.n !== step} onClick={() => { if (can) goStep(s.n); }} aria-current={s.n === step ? "step" : undefined}
                 className={`min-h-11 rounded-full px-3 py-1 ${s.n === step ? "bg-ocean-700 text-white" : can ? "bg-ocean-100 text-ocean-800 hover:bg-ocean-200" : "bg-[#EEEEEA] text-[#6B7178]"}`}>
                 {s.n} · {s.label}
               </button>
@@ -587,7 +618,13 @@ function CreateWizard({ preset, catalog, forms, token, onDirty, onCrumb, onDone,
           <ul className="divide-y divide-[#EEEEEA]">
             {formats.map((f) => (
               <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div><div className="font-medium">{f.label}</div><div className="text-xs text-[#555B63]">ทักษะ{f.module === "listening" ? "ฟัง" : "อ่าน"}</div></div>
+                <div>
+                  <div className="font-medium">{f.label}</div>
+                  <div className="text-xs text-[#555B63]">ทักษะ{moduleTh(f.module)}
+                    {f.id === "listen_tone" && " · ตัวลวงเป็นวรรณยุกต์ใกล้กัน ติดป้ายจุดผิดคนไทยให้อัตโนมัติ"}
+                    {f.id === "word_order" && ` · ประโยคที่อนุมัติแล้ว ${chosenCats.map((id) => `หมวด ${id}: ${catOf(id)?.sentences_ready ?? 0}`).join(" · ")}`}
+                  </div>
+                </div>
                 <div className="flex items-center gap-2">
                   <Btn label={`ลด ${f.label}`} onClick={() => setCounts((p) => ({ ...p, [f.id]: Math.max(0, (p[f.id] ?? 0) - 1) }))}>−</Btn>
                   <input type="number" min={0} max={30} value={counts[f.id] ?? 0} onChange={(e) => setCounts((p) => ({ ...p, [f.id]: Math.max(0, Math.min(30, Number(e.target.value) || 0)) }))} className="min-h-11 w-16 rounded-lg border border-[#DEDED8] px-2 text-center" aria-label={`จำนวนข้อ ${f.label}`} />
@@ -597,9 +634,12 @@ function CreateWizard({ preset, catalog, forms, token, onDirty, onCrumb, onDone,
             ))}
           </ul>
           {catalog.formats.filter((f) => !f.available).map((f) => <p key={f.id} className="mt-2 text-xs text-[#6B7178]">— {f.label}: ยังเลือกไม่ได้ ({f.note})</p>)}
+          {kind === "mock" && <p className="mt-2 text-xs text-[#6B7178]">— เรียงคำให้เป็นประโยค: ไม่ใช้ในข้อสอบจำลอง (HSK 1 มีแต่ฟังกับอ่าน)</p>}
           <div className="mt-4 flex flex-col gap-2 text-sm">
             <div><Badge tone="blue">{scopeAll ? `${perCat} ข้อ/หมวด × 5 หมวด = ${total} ข้อ` : `${perCat} ข้อต่อชุด${chosenCats.length > 1 ? ` × ${chosenCats.length} ชุด` : ""}`}</Badge></div>
-            {countProblem && <Notice tone="warn">{countProblem}</Notice>}
+            {countProblem && <Notice tone="warn">{countProblem}
+              {sentShort.length > 0 && <button type="button" className="ml-2 font-semibold underline" onClick={() => setCounts((p) => ({ ...p, true_false: (p.true_false ?? 0) + (p.word_order ?? 0), word_order: 0 }))}>ใช้จริง/เท็จแทน</button>}
+            </Notice>}
           </div>
         </Card>
       )}
@@ -624,7 +664,7 @@ function CreateWizard({ preset, catalog, forms, token, onDirty, onCrumb, onDone,
 
       <div className="flex justify-between gap-3">
         <Btn disabled={step === 1} onClick={() => setStep((s) => s - 1)}>ย้อนกลับ</Btn>
-        {step < 4 ? <Btn kind="primary" disabled={!valid[step]} onClick={() => setStep((s) => s + 1)}>ถัดไป</Btn>
+        {step < 4 ? <Btn kind="primary" disabled={!valid[step]} onClick={() => goStep(step + 1)}>ถัดไป</Btn>
           : <Btn kind="primary" disabled={busy || !valid[3]} onClick={() => void create()}>{busy ? "กำลังประกอบชุด…" : scopeAll || chosenCats.length === 1 ? "สร้างชุดจากคลังคำ" : `สร้าง ${chosenCats.length} ชุดจากคลังคำ`}</Btn>}
       </div>
     </div>
@@ -726,13 +766,19 @@ function FormDetail({ id, fresh, shortages, token, catalog, forms, approvers, as
                 <div className="text-sm text-[#6B7178]">{it.position}.</div>
                 <div className="min-w-0">
                   <div className="text-xs text-[#555B63]">{fmtLabel(it.format)}{it.category ? ` · หมวด ${it.category}` : ""}{it.status !== "approved" ? ` · ${STATUS_TH[it.status] ?? it.status}` : ""}</div>
-                  <div className="mt-0.5 break-words font-[family-name:var(--font-sc)] text-lg">{it.stem}</div>
+                  <div className={`mt-0.5 break-words text-lg ${it.format === "word_order" ? "" : "font-[family-name:var(--font-sc)]"}`}>{it.format === "word_order" ? `เรียงคำให้เป็นประโยค: “${it.stem}”` : it.stem}</div>
                   {it.audio_path && <audio controls preload="none" src={audioUrl(it.audio_path)} className="mt-1 h-8 w-56 max-w-full" />}
                 </div>
                 <div className="flex flex-col gap-2 self-center">
                   <ul className="flex flex-wrap gap-2 text-sm">
-                    {it.choices.map((c, i) => <li key={i} className={`rounded-lg border px-2.5 py-1 ${c.correct ? "border-correct bg-[#E3F4EB] font-semibold text-[#146C43]" : "border-[#DEDED8]"}`}>{c.label}{c.correct ? " ✓" : ""}</li>)}
+                    {it.choices.map((c, i) => (
+                      <li key={i} className={`rounded-lg border px-2.5 py-1 ${c.correct ? "border-correct bg-[#E3F4EB] font-semibold text-[#146C43]" : it.traps?.[c.label] ? "border-[#E4C77A] bg-star-soft" : "border-[#DEDED8]"} ${it.format === "word_order" ? "font-[family-name:var(--font-sc)]" : ""}`}>
+                        {c.label}{c.correct ? " ✓" : ""}
+                        {it.traps?.[c.label] && <span className="block text-[11px] font-normal text-star-ink">{TRAP_TH[it.traps[c.label]] ?? it.traps[c.label]}</span>}
+                      </li>
+                    ))}
                   </ul>
+                  {it.answerText && <p className="text-sm text-[#146C43]">เฉลย: <span className="font-semibold font-[family-name:var(--font-sc)]">{it.answerText}</span></p>}
                   {editable && (
                     <div className="flex flex-wrap gap-3">
                       {!it.imported && <button type="button" disabled={busy} onClick={() => void regen(it)} className="min-h-11 text-xs text-ocean-700 underline-offset-2 hover:underline disabled:opacity-40">สุ่มข้อนี้ใหม่</button>}
@@ -973,7 +1019,10 @@ function ImportView({ token, catalog, onDirty, onCrumb, onDone, onCancel }: { to
 
 // ---------- คลังคำศัพท์ (ดูและค้นหาอย่างเดียว) ----------
 const stripTone = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "").toLowerCase();
-function WordBank({ token, catalog, onCrumb }: { token: string; catalog: Catalog; onCrumb: (c: string | null) => void }) {
+function WordBank({ token, catalog, approvers, ask, onChanged, onCrumb }: { token: string; catalog: Catalog; approvers: Approver[]; ask: Ask; onChanged: () => Promise<void>; onCrumb: (c: string | null) => void }) {
+  const [tab, setTab] = useState<"words" | "sentences">("words");
+  const [pendingLocal, setPendingLocal] = useState<number | null>(null);   // ตัวเลขจากรายการประโยคเอง (ตรงกับที่เห็นทันที)
+  const pendingSent = pendingLocal ?? catalog.categories.reduce((a, c) => a + c.sentences_pending, 0);
   const [words, setWords] = useState<Word[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [cat, setCat] = useState(1);
@@ -986,7 +1035,7 @@ function WordBank({ token, catalog, onCrumb }: { token: string; catalog: Catalog
     return () => { alive = false; };
   }, [token]);
   const query = q.trim();
-  useEffect(() => { onCrumb(query ? `ค้นหา “${query}”` : `หมวด ${cat}`); return () => onCrumb(null); }, [cat, query, onCrumb]);
+  useEffect(() => { onCrumb(tab === "sentences" ? "ประโยค" : query ? `ค้นหา “${query}”` : `หมวด ${cat}`); return () => onCrumb(null); }, [cat, query, tab, onCrumb]);
   const rows = useMemo(() => {
     if (!words) return [];
     let r = words;
@@ -1006,6 +1055,13 @@ function WordBank({ token, catalog, onCrumb }: { token: string; catalog: Catalog
         <h1 className="text-2xl font-semibold">คลังคำศัพท์</h1>
         <p className="text-sm text-[#555B63]">รายการคำ HSK 3.0 ระดับ 1 ที่นำเข้าทั้งชุดและทีมตรวจคำแปลแล้ว · ชุดข้อสอบทุกชุดประกอบจากคำในคลังนี้ · หน้านี้ดูและค้นหาได้อย่างเดียว ไม่มีการเพิ่มคำ</p>
       </div>
+      <div role="tablist" aria-label="คลัง" className="flex gap-2 border-b border-[#DEDED8]">
+        {([["words", "คำศัพท์"], ["sentences", `ประโยค${pendingSent ? ` (รอตรวจ ${pendingSent})` : ""}`]] as const).map(([id, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+            className={`-mb-px min-h-11 border-b-2 px-3 text-sm font-medium ${tab === id ? "border-ocean-700 text-ocean-800" : "border-transparent text-[#555B63] hover:text-[#1F2328]"}`}>{label}</button>
+        ))}
+      </div>
+      {tab === "sentences" ? <SentenceBank token={token} catalog={catalog} approvers={approvers} ask={ask} onChanged={onChanged} onCount={setPendingLocal} /> : <>
       {err && <Notice tone="error">{err}</Notice>}
       <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
         {catalog.categories.map((c) => (
@@ -1058,6 +1114,108 @@ function WordBank({ token, catalog, onCrumb }: { token: string; catalog: Catalog
           {show < rows.length && <Btn onClick={() => setShow((s) => s + 25)}>แสดงเพิ่มอีก 25 คำ</Btn>}
         </div>
       )}
+      </>}
+    </div>
+  );
+}
+
+// ---------- คลังประโยค: ทีมตรวจประโยคที่ AI ร่างก่อนใช้ออกข้อเรียงประโยค (CG-01) ----------
+type SentEdit = { id: number; tokens: string; pinyin: string; meaning_th: string; focus_th: string };
+function SentenceBank({ token, catalog, approvers, ask, onChanged, onCount }: { token: string; catalog: Catalog; approvers: Approver[]; ask: Ask; onChanged: () => Promise<void>; onCount: (n: number) => void }) {
+  const [rows, setRows] = useState<Sentence[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState<number | null>(null);
+  const [edit, setEdit] = useState<SentEdit | null>(null);
+  const [approver, setApprover] = useState<string>(approvers.find((a) => a.role === "approver")?.id ?? "");
+  const load = useCallback(async () => {
+    try { setRows((await api<{ sentences: Sentence[] }>("/admin/sentences", token)).sentences); }
+    catch (ex) { setErr((ex as Error).message); }
+  }, [token]);
+  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (rows) onCount(rows.filter((r) => r.status !== "approved").length); }, [rows, onCount]);
+  const run = async (id: number, path: string, method: string, body: unknown) => {
+    setBusy(id); setErr(null);
+    try { await api(path, token, { method, body: JSON.stringify(body) }); await load(); await onChanged(); return true; }
+    catch (ex) { setErr((ex as Error).message); return false; }
+    finally { setBusy(null); }
+  };
+  const catName = (id: number | null) => (id ? `หมวด ${id} · ${catalog.categories.find((c) => c.id === id)?.name_th ?? ""}` : "ยังไม่ได้จัดหมวด");
+  if (!rows) return <p className="text-[#555B63]">{err ?? "กำลังโหลด…"}</p>;
+  const pending = rows.filter((r) => r.status !== "approved").length;
+  return (
+    <div className="flex flex-col gap-4">
+      <Notice>ประโยคที่ AI ร่าง ต้องให้ทีมตรวจก่อน อนุมัติแล้วจึงใช้ออกข้อ <b>เรียงคำให้เป็นประโยค</b> ได้ (กติกา CG-01) · หมวดที่ใส่ไว้เป็นการเดาเบื้องต้นจากคำในประโยค ตรวจแล้วแก้ได้ · ประโยคใช้ได้เฉพาะคำในคลัง HSK 1</Notice>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span>รอตรวจ {pending} · อนุมัติแล้ว {rows.length - pending} ประโยค</span>
+        <span className="mx-1 text-[#C9C9C2]">|</span>
+        <label htmlFor="sapv">ผู้ตรวจ</label>
+        <select id="sapv" value={approver} onChange={(e) => setApprover(e.target.value)} className="min-h-11 rounded-lg border border-[#DEDED8] bg-white px-2">
+          <option value="">— เลือกบัญชีผู้ตรวจ —</option>
+          {approvers.map((x) => <option key={x.id} value={x.id}>{x.display_name ?? x.id} ({x.role})</option>)}
+        </select>
+      </div>
+      {err && <Notice tone="error">{err}</Notice>}
+      <Card className="p-0">
+        <ul className="divide-y divide-[#EEEEEA]">
+          {rows.map((s) => {
+            const approved = s.status === "approved";
+            const b = busy === s.id;
+            return (
+              <li key={s.id} className="flex flex-col gap-2 p-4 md:flex-row md:items-start md:justify-between">
+                {edit?.id === s.id ? (
+                  <div className="flex w-full flex-col gap-2">
+                    <div className="text-sm font-semibold">แก้ประโยค</div>
+                    <label className="text-xs text-[#555B63]" htmlFor={`st${s.id}`}>คำเรียงตามลำดับที่ถูก (แยกคำด้วยช่องว่าง · ต้องเป็นคำในคลัง)</label>
+                    <input id={`st${s.id}`} value={edit.tokens} onChange={(e) => setEdit({ ...edit, tokens: e.target.value })} className="min-h-11 rounded-lg border border-[#DEDED8] px-2 font-[family-name:var(--font-sc)] text-lg" />
+                    <label className="text-xs text-[#555B63]" htmlFor={`sp${s.id}`}>พินอิน</label>
+                    <input id={`sp${s.id}`} value={edit.pinyin} onChange={(e) => setEdit({ ...edit, pinyin: e.target.value })} className="min-h-11 rounded-lg border border-[#DEDED8] px-2" />
+                    <label className="text-xs text-[#555B63]" htmlFor={`sm${s.id}`}>คำแปลไทย (เป็นโจทย์ของข้อ)</label>
+                    <input id={`sm${s.id}`} value={edit.meaning_th} onChange={(e) => setEdit({ ...edit, meaning_th: e.target.value })} className="min-h-11 rounded-lg border border-[#DEDED8] px-2" />
+                    <label className="text-xs text-[#555B63]" htmlFor={`sf${s.id}`}>จุดที่ฝึก</label>
+                    <input id={`sf${s.id}`} value={edit.focus_th} onChange={(e) => setEdit({ ...edit, focus_th: e.target.value })} className="min-h-11 rounded-lg border border-[#DEDED8] px-2" />
+                    <div className="flex gap-2">
+                      <Btn kind="primary" disabled={b} onClick={async () => { if (await run(s.id, `/admin/sentences/${s.id}`, "PATCH", { tokens: edit.tokens.split(/\s+/).filter(Boolean), pinyin: edit.pinyin, meaning_th: edit.meaning_th, focus_th: edit.focus_th })) setEdit(null); }}>บันทึกการแก้</Btn>
+                      <Btn onClick={() => setEdit(null)}>ยกเลิก</Btn>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge tone={approved ? "green" : s.status === "rejected" ? "red" : "amber"}>{approved ? "อนุมัติแล้ว" : s.status === "rejected" ? "ตีกลับ" : "รอตรวจ"}</Badge>
+                        {s.skill_code && <Badge tone="blue">{s.skill_name ?? s.skill_code}</Badge>}
+                        {s.used_in_items > 0 && <span className="text-xs text-[#555B63]">ใช้ออกข้อแล้ว {s.used_in_items} ข้อ</span>}
+                      </div>
+                      <div className="mt-1 flex flex-wrap gap-1.5">{s.tokens.map((x, i) => <span key={i} className="rounded-md border border-[#DEDED8] bg-white px-2 py-0.5 font-[family-name:var(--font-sc)] text-lg">{x}</span>)}</div>
+                      <div className="mt-1 text-sm text-[#555B63]">{s.pinyin}</div>
+                      <div className="text-sm">{s.meaning_th}{s.focus_th ? <span className="text-[#555B63]"> · {s.focus_th}</span> : null}</div>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#555B63]">
+                        <label htmlFor={`sc${s.id}`}>หมวด</label>
+                        <select id={`sc${s.id}`} value={s.category ?? ""} disabled={approved || b} onChange={(e) => void run(s.id, `/admin/sentences/${s.id}`, "PATCH", { category: Number(e.target.value) })} className="min-h-9 rounded-md border border-[#DEDED8] bg-white px-1 disabled:opacity-70">
+                          {!s.category && <option value="">ยังไม่ได้จัดหมวด</option>}
+                          {catalog.categories.map((c) => <option key={c.id} value={c.id}>{catName(c.id)}</option>)}
+                        </select>
+                        {approved && s.approved_by_name && <span>· อนุมัติโดย {s.approved_by_name}</span>}
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 flex-wrap gap-2">
+                      {approved ? (
+                        <Btn disabled={b} onClick={async () => { if (await ask({ text: `ถอนอนุมัติประโยค “${s.tokens.join("")}”? ประโยคจะกลับเป็นรอตรวจ และใช้ออกข้อใหม่ไม่ได้จนกว่าจะอนุมัติอีกครั้ง (ข้อที่ออกไปแล้วไม่เปลี่ยน)`, yes: "ถอนอนุมัติ" })) void run(s.id, `/admin/sentences/${s.id}/review`, "POST", { status: "pending" }); }}>ถอนอนุมัติ</Btn>
+                      ) : (
+                        <>
+                          <Btn disabled={b} onClick={() => setEdit({ id: s.id, tokens: s.tokens.join(" "), pinyin: s.pinyin, meaning_th: s.meaning_th, focus_th: s.focus_th ?? "" })}>แก้</Btn>
+                          <Btn kind="primary" disabled={b || !approver || !s.category} onClick={() => void run(s.id, `/admin/sentences/${s.id}/review`, "POST", { status: "approved", approved_by: approver })}>อนุมัติ</Btn>
+                          {s.status !== "rejected" && <Btn kind="danger" disabled={b} onClick={() => void run(s.id, `/admin/sentences/${s.id}/review`, "POST", { status: "rejected" })}>ตีกลับ</Btn>}
+                        </>
+                      )}
+                    </div>
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Card>
     </div>
   );
 }
