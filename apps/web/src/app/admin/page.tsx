@@ -142,6 +142,7 @@ function Admin({ token, onLogout }: { token: string; onLogout: () => void }) {
   const [approvers, setApprovers] = useState<Approver[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [flash, setFlash] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     setLoading(true); setError(null);
@@ -172,8 +173,9 @@ function Admin({ token, onLogout }: { token: string; onLogout: () => void }) {
       {error && <div className="mb-4"><Notice tone="error">{error} <button className="ml-2 underline" onClick={() => void reload()}>ลองใหม่</button></Notice></div>}
       {loading && !catalog ? <p className="text-[#555B63]">กำลังโหลด…</p> : catalog && (
         <>
+          {view.name === "list" && flash && <div className="mb-4"><Notice>{flash} <button className="ml-2 underline" onClick={() => setFlash(null)}>ปิด</button></Notice></div>}
           {view.name === "list" && <FormList forms={forms} catalog={catalog} token={token} onChanged={reload} onOpen={(id) => setView({ name: "form", id })} />}
-          {view.name === "create" && <CreateWizard catalog={catalog} token={token} onDone={(id, shortages) => { void reload(); setView({ name: "form", id, fresh: true, shortages }); }} onCancel={() => setView({ name: "list" })} />}
+          {view.name === "create" && <CreateWizard catalog={catalog} token={token} onDone={(id, shortages) => { void reload(); setView({ name: "form", id, fresh: true, shortages }); }} onManyDone={(n, shortages) => { void reload(); setFlash(`สร้างแล้ว ${n} ชุด (หมวดละ 1 ชุด) — เป็นร่างทั้งหมด กด “ดูข้อสอบ” ทีละชุดเพื่อตรวจแล้วเปิดให้ผู้เรียน` + (shortages.length ? ` · ได้ไม่ครบ: ${shortages.join(" · ")}` : "")); setView({ name: "list" }); }} onCancel={() => setView({ name: "list" })} />}
           {view.name === "import" && <ImportView token={token} onDone={(id) => { void reload(); setView({ name: "form", id, fresh: true }); }} onCancel={() => setView({ name: "list" })} />}
           {view.name === "form" && <FormDetail id={view.id} fresh={!!view.fresh} shortages={view.shortages ?? []} token={token} catalog={catalog} approvers={approvers} onChanged={reload} onBack={() => setView({ name: "list" })} />}
         </>
@@ -243,7 +245,7 @@ function FormList({ forms, catalog, token, onChanged, onOpen }: { forms: FormRow
 function kindLabel(catalog: Catalog, k: Kind) { return catalog.kinds.find((x) => x.id === k)?.label ?? k; }
 
 // ---------- สร้างชุด 4 ขั้น ----------
-function CreateWizard({ catalog, token, onDone, onCancel }: { catalog: Catalog; token: string; onDone: (id: number, shortages: string[]) => void; onCancel: () => void }) {
+function CreateWizard({ catalog, token, onDone, onManyDone, onCancel }: { catalog: Catalog; token: string; onDone: (id: number, shortages: string[]) => void; onManyDone: (n: number, shortages: string[]) => void; onCancel: () => void }) {
   const [step, setStep] = useState(1);
   const [kind, setKind] = useState<Kind | null>(null);
   const [cats, setCats] = useState<number[]>([]);
@@ -265,11 +267,21 @@ function CreateWizard({ catalog, token, onDone, onCancel }: { catalog: Catalog; 
   const create = async () => {
     if (!kind) return;
     setBusy(true); setErr(null);
-    const blueprint = chosenCats.flatMap((c) => formats.filter((f) => (counts[f.id] ?? 0) > 0).map((f) => ({ item_format: f.id, category: c, item_count: counts[f.id] })));
+    const rowsFor = (cs: number[]) => cs.flatMap((c) => formats.filter((f) => (counts[f.id] ?? 0) > 0).map((f) => ({ item_format: f.id, category: c, item_count: counts[f.id] })));
+    // ชุดทุกหมวด (ก่อน-หลังเรียน/จำลอง) = 1 ชุดรวม · ชุดรายหมวด (ควิซ/ฝึก) = หมวดละ 1 ชุด ตามที่หน้าจอบอก
+    const groups = scopeAll ? [chosenCats] : chosenCats.map((c) => [c]);
+    const made: { id: number; shortages: string[] }[] = [];
     try {
-      const out = await api<{ form: FormHead; shortages: string[] }>("/admin/forms/compose", token, { method: "POST", body: JSON.stringify({ kind, hsk_level: 1, name_th: name.trim() || null, blueprint }) });
-      onDone(out.form.id, out.shortages);
-    } catch (ex) { setErr((ex as Error).message); }
+      for (const cs of groups) {
+        const nm = name.trim() ? (groups.length > 1 ? `${name.trim()} หมวด ${cs[0]}` : name.trim()) : null;
+        const out = await api<{ form: FormHead; shortages: string[] }>("/admin/forms/compose", token, { method: "POST", body: JSON.stringify({ kind, hsk_level: 1, name_th: nm, blueprint: rowsFor(cs) }) });
+        made.push({ id: out.form.id, shortages: out.shortages });
+      }
+      if (made.length === 1) onDone(made[0].id, made[0].shortages);
+      else onManyDone(made.length, made.flatMap((m) => m.shortages));
+    } catch (ex) {
+      setErr((made.length ? `สร้างแล้ว ${made.length} ชุด แล้วสะดุด: ` : "") + (ex as Error).message);
+    }
     finally { setBusy(false); }
   };
 
