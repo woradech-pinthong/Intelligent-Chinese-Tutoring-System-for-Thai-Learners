@@ -25,9 +25,8 @@ v.plRows[0].view(); v = c.renderVals(); console.log('detail', v.itemsTitle, v.it
 // bank flow
 c = new Component({ start: 'bank' }); v = c.renderVals(); console.log('bank words', v.bankWords.length, v.bankHeadSub);
 v.menuItems[0].pick(); v = c.renderVals(); v.startNew(); v = c.renderVals(); console.log('levelCard', v.levelCards[0].desc);
-// result edit flow
-c = new Component({ start: 'resultedit' }); v = c.renderVals(); e = v.items.find(i => i.isEditing); console.log('re note', e.editNote, e.draftChoices.map(d=>d.val).join('/'), e.draftMsg || 'ok');
-e.draftChoices[0].onEdit({ target: { value: 'คำใหม่ทดสอบ' } }); v = c.renderVals(); e = v.items.find(i => i.isEditing); e.saveEdit(); v = c.renderVals();
-console.log(v.itemsTitle, v.items[0].edited, v.items[0].choices.map(x=>x.text).join('/'));
-v.items[0].regen(); v = c.renderVals(); console.log('after regen edited', v.items[0].edited);
-v.items[1].startEdit(); v = c.renderVals(); e = v.items.find(i=>i.isEditing); e.saveEdit(); v = c.renderVals(); console.log('unchanged edit marks edited?', v.items[1].edited); v.save(); v = c.renderVals(); console.log(v.banner);
+// result re-draw flow (v26: items built from the word bank are re-drawn, not retyped)
+c = new Component({ start: 'resultedit' }); v = c.renderVals(); console.log('re undo', v.undoOpen, v.undoText, '| editing?', v.items.some(i => i.isEditing), '| retype button?', v.items.some(i => i.canEditText));
+const h0 = v.items[0].hanzi; v.undoDo(); v = c.renderVals(); console.log('undo brings back the first draw?', v.items[0].hanzi !== h0, '| undo bar closed?', !v.undoOpen);
+v.items[0].regen(); v = c.renderVals(); console.log(v.itemsTitle, '| after regen', v.undoText);
+v.save(); v = c.renderVals(); console.log(v.banner);

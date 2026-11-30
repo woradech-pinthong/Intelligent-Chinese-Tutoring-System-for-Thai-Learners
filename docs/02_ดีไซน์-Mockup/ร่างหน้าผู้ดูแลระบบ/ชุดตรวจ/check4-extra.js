@@ -34,13 +34,13 @@ module.exports = function (Component, ok, html) {
   // 5) edit saved set only when no takers
   [c, v] = V('list'); v.groups[1].rows[0].view(); v = c.renderVals(); ok(v.items.every((i) => !i.showActions) && v.hasLockNote && v.lockNote.includes('14 คน'), 'd5 set with takers locked'); console.log('d5 lock:', v.lockNote);
   v.backFromItems(); v = c.renderVals(); v.groups[0].rows.find((r) => r.name === 'ชุดที่ 2').view(); v = c.renderVals();
-  ok(v.items.length === 20 && v.items.every((i) => !i.showActions) && v.lockNote.startsWith('ทีมอนุมัติชุดนี้แล้ว') && !v.canApprove, 'd5 approved set is locked even without takers'); console.log('d5 approved:', v.lockNote);
-  [c, v] = V('result'); v.save(); v = c.renderVals(); v.viewNew(); v = c.renderVals(); ok(v.items.length === 10 && v.items.every((i) => i.showActions && i.canRegen) && v.canApprove, 'd5 new set waits for review and is editable'); v.items[0].startEdit(); v = c.renderVals(); let e = v.items.find((i) => i.isEditing); e.draftChoices[0].onEdit({ target: { value: 'คำทดสอบ' } }); v = c.renderVals(); e = v.items.find((i) => i.isEditing); e.saveEdit(); v = c.renderVals();
-  ok(v.items[0].edited && v.items[0].choices[0].text === 'คำทดสอบ', 'd5 edit saved into set');
+  ok(v.items.length === 20 && v.items.every((i) => i.showActions && !i.canEditText) && v.lockNote.startsWith('ชุดนี้ยังไม่เคยเปิดให้ผู้เรียน') && !v.canApprove, 'd5 never-opened set: re-draw or remove items, no approval step'); console.log('d5 never opened:', v.lockNote);
+  [c, v] = V('result'); v.save(); v = c.renderVals(); v.viewNew(); v = c.renderVals(); ok(v.items.length === 10 && v.items.every((i) => i.showActions && i.canRegen && !i.canEditText) && !v.canApprove, 'd5 new word-bank set needs no approval, items re-drawn not retyped');
+  let e; v.items[0].startEdit(); v = c.renderVals(); ok(!v.items.some((i) => i.isEditing), 'd5 word-bank items cannot be retyped');
   const h1 = v.items[1].hanzi; v.items[1].regen(); v = c.renderVals(); ok(v.items[1].hanzi !== h1, 'd5 regen one item');
   v.items[2].remove(); v = c.renderVals(); ok(v.items.length === 9, 'd5 remove item'); v.backFromItems(); v = c.renderVals();
-  const r2 = v.groups[1].rows.find((r) => r.name === 'ชุดที่ 3'); ok(r2.meta.includes('9 ข้อ') && r2.needReview && !r2.canOpen && r2.viewText === 'ตรวจและอนุมัติ', 'd5 list count updated, row waits for review'); console.log('d5 row:', r2.meta);
-  r2.view(); v = c.renderVals(); ok(v.items.length === 9 && v.items[0].choices[0].text === 'คำทดสอบ', 'd5 edits persist');
+  const r2 = v.groups[1].rows.find((r) => r.name === 'ชุดที่ 3'); ok(r2.meta.includes('9 ข้อ') && !r2.needReview && r2.canOpen && r2.viewText === 'ดูข้อสอบ', 'd5 list count updated, row can be opened'); console.log('d5 row:', r2.meta);
+  r2.view(); v = c.renderVals(); ok(v.items.length === 9 && v.items[1].hanzi !== h1, 'd5 re-draw and removal persist');
   // placement: editable when no takers, locked otherwise
   [c, v] = V('plretire'); v.plRows[1].view(); v = c.renderVals(); ok(v.items.every((i) => !i.showActions) && v.lockNote.includes('7 คน'), 'd5 placement with takers locked');
   [c, v] = V('plcheck'); while (v.items.some((i) => i.hasProblem)) { v.items.find((i) => i.hasProblem).remove(); v = c.renderVals(); } v.plSave(); v = c.renderVals(); v.plRows[0].view(); v = c.renderVals();

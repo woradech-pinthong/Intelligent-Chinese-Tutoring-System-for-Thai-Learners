@@ -103,4 +103,5 @@ require('./check7-extra.js')(Component, ok, html);
 require('./check8-extra.js')(Component, ok, html);
 require('./check9-extra.js')(Component, ok, html);
 require('./check10-extra.js')(Component, ok, html);
+require('./check11-extra.js')(Component, ok, html);
 console.log(fail ? ('\n' + fail + ' FAILED') : '\nALL PASSED');

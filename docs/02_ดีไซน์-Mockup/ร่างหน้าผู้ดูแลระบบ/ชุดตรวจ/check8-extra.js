@@ -77,7 +77,7 @@ module.exports = function (Component, ok, html) {
     [c, v] = V('plupload'); v.plPickBad(); v = c.renderVals(); q.forEach((f) => f()); q = []; v = c.renderVals(); ok(v.isPlUpload && v.hasPlFileError, 'm6 an undisturbed bad file still shows the error');
     // location bar while something is running
     const T = (x) => x.crumbs.map((k) => k.label).join(' › ');
-    [c, v] = V('step5'); v.startGen(); v = c.renderVals(); ok(T(v) === 'ชุดข้อสอบ › สร้างชุดใหม่ › AI กำลังสร้างข้อสอบ', 'm8 location while generating a set: ' + T(v)); q = [];
+    [c, v] = V('step5'); v.startGen(); v = c.renderVals(); ok(T(v) === 'ชุดข้อสอบ › สร้างชุดใหม่ › กำลังสร้างชุดจากคลังคำ', 'm8 location while generating a set: ' + T(v)); q = [];
     [c, v] = V('plupload'); v.plPick(); v = c.renderVals(); ok(T(v) === 'ชุดข้อสอบ › นำเข้าแบบทดสอบวัดระดับ › กำลังอ่านไฟล์', 'm8 location while reading a file: ' + T(v)); q = [];
   } finally { global.setTimeout = realTimeout; }
 

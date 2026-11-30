@@ -39,7 +39,7 @@ module.exports = function (Component, ok, html) {
   }
   ok(badFmt === 0 && tfTrue > 10 && tfFalse > 10, 'f2 each format has the right question, choices and answer (true ' + tfTrue + ', false ' + tfFalse + ')');
   [c, v] = V('result'); const tf = v.items.find((i) => i.isTf); const rd = v.items.find((i) => i.isRead);
-  ok(!tf.canEditText && tf.showActions && tf.canRegen && rd.canEditText, 'f3 true/false items are regenerated or removed, not retyped'); tf.startEdit(); v = c.renderVals(); ok(!v.items.some((i) => i.isEditing), 'f3 edit does not open on a true/false item');
+  ok(!tf.canEditText && tf.showActions && tf.canRegen && !rd.canEditText && rd.canRegen, 'f3 word-bank items of every format are re-drawn or removed, not retyped (v26)'); tf.startEdit(); v = c.renderVals(); ok(!v.items.some((i) => i.isEditing), 'f3 edit does not open on a true/false item');
   for (const hole of ['it.isRead', 'it.isMeaning', 'it.isTf', 'it.canEditText']) ok(markup.split('{{ ' + hole + ' }}').length === 2, 'f3 markup has ' + hole);
   ok(!markup.includes('บทสนทนา') && !markup.includes('ดูรูป') && markup.includes('กดฟังเสียง แล้วเลือกคำที่ได้ยิน'), 'f3 old format texts gone');
 
@@ -47,8 +47,11 @@ module.exports = function (Component, ok, html) {
   const pickKind = (gi, ci) => { const [cc, vv] = V('step1'); vv.typeGroups[gi].cards[ci].pick(); return [cc, cc.renderVals()]; };
   ok(pickKind(0, 0)[1].total === 10 && pickKind(0, 1)[1].total === 10 && pickKind(1, 0)[1].total === 20 && pickKind(1, 1)[1].total === 40, 'k1 default number of items per kind: 10, 10, 20, 40');
   [c, v] = pickKind(1, 1); ok(v.listenN === 20 && v.readN === 20, 'k1 mock exam starts at 20 listening + 20 reading');
-  v.next(); v = c.renderVals(); v.next(); v = c.renderVals(); v.fmtRows[1].dec(); v = c.renderVals(); ok(v.total === 39 && v.nextDisabled && v.hasNextHint, 'k2 39 items cannot be split evenly, so it is stopped');
-  for (let i = 0; i < 4; i++) { v.fmtRows[1].dec(); v = c.renderVals(); } ok(v.total === 35 && !v.nextDisabled && v.splitLine.endsWith('หมวดละ 7 ข้อ'), 'k2 35 items is fine: 7 per category');
+  v.next(); v = c.renderVals(); v.next(); v = c.renderVals(); v.fmtRows[1].dec(); v = c.renderVals(); ok(v.total === 39 && v.nextDisabled && v.hasNextHint && v.nextHint.includes('40 ข้อพอดี'), 'k2 mock exam must be exactly 40 items (v26): ' + v.nextHint);
+  v.fmtRows[1].inc(); v = c.renderVals(); v.fmtRows[0].dec(); v = c.renderVals(); v.fmtRows[1].inc(); v = c.renderVals(); ok(v.total === 40 && v.listenN === 19 && v.nextDisabled, 'k2 mock exam with 19 listening items is stopped');
+  [c, v] = pickKind(1, 0); v.next(); v = c.renderVals(); v.next(); v = c.renderVals(); for (let i = 0; i < 5; i++) { v.fmtRows[1].dec(); v = c.renderVals(); } ok(v.total === 15 && v.nextDisabled && v.nextHint === 'แบบทดสอบก่อน-หลังเรียนต้องมีอย่างน้อย 20 ข้อ', 'k2 pre/post below 20 items is stopped (v26)');
+  for (let i = 0; i < 20; i++) { v.fmtRows[1].inc(); v = c.renderVals(); } ok(v.total === 35 && !v.nextDisabled && v.splitLine.endsWith('หมวดละ 7 ข้อ'), 'k2 35 items is fine: 7 per category');
+  v.fmtRows[1].inc(); v = c.renderVals(); ok(v.total === 36 && v.nextDisabled && v.nextHint === 'จำนวนข้อรวมต้องหารด้วย 5 ลงตัว', 'k2 36 items cannot be split evenly, so it is stopped'); v.fmtRows[1].dec(); v = c.renderVals();
   v.next(); v = c.renderVals(); v.startGen(); v = c.renderVals(); ok([1, 2, 3, 4, 5].every((k) => v.items.filter((i) => i.cat === k).length === 7), 'k2 generated set has 7 items from every category');
   ok(comp.timeText('quiz') === '15 นาที' && comp.timeText('practice') === '30 นาที ไม่แสดงนาฬิกา' && comp.timeText('prepost') === '35 นาที' && comp.timeText('mock') === '35 นาที', 'k3 exam time per kind as the team decided');
   [c, v] = V('step5'); ok(v.summaryRows.length === 6 && v.summaryRows[5].v === '15 นาที · กำหนดตามชนิดชุด' && v.summaryRows[2].k === 'หมวด', 'k3 summary shows the time');
@@ -58,8 +61,8 @@ module.exports = function (Component, ok, html) {
   // T8 typed values
   [c, v] = V('step4'); v.fmtRows[0].setN({ target: { value: '9999' } }); v = c.renderVals(); ok(v.fmtRows[0].n === 64 && v.total === 70 && v.capText.includes('จึงปรับเป็น 64 ข้อให้แล้ว'), 't8 a too-large number says it was adjusted: ' + v.capText);
   v.fmtRows[0].setN({ target: { value: '๑๒' } }); v = c.renderVals(); ok(v.fmtRows[0].n === 12 && !v.capText.includes('จึงปรับ'), 't8 Thai digits are read, note cleared');
-  [c, v] = V('resultedit'); let e = v.items.find((i) => i.isEditing); e.draftChoices[1].onEdit({ target: { value: '好'.repeat(61) } }); v = c.renderVals(); e = v.items.find((i) => i.isEditing);
-  ok(e.draftInvalid && e.draftMsg === 'ตัวเลือกยาวเกิน 60 ตัวอักษร', 't8 a choice longer than 60 characters is refused');
+  [c, v] = V('plcheck'); v.items[0].startEdit(); v = c.renderVals(); let e = v.items.find((i) => i.isEditing); e.draftChoices[1].onEdit({ target: { value: '好'.repeat(61) } }); v = c.renderVals(); e = v.items.find((i) => i.isEditing);
+  ok(e.draftInvalid && e.draftMsg === 'ตัวเลือกยาวเกิน 60 ตัวอักษร', 't8 a choice longer than 60 characters is refused (imported items are the ones retyped)');
   ok(comp.plProblem({ q: 'ก'.repeat(201), choices: ['a', 'b', 'c', 'd'], correct: 0 }).includes('โจทย์ยาวเกิน 200 ตัวอักษร') && comp.plProblem({ q: 'x', choices: ['a'.repeat(61), 'b', 'c', 'd'], correct: 0 }).includes('ตัวเลือกยาวเกิน 60 ตัวอักษร'), 't8 the same limits apply to an imported file');
 
   // T6 skipping every category says so
@@ -82,15 +85,19 @@ module.exports = function (Component, ok, html) {
   [c, v] = V('list'); v.groups[0].rows[0].askClose(); v = c.renderVals(); ok(v.groups[0].rows[0].closeText.endsWith('ผู้เรียน 20 คนที่ทำชุดนี้ตอนก่อนเรียนยังได้ชุดนี้ตอนหลังเรียน'), 't5 closing the set in use says the 20 learners keep it');
   ok(v.groups[1].rows[1].showDel && v.groups[1].rows[1].delText === 'เลิกใช้', 't5 other kinds can still be retired');
 
-  // review before learners see anything made by AI
+  // v26: team approval applies to imported files (CG-09); sets built from the reviewed word bank are opened after the admin looks (CG-01 covers AI-made content)
   [c, v] = V('result'); v.save(); v = c.renderVals(); r = v.groups[1].rows.find((x) => x.name === 'ชุดที่ 3'); console.log('a1:', v.banner);
-  ok(r.needReview && !r.canOpen && r.showDel && r.delText === 'ลบ' && v.banner === 'บันทึก ควิซท้ายหมวด 1 · ชุดที่ 3 แล้ว ชุดนี้รอทีมอนุมัติ ผู้เรียนจะยังไม่เห็น', 'a1 a new set waits for review');
-  r.doActivate(); v = c.renderVals(); ok(!v.groups[1].rows.find((x) => x.name === 'ชุดที่ 3').active && v.groups[1].rows[0].active, 'a1 a waiting set cannot be opened even if the handler is called');
-  v.viewNew(); v = c.renderVals(); v.askApprove(); v = c.renderVals(); v.askNo(); v = c.renderVals(); ok(v.isItemsView && v.canApprove && !v.askOpen, 'a1 declining keeps it waiting');
-  v.items[0].remove(); v = c.renderVals(); v.askApprove(); v = c.renderVals(); ok(v.askText === 'อนุมัติ ควิซท้ายหมวด 1 · ชุดที่ 3 (9 ข้อ) ใช่ไหม อนุมัติแล้วจะแก้ข้อไม่ได้ และเปิดให้ผู้เรียนได้', 'a1 the question shows what is being approved: ' + v.askText);
-  v.askYes(); v = c.renderVals(); r = v.groups[1].rows.find((x) => x.name === 'ชุดที่ 3'); ok(v.isList && !r.needReview && r.canOpen && r.viewText === 'ดูข้อสอบ' && v.banner === 'อนุมัติ ควิซท้ายหมวด 1 · ชุดที่ 3 แล้ว เปิดให้ผู้เรียนได้', 'a1 approved');
-  r.view(); v = c.renderVals(); ok(!v.canApprove && v.items.every((i) => !i.showActions) && v.itemsSub.includes('ยังไม่เปิด'), 'a1 approved set is locked');
-  [c, v] = V('list'); ok(v.groups.every((g) => g.rows.every((x) => !x.needReview)) && v.groups[1].rows[1].canOpen, 'a1 sample sets are already approved');
+  ok(!r.needReview && r.canOpen && r.showDel && r.delText === 'ลบ' && v.banner === 'บันทึก ควิซท้ายหมวด 1 · ชุดที่ 3 แล้ว ชุดนี้ยังไม่เปิด ผู้เรียนจะเห็นเมื่อกดเปิดให้ผู้เรียน', 'a1 a new word-bank set is ready to open, no approval step');
+  r.askActivate(); v = c.renderVals(); r = v.groups[1].rows.find((x) => x.name === 'ชุดที่ 3'); ok(r.confirmActivate && r.activateText.includes('เปลี่ยนควิซท้ายหมวด 1 จากชุดที่ 1 เป็นชุดที่ 3'), 'a1 opening asks first and names the set it replaces: ' + r.activateText);
+  r.doActivate(); v = c.renderVals(); ok(v.groups[1].rows.find((x) => x.name === 'ชุดที่ 3').active && !v.groups[1].rows[0].active, 'a1 opened, the old one closes');
+  v.groups[1].rows.find((x) => x.name === 'ชุดที่ 3').view(); v = c.renderVals(); ok(!v.canApprove && v.items.every((i) => !i.showActions) && v.lockNote.startsWith('ชุดนี้เปิดให้ผู้เรียนอยู่'), 'a1 open set is locked');
+  [c, v] = V('plcheck'); while (v.items.some((i) => i.hasProblem)) { v.items.find((i) => i.hasProblem).remove(); v = c.renderVals(); } v.plSave(); v = c.renderVals(); r = v.plRows[0];
+  ok(r.needReview && !r.canOpen && r.isAi && v.plBanner.includes('รอทีมอนุมัติ'), 'a1 an imported set waits for review');
+  r.doActivate(); v = c.renderVals(); ok(!v.plRows[0].active, 'a1 a waiting import cannot be opened even if the handler is called');
+  v.plViewNew(); v = c.renderVals(); v.askApprove(); v = c.renderVals(); v.askNo(); v = c.renderVals(); ok(v.isItemsView && v.canApprove && !v.askOpen, 'a1 declining keeps it waiting');
+  v.askApprove(); v = c.renderVals(); ok(v.askText === 'อนุมัติ แบบทดสอบวัดระดับ · ชุดที่ 1 (10 ข้อ) ใช่ไหม อนุมัติแล้วจะแก้ข้อไม่ได้ และเปิดให้ผู้เรียนได้', 'a1 the question shows what is being approved: ' + v.askText);
+  v.askYes(); v = c.renderVals(); ok(v.plRows[0].canOpen && !v.plRows[0].needReview, 'a1 approved import can be opened');
+  [c, v] = V('list'); ok(v.groups.every((g) => g.rows.every((x) => !x.needReview)) && v.groups[1].rows[1].canOpen, 'a1 sample sets are ready');
   ok(markup.split('>รอตรวจ</span>').length === 3 && markup.includes('{{ canApprove }}') && markup.includes('ต้องให้ทีมอนุมัติก่อนเปิด'), 'a1 waiting chips and the approve button are in the markup');
 
 };

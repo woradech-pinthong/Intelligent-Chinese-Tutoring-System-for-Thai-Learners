@@ -18,14 +18,14 @@ module.exports = function (Component, ok, html) {
   ok(hits === 0, 'w no banned words in rendered values');
   ok(!/>ดูข้อ</.test(markup) && (markup.match(/>ดูข้อสอบ</g) || []).length === 2 && markup.includes('{{ viewNewLabel }}') && markup.includes('{{ plViewNewLabel }}') && markup.split('{{ r.viewText }}').length === 3, 'w ดูข้อสอบ: 2 fixed, 4 follow the state');
   ok(markup.includes('>ระบบจัดการข้อสอบ<') && markup.includes('>ผู้ดูแลระบบ<'), 'w header names');
-  ok((markup.match(/เฉลย \(ตัวเลือกที่ 1–4\)/g) || []).length === 4, 'w answer column renamed x4');
+  ok(markup.includes('answer_index') && !markup.includes('เฉลย (ตัวเลือกที่ 1–4)'), 'w import form is JSON: the answer field is answer_index (v26)');
 
-  // AI: set generation is AI
-  [c, v] = V('step5'); v.generate(); c.state.screen = 'generating'; v = c.renderVals(); console.log('ai gen:', v.genTitle, '|', v.genSub);
-  ok(v.genTitle.includes('AI'), 'ai generating text');
-  [c, v] = V('result'); ok(v.itemsAi && v.itemsTitle === 'ควิซท้ายหมวด 1 · ชุดที่ 3', 'ai chip + set name as title'); console.log('result head:', v.itemsTitle, '|', v.itemsSub, '|', v.backLabel);
+  // v26: sets are built from the word bank; only imported files may carry the "AI ร่าง" chip
+  [c, v] = V('step5'); v.generate(); c.state.screen = 'generating'; v = c.renderVals(); console.log('gen:', v.genTitle, '|', v.genSub);
+  ok(!v.genTitle.includes('AI') && v.genTitle.includes('คลังคำ'), 'generating text says word bank, not AI');
+  [c, v] = V('result'); ok(!v.itemsAi && v.itemsTitle === 'ควิซท้ายหมวด 1 · ชุดที่ 3', 'no ai chip on a word-bank set + set name as title'); console.log('result head:', v.itemsTitle, '|', v.itemsSub, '|', v.backLabel);
   [c, v] = V('genfail'); console.log('fail:', v.failTitle, '|', v.failReason, '|', v.failKeepLabel, '|', v.failBackLabel);
-  [c, v] = V('list'); v.groups[1].rows[0].view(); v = c.renderVals(); ok(v.itemsAi, 'ai chip on set detail');
+  [c, v] = V('list'); v.groups[1].rows[0].view(); v = c.renderVals(); ok(!v.itemsAi, 'no ai chip on word-bank set detail');
   [c, v] = V('plcheck'); ok(!v.itemsAi, 'no ai chip on file check (checkbox instead)'); console.log('plcheck head:', v.itemsTitle, '|', v.itemsSub);
   [c, v] = V('plretire'); v.plRows[0].view(); v = c.renderVals(); ok(v.itemsAi && !v.itemsSub.includes('AI'), 'ai chip on placement detail, not in sub'); console.log('pl detail:', v.itemsTitle, '|', v.itemsSub);
 
@@ -46,11 +46,11 @@ module.exports = function (Component, ok, html) {
   [c, v] = V('list'); let r = v.groups[1].rows[1]; ok(r.activateYes === 'เปลี่ยนชุดที่เปิด', 'c switch label');
   r = v.groups[0].rows[1]; ok(r.hasActivateNote && r.activateYesStyle.includes('#1D4FA3'), 'c prepost note separate, normal button'); console.log('c prepost:', r.activateText, '||', r.activateNote);
   [c, v] = V('step4'); v.toList(); v = c.renderVals(); ok(v.askYesLabel === 'ออกจากหน้านี้' && v.askNoLabel === 'อยู่หน้านี้ต่อ', 'c leave labels'); console.log('c ask:', v.askText, '[' + v.askYesLabel + '] [' + v.askNoLabel + ']');
-  [c, v] = V('result'); v.items[0].remove(); v = c.renderVals(); v.regenerate(); v = c.renderVals(); ok(v.askYesLabel === 'สร้างใหม่ทั้งชุด' && v.askNoLabel === 'ยกเลิก', 'c regen labels');
+  [c, v] = V('result'); v.items[0].remove(); v = c.renderVals(); v.regenerate(); v = c.renderVals(); ok(v.askYesLabel === 'สุ่มใหม่ทั้งชุด' && v.askNoLabel === 'ยกเลิก', 'c regen labels');
 
   // items: choices 2x2, short buttons, category chip only for mixed sets
   ok(markup.includes('grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px') && !markup.includes('minmax(150px'), 'i choices 2 columns');
-  ok(/\n แก้\n|\nแก้\n/.test(markup) && markup.includes('\nสร้างใหม่\n') && markup.includes('>ลบ</button>') && !markup.includes('แก้ข้อนี้') && !markup.includes('ลบข้อนี้') && !markup.includes('ข้อนี้ใหม่'), 'i short action labels');
+  ok(/\n แก้\n|\nแก้\n/.test(markup) && markup.includes('\nสุ่มใหม่\n') && markup.includes('>ลบ</button>') && !markup.includes('แก้ข้อนี้') && !markup.includes('ลบข้อนี้') && !markup.includes('ข้อนี้ใหม่'), 'i short action labels');
   [c, v] = V('result'); ok(v.items.every((i) => !i.showCat), 'i no category chip for single-category set');
   [c, v] = V('list'); v.groups[0].rows[0].view(); v = c.renderVals(); ok(v.items.every((i) => i.showCat && /^หมวด [1-5]$/.test(i.catChip)), 'i category chip for mixed set');
   [c, v] = V('plcheck'); ok(v.items.every((i) => !i.showCat) && v.problems[1].text.includes('ไม่ได้ระบุเฉลย'), 'i placement items + problem wording');

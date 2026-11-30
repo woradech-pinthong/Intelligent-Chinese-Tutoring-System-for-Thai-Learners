@@ -28,19 +28,17 @@ module.exports = function (Component, ok, html) {
   v.save(); v = c.renderVals(); ok(v.isResult && v.itemsTitle === 'ควิซท้ายหมวด 4 · ชุดที่ 1' && v.itemsSub.startsWith('ชุดที่ 2 จาก 3'), 'p1 saving moves to the next category');
   v.batchSkip(); v = c.renderVals(); ok(v.isResult && v.itemsTitle === 'ควิซท้ายหมวด 5 · ชุดที่ 1', 'p1 skip moves on without saving');
   v.save(); v = c.renderVals(); console.log('p1 done:', v.banner);
-  ok(v.isList && v.banner === 'บันทึกครบ 2 ชุด ทุกชุดรอทีมอนุมัติ' && !v.batchOn && !v.hasNewId, 'p1 batch ends on the list with a summary');
-  ok(v.groups[3].rows.length === 1 && v.groups[3].rows[0].needReview && !v.groups[3].rows[0].active && v.groups[4].rows.length === 0 && v.groups[5].rows.length === 1 && !v.groups[5].rows[0].active, 'p1 sets landed in the right categories');
+  ok(v.isList && v.banner === 'บันทึกครบ 2 ชุด ทุกชุดยังไม่เปิด กดเปิดให้ผู้เรียนในหมวดที่ต้องการ' && !v.batchOn && !v.hasNewId, 'p1 batch ends on the list with a summary');
+  ok(v.groups[3].rows.length === 1 && !v.groups[3].rows[0].needReview && v.groups[3].rows[0].canOpen && !v.groups[3].rows[0].active && v.groups[4].rows.length === 0 && v.groups[5].rows.length === 1 && !v.groups[5].rows[0].active, 'p1 sets landed in the right categories, ready to open');
   // leaving mid-batch keeps only what is left
   [c, v] = V('step3'); v.catCards[2].pick(); v = c.renderVals(); v.catCards[3].pick(); v = c.renderVals(); v.next(); v = c.renderVals(); v.next(); v = c.renderVals(); v.startGen(); v = c.renderVals(); v.save(); v = c.renderVals();
   ok(v.itemsTitle === 'ควิซท้ายหมวด 4 · ชุดที่ 1', 'p1 second in batch'); v.backFromItems(); v = c.renderVals(); ok(v.isWizard && v.isStep5 && v.summaryRows[2].v.startsWith('หมวด 4 ·') && !v.batchOn, 'p1 going back keeps only the remaining category');
   // single category still behaves as before
   [c, v] = V('step5'); v.startGen(); v = c.renderVals(); ok(v.isResult && !v.batchOn, 'p1 single category is not a batch');
 
-  // 2) note on a set
-  [c, v] = V('result'); ok(v.canNote, 'p2 note field on the result page'); v.setNote({ target: { value: '  ฉบับแก้คำผิด ' } }); v = c.renderVals(); v.save(); v = c.renderVals();
-  const nr = v.groups[1].rows.find((r) => r.name === 'ชุดที่ 3'); ok(nr.hasNote && nr.note === 'ฉบับแก้คำผิด', 'p2 note saved and shown on the row'); nr.view(); v = c.renderVals(); console.log('p2 detail:', v.itemsSub); ok(v.itemsSub.startsWith('ฉบับแก้คำผิด · ') && !v.canNote, 'p2 note on the detail page');
-  [c, v] = V('list'); ok(v.groups[1].rows[1].note === 'ชุดสำรอง' && !v.groups[1].rows[0].hasNote, 'p2 sample note');
-  [c, v] = V('step5'); v.generate(); v = c.renderVals(); ok(v.noteDraft === '', 'p2 note starts empty');
+  // 2) v26: the set note was dropped (not in the rulebook, the real page or the database design)
+  ok(!markup.includes('โน้ต') && !markup.includes('r.note') && !markup.includes('noteDraft') && !html.includes('noteDraft'), 'p2 no note field anywhere');
+  [c, v] = V('result'); ok(!('canNote' in v) && !('setNote' in v), 'p2 no note values');
 
   // 4) word bank as a table
   [c, v] = V('bank'); ok(v.bankRows.length === 25 && v.bankShownText === 'แสดง 25 จาก 70 คำ' && v.bankHasMore, 'p4 first 25 rows');
