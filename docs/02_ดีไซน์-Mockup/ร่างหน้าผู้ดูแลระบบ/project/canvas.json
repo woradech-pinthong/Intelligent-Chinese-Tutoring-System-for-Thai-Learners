@@ -163,6 +163,33 @@
       "w": 1440,
       "x": 3920,
       "y": 0
+    },
+    "Login.dc.html": {
+      "expand": "fill",
+      "h": 760,
+      "is_interactive": true,
+      "title": "เข้าสู่ระบบผู้ดูแล · รหัสไม่ถูก",
+      "w": 1440,
+      "x": 3920,
+      "y": 12400
+    },
+    "LoadFail.dc.html": {
+      "expand": "fill",
+      "h": 760,
+      "is_interactive": true,
+      "title": "โหลดรายการชุดไม่สำเร็จ",
+      "w": 1440,
+      "x": 5440,
+      "y": 12260
+    },
+    "SaveFail.dc.html": {
+      "expand": "fill",
+      "h": 2340,
+      "is_interactive": true,
+      "title": "ผลการสร้างชุด · บันทึกไม่สำเร็จ",
+      "w": 1440,
+      "x": 880,
+      "y": 14500
     }
   },
   "createdOnFiles": {
@@ -199,7 +226,10 @@
     "GenFail.dc.html",
     "PlRetire.dc.html",
     "NavAsk.dc.html",
-    "Handoff.dc.html"
+    "Handoff.dc.html",
+    "Login.dc.html",
+    "LoadFail.dc.html",
+    "SaveFail.dc.html"
   ],
   "pages": [],
   "title": "Design"

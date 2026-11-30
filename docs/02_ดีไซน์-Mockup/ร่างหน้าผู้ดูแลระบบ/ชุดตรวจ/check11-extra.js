@@ -44,4 +44,17 @@ module.exports = function (Component, ok, html) {
   [c, v] = V('list'); v.groups[0].rows.find((r) => r.name === 'ชุดที่ 2').view(); v = c.renderVals(); ok(v.items.every((i) => i.showActions && i.canRegen) && v.itemsSub.includes('ยังไม่เคยเปิด'), 'd1 a never-opened sample set can still be re-drawn');
   v.backFromItems(); v = c.renderVals(); v.groups[0].rows.find((r) => r.name === 'ชุดที่ 2').askActivate(); v = c.renderVals(); v.groups[0].rows.find((r) => r.name === 'ชุดที่ 2').doActivate(); v = c.renderVals();
   v.groups[0].rows.find((r) => r.name === 'ชุดที่ 2').view(); v = c.renderVals(); ok(v.items.every((i) => !i.showActions), 'd1 once opened it is locked');
+
+  // ฉบับที่ 27 · หน้าที่เคยยังไม่ได้ออกแบบ: เข้าสู่ระบบ · โหลดไม่สำเร็จ · บันทึกไม่สำเร็จ · กันกดบันทึกซ้ำ
+  [c, v] = V('login'); ok(v.isLogin && !v.showNav && v.loginErr && !v.loginDisabled && v.loginBtnLabel === 'เข้าสู่ระบบ', 'e1 login page with the wrong-code message, no menu');
+  v.setLoginCode({ target: { value: '' } }); v = c.renderVals(); ok(v.loginDisabled && !v.loginErr, 'e1 an empty code cannot be sent, the message clears when typing');
+  v.setLoginCode({ target: { value: 'abc' } }); v = c.renderVals(); v.doLogin(); v = c.renderVals(); ok(v.isList && v.showNav && !v.isLogin, 'e1 a code lands on the set list');
+  v.logoutPick(); v = c.renderVals(); ok(v.isLogin && v.loginCode === '', 'e1 log out goes back to the login page');
+  [c, v] = V('step4'); v.logoutPick(); v = c.renderVals(); ok(v.isWizard && v.navAskOpen && v.navAskText.startsWith('ออกจากระบบใช่ไหม') && v.navAskYesLabel === 'ออกจากระบบ', 'e1 log out asks first when work is unsaved'); v.navAskYes(); v = c.renderVals(); ok(v.isLogin, 'e1 confirmed log out');
+  [c, v] = V('loadfail'); ok(v.isLoadFail && !v.isList && v.showNav, 'e2 load failure page keeps the menu'); v.loadRetry(); v = c.renderVals(); ok(v.isList && !v.isLoadFail, 'e2 retry shows the list');
+  [c, v] = V('savefail'); ok(v.isResult && v.saveFailOpen && !v.saveDisabled && v.items.length === 10, 'e3 a failed save keeps every item on the page'); v.save(); v = c.renderVals(); ok(v.isList && !v.saveFailOpen && v.banner.startsWith('บันทึก ควิซท้ายหมวด 1 · ชุดที่ 3 แล้ว'), 'e3 saving again works');
+  const realST = global.setTimeout; const q = []; global.setTimeout = (f) => { q.push(f); };
+  [c, v] = V('result'); v.save(); v = c.renderVals(); ok(v.saveDisabled && v.saveLabel === 'กำลังบันทึก…', 'e4 the save button is held while saving'); v.save(); v = c.renderVals(); ok(q.length === 1, 'e4 a second press sends nothing');
+  q.shift()(); v = c.renderVals(); ok(v.isList && v.groups[1].rows.filter((r) => r.name === 'ชุดที่ 3').length === 1, 'e4 then exactly one set is saved');
+  global.setTimeout = realST;
 };

@@ -16,10 +16,10 @@ module.exports = function (Component, ok, html) {
   ok(v.menuItems.every((m) => m.style.includes('min-height: 44px') && m.style.includes('width: 100%')), 'm1 every item is full width, 44 px tall');
   ok(v.mNewStyle.includes('background: #2F6FD6') && v.mSetsStyle === v.menuItems[0].style && v.mSetsCount === '6 ชุด' && v.mBankCount === '300 คำ', 'm1 main-task button and counts');
   ok(V('list', { empty: true })[1].mSetsCount === '0 ชุด' && V('plretire')[1].mSetsCount === '8 ชุด' && V('banksearch')[1].mBankCount === '300 คำ' && !markup.includes('mBankGen'), 'm1 counts follow the data');
-  ok((navBlock.match(/<svg /g) || []).length === 4 && (navBlock.match(/<button /g) || []).length === 6, 'm1 four menu buttons with icons, two answer buttons');
+  ok((navBlock.match(/<svg /g) || []).length === 5 && (navBlock.match(/<button /g) || []).length === 7, 'm1 four menu buttons + log out with icons, two answer buttons');
 
   // exactly one item is marked as the current page, on every start
-  const want = { list: 'sets', retire: 'sets', step1: 'newset', step3: 'newset', step4: 'newset', step5: 'newset', result: 'newset', resultedit: 'newset', genfail: 'newset', navask: 'newset', placement: 'sets', plupload: 'import', plfileerror: 'import', plretire: 'sets', plcheck: 'import', bank: 'bank', banksearch: 'bank' };
+  const want = { list: 'sets', retire: 'sets', step1: 'newset', step3: 'newset', step4: 'newset', step5: 'newset', result: 'newset', resultedit: 'newset', genfail: 'newset', navask: 'newset', placement: 'sets', plupload: 'import', plfileerror: 'import', plretire: 'sets', plcheck: 'import', bank: 'bank', banksearch: 'bank', login: 'sets', loadfail: 'sets', savefail: 'newset' };
   ok(props.start.options.every((st) => st in want) && props.start.options.length === Object.keys(want).length, 'm2 every start has an expected menu item');
   for (const st of props.start.options) {
     [c, v] = V(st);
@@ -88,7 +88,8 @@ module.exports = function (Component, ok, html) {
     step1: N + 'ขั้น 1 จาก 4 · ชนิดชุด', step3: N + 'ขั้น 2 จาก 4 · หมวด', step4: N + 'ขั้น 3 จาก 4 · จำนวนข้อ', navask: N + 'ขั้น 3 จาก 4 · จำนวนข้อ', step5: N + 'ขั้น 4 จาก 4 · สรุปและสร้าง',
     result: N + 'ควิซท้ายหมวด 1 · ชุดที่ 3', resultedit: N + 'ควิซท้ายหมวด 1 · ชุดที่ 3', genfail: N + 'สร้างข้อสอบไม่สำเร็จ',
     plupload: 'ชุดข้อสอบ › นำเข้าแบบทดสอบวัดระดับ', plfileerror: 'ชุดข้อสอบ › นำเข้าแบบทดสอบวัดระดับ', plcheck: 'ชุดข้อสอบ › นำเข้าแบบทดสอบวัดระดับ › ตรวจไฟล์ก่อนบันทึก',
-    bank: 'คลังคำศัพท์', banksearch: 'คลังคำศัพท์'
+    bank: 'คลังคำศัพท์', banksearch: 'คลังคำศัพท์',
+    login: 'ชุดข้อสอบ', loadfail: 'ชุดข้อสอบ', savefail: N + 'ควิซท้ายหมวด 1 · ชุดที่ 3'
   };
   for (const st of props.start.options) {
     [c, v] = V(st);
@@ -116,7 +117,7 @@ module.exports = function (Component, ok, html) {
 
   // markup: one menu, to the left of the page, old header links gone
   ok((markup.match(/aria-label="เมนูหลัก"/g) || []).length === 1 && markup.indexOf('aria-label="เมนูหลัก"') < markup.indexOf('<header ') && markup.indexOf('</header>') < markup.indexOf('<main '), 'm7 menu first, then the location bar, then the page');
-  ok(markup.includes('background: linear-gradient(to right, #17305C 0, #17305C 248px, #F6F6F3 248px)') && markup.includes('width: 248px; box-sizing: border-box; padding: 20px 14px 24px; background: #17305C'), 'm7 the band behind the menu matches the menu');
+  ok(V('list')[1].rootStyle.includes('background: linear-gradient(to right, #17305C 0, #17305C 248px, #F6F6F3 248px)') && V('login')[1].rootStyle.includes('background: #F6F6F3') && markup.includes('width: 248px; box-sizing: border-box; padding: 20px 14px 24px; background: #17305C'), 'm7 the band behind the menu matches the menu (no band on the login page)');
   ok(!html.includes('navItems') && !html.includes('navOn') && markup.includes('width: 248px') && props.$preview.width === 1440, 'm7 old links removed, frame is 1440 wide');
   ok(markup.includes('<main style="max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px;'), 'm7 page column keeps its width');
 };

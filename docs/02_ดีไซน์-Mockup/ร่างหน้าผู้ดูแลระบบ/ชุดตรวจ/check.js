@@ -23,7 +23,7 @@ for (const st of starts) {
   const v = c.renderVals();
   const missing = [...holes].filter((h) => !loopVars.has(h) && !(h in v) && h !== 'true' && h !== 'false');
   ok(missing.length === 0, st + ' missing holes: ' + missing.join(','));
-  const flags = ['isList', 'isWizard', 'isGenerating', 'isGenFail', 'isItemsView', 'isPlUpload', 'isBankList'].filter((k) => v[k]);
+  const flags = ['isList', 'isWizard', 'isGenerating', 'isGenFail', 'isItemsView', 'isPlUpload', 'isBankList', 'isLogin', 'isLoadFail'].filter((k) => v[k]);
   ok(flags.length === 1, st + ' screen flags: ' + flags.join(','));
   console.log(st.padEnd(12), flags.join(','));
 }

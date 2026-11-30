@@ -11,8 +11,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500&amp;display=swap">
 <style>body{margin:0;background:linear-gradient(to right, #17305C 0, #17305C 248px, #F6F6F3 248px)}</style>
 </helmet>
-<div style="min-height: 100%; display: flex; align-items: stretch; background: linear-gradient(to right, #17305C 0, #17305C 248px, #F6F6F3 248px); font-family: 'IBM Plex Sans Thai', 'Noto Sans SC', sans-serif; color: #1F2328; font-size: 16px; line-height: 1.55">
+<div style="{{ rootStyle }}">
 
+<sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
 <nav aria-label="เมนูหลัก" style="flex: none; width: 248px; box-sizing: border-box; padding: 20px 14px 24px; background: #17305C; color: #FFFFFF; display: flex; flex-direction: column; gap: 4px">
 <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 10px 16px">
 <span style="font-weight: 700; font-size: 18px">ระบบจัดการข้อสอบ</span>
@@ -38,6 +39,11 @@
 <span style="flex: 1 1 auto; min-width: 0">คลังคำศัพท์</span>
 <span style="{{ mBankCountStyle }}">{{ mBankCount }}</span>
 </button>
+<div style="margin: 16px 10px 4px; border-top: 1px solid #2B4577"></div>
+<button type="button" onClick="{{ logoutPick }}" style="display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; text-align: left; min-height: 44px; padding: 7px 10px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: #E6ECF7; font: inherit; font-size: 15px; line-height: 1.35; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="flex: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>
+<span>ออกจากระบบ</span>
+</button>
 <sc-if value="{{ navAskOpen }}" hint-placeholder-val="{{ false }}">
 <div role="alertdialog" aria-label="ยืนยันการออกจากหน้านี้" style="display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding: 12px; border-radius: 8px; border: 1px solid #E9C77F; background: #FFF3DC; color: #6B4300; font-size: 15px">
 <span>{{ navAskText }}</span>
@@ -46,8 +52,10 @@
 </div>
 </sc-if>
 </nav>
+</sc-if>
 
 <div style="flex: 1 1 auto; min-width: 0">
+<sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
 <header style="background: #FFFFFF; border-bottom: 1px solid #DEDED8">
 <div style="max-width: 1120px; margin: 0 auto; padding: 8px 24px; min-height: 44px; display: flex; align-items: center">
 <nav aria-label="ตำแหน่งหน้า" style="display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 15px; white-space: nowrap">
@@ -65,7 +73,41 @@
 </nav>
 </div>
 </header>
+</sc-if>
 <main style="max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+
+<sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; justify-content: center; padding: 48px 0 24px">
+<section aria-label="เข้าสู่ระบบผู้ดูแล" style="width: 100%; max-width: 440px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; padding: 28px; border-radius: 14px; border: 1px solid #DEDED8; background: #FFFFFF">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-weight: 700; font-size: 18px; color: #17305C">ระบบจัดการข้อสอบ</span>
+<h1 style="margin: 0; font-size: 26px; font-weight: 600">เข้าสู่ระบบผู้ดูแล</h1>
+<p style="margin: 0; color: #555B63">ใส่รหัสผู้ดูแลที่ทีมตั้งไว้ในเซิร์ฟเวอร์</p>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-weight: 500">รหัสผู้ดูแล</span>
+<input type="password" autocomplete="off" value="{{ loginCode }}" onChange="{{ setLoginCode }}" style="{{ loginInputStyle }}">
+</label>
+<sc-if value="{{ loginErr }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="padding: 10px 14px; border-radius: 8px; border: 1px solid #E3B4AA; background: #FCECE8; color: #6E1F10">รหัสไม่ถูก ตรวจตัวพิมพ์เล็กพิมพ์ใหญ่แล้วลองใหม่</div>
+</sc-if>
+<button type="button" onClick="{{ doLogin }}" disabled="{{ loginDisabled }}" style="{{ loginBtnStyle }}">{{ loginBtnLabel }}</button>
+<p style="margin: 0; color: #555B63; font-size: 14px">ระบบจำรหัสไว้เฉพาะแท็บนี้ ปิดแท็บแล้วต้องใส่ใหม่</p>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{ isLoadFail }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 56px 24px; border-radius: 14px; border: 1px solid #E3B4AA; background: #FFFFFF; text-align: center">
+<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#A3301B" style="stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4.5"></path><path d="M12 17.5v.01"></path></svg>
+<strong style="font-size: 22px">โหลดรายการชุดไม่สำเร็จ</strong>
+<span style="color: #39414B; max-width: 600px">ติดต่อเซิร์ฟเวอร์ไม่ได้ เซิร์ฟเวอร์อาจกำลังตื่นจากการพัก ซึ่งใช้เวลาราว 1 นาที ข้อมูลในระบบไม่ได้หายไป</span>
+<button type="button" onClick="{{ loadRetry }}" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; min-height: 44px; border-radius: 10px; border: none; background: #1D4FA3; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>
+ลองใหม่
+</button>
+</div>
+</sc-if>
 
 <sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 24px">
@@ -693,6 +735,12 @@
 </div>
 </div>
 </sc-if>
+<sc-if value="{{ saveFailOpen }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; border-radius: 10px; border: 1px solid #E3B4AA; background: #FCECE8; color: #6E1F10">
+<strong>บันทึกไม่สำเร็จ · ติดต่อเซิร์ฟเวอร์ไม่ได้</strong>
+<span>ข้อทั้งหมดยังอยู่ในหน้านี้ ไม่มีอะไรหาย กดบันทึกอีกครั้งได้เลย ถ้ายังไม่สำเร็จ ให้รอราว 1 นาทีแล้วลองใหม่</span>
+</div>
+</sc-if>
 <sc-if value="{{ hasLockNote }}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 10px; border: 1px solid #DEDED8; background: #F1F1EE; color: #39414B">
 <span style="flex: 1 1 320px; min-width: 0">{{ lockNote }}</span>
@@ -1056,7 +1104,7 @@
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["list","retire","step1","step3","step4","step5","result","resultedit","genfail","navask","placement","plupload","plfileerror","plretire","plcheck","bank","banksearch"],"default":"list"},"empty":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":2840}}'>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["list","retire","step1","step3","step4","step5","result","resultedit","genfail","navask","placement","plupload","plfileerror","plretire","plcheck","bank","banksearch","login","loadfail","savefail"],"default":"list"},"empty":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":2840}}'>
 class Component extends DCLogic {
   data() {
     if (this._d) return this._d;
@@ -1257,6 +1305,7 @@ class Component extends DCLogic {
       plScreen: 'list', plItems: [], plSets: [], plBanner: null, plNewId: null, plPending: null, plDetailId: null, plFormNote: false, plFileError: null, plAi: true, plShowRetired: false,
       bankScreen: 'list', bankCat: 1, bankBanner: null, bankQuery: '',
       ask: null, navAsk: null, undo: null, genDone: 0, genToken: null,
+      auth: 'in', loginCode: '', loginErr: false, loginBusy: false, loadFail: false, saving: false, saveFail: false,
       cats: [], queue: [], batchTotal: 0, batchIndex: 0, batchSaved: 0, batchOpened: 0, plOnlyBad: false, bankSort: 'none', bankShow: 25
     };
     const presets = {
@@ -1276,6 +1325,9 @@ class Component extends DCLogic {
       plupload: { section: 'placement', plScreen: 'upload' },
       plcheck: { section: 'placement', plScreen: 'check', plItems: this.plSampleItems() },
       bank: { section: 'bank' },
+      login: { auth: 'out', loginCode: '12345678', loginErr: true },
+      loadfail: { loadFail: true },
+      savefail: { screen: 'result', step: 5, type: 'quiz', level: 1, cat: 1, saveFail: true },
     };
     return Object.assign(base, presets[start] || {});
   }
@@ -1527,8 +1579,9 @@ class Component extends DCLogic {
     const s = this.st();
     const set = (p) => this.setState(p);
     const catCount = (id) => D.words[String(id)].length;
-    const clearEdit = { editKey: null, draft: null, ask: null, navAsk: null, undo: null };
+    const clearEdit = { editKey: null, draft: null, ask: null, navAsk: null, undo: null, saving: false, saveFail: false };
     const TODAY = '30 พ.ย. 2569';
+    const authed = s.auth !== 'out';
 
     const sec = (s.section === 'placement' && s.plScreen === 'list') ? 'sets' : s.section;
     const isSets = sec === 'sets';
@@ -1933,7 +1986,11 @@ class Component extends DCLogic {
           : ('บันทึก ' + nextName + ' แล้ว ชุดนี้ยังไม่เปิด ผู้เรียนจะเห็นเมื่อกดเปิดให้ผู้เรียน')
       }));
     };
-    const save = () => doSave(false);
+    const save = () => {
+      if (s.saving || !items.length) return;
+      this.setState({ saving: true, saveFail: false });
+      setTimeout(() => doSave(false), 600);
+    };
     const saveOpen = () => doSave(true);
 
     const ls = s.lastSaved;
@@ -2091,7 +2148,7 @@ class Component extends DCLogic {
     if (s.step === 4 && total >= minN && exactOk && !scopeOne && total % 5 !== 0) nextHint = 'จำนวนข้อรวมต้องหารด้วย 5 ลงตัว';
     if (s.step === 4 && overBank) nextHint = 'จำนวนข้อเกินจำนวนคำ';
     const tabs = [1, 2].map((n) => ({ label: 'HSK ' + n, pressed: s.tab === n, style: s.tab === n ? C.tabOn : C.tabOff, pick: () => set({ tab: n, pending: null }) }));
-    const saveDisabled = items.length === 0;
+    const saveDisabled = items.length === 0 || !!s.saving;
 
     // แบบทดสอบวัดระดับ
     const plNextNo = s.plSets.reduce((a, x) => Math.max(a, x.no), 0) + 1;
@@ -2282,7 +2339,14 @@ class Component extends DCLogic {
         pick: () => (loseText ? set({ navAsk: d.key, ask: null }) : set(d.to()))
       };
     });
-    const navAskDef = (s.navAsk && loseText) ? (menuDefs.find((d) => d.key === s.navAsk) || null) : null;
+    const logoutDef = { key: 'logout', label: 'ออกจากระบบ', to: () => Object.assign({}, clearEdit, home, { auth: 'out', loginCode: '', loginErr: false, loginBusy: false, section: 'sets', screen: 'list' }) };
+    const navAskDef = (s.navAsk && loseText) ? (s.navAsk === 'logout' ? logoutDef : (menuDefs.find((d) => d.key === s.navAsk) || null)) : null;
+    const loginOk = !!String(s.loginCode || '').trim() && !s.loginBusy;
+    const doLogin = () => {
+      if (!loginOk) return;
+      set({ loginBusy: true, loginErr: false });
+      setTimeout(() => { if (this.st().auth === 'out') this.setState({ auth: 'in', loginBusy: false, loginCode: '', loginErr: false, section: 'sets', screen: 'list' }); }, 500);
+    };
     const mi = {};
     menuItems.forEach((m) => { mi[m.key] = m; });
     const liveSets = s.sets.filter((x) => !x.retired).length + s.plSets.filter((x) => !x.retired).length;
@@ -2350,14 +2414,23 @@ class Component extends DCLogic {
       mSetsStyle: mi.sets.style, mSetsCur: mi.sets.current, mSetsPick: mi.sets.pick, mSetsCount: liveSets + ' ชุด', mSetsCountStyle: mi.sets.countStyle,
       mImportStyle: mi.import.style, mImportCur: mi.import.current, mImportPick: mi.import.pick,
       mBankStyle: mi.bank.style, mBankCur: mi.bank.current, mBankPick: mi.bank.pick, mBankCount: bankTotal + ' คำ', mBankCountStyle: mi.bank.countStyle,
-      navAskOpen: !!navAskDef, navAskText: navAskDef ? ('ออกจากหน้านี้ไป "' + navAskDef.label + '" ใช่ไหม ' + loseText) : '',
-      navAskYesLabel: 'ออกจากหน้านี้', navAskYes: navAskDef ? () => set(navAskDef.to()) : () => {}, navAskNo: () => set({ navAsk: null }),
-      isList: isSets && s.screen === 'list',
-      isWizard: isSets && s.screen === 'wizard',
-      isGenerating: isGenerating, genTitle: genTitle, genSub: genSub,
-      isGenFail: isGenFail, failTitle: failTitle, failReason: failReason, failKeep: failKeep,
+      navAskOpen: !!navAskDef, navAskText: navAskDef ? (navAskDef.key === 'logout' ? ('ออกจากระบบใช่ไหม ' + loseText) : ('ออกจากหน้านี้ไป "' + navAskDef.label + '" ใช่ไหม ' + loseText)) : '',
+      navAskYesLabel: (navAskDef && navAskDef.key === 'logout') ? 'ออกจากระบบ' : 'ออกจากหน้านี้', navAskYes: navAskDef ? () => set(navAskDef.to()) : () => {}, navAskNo: () => set({ navAsk: null }),
+      isList: authed && isSets && s.screen === 'list' && !s.loadFail,
+      isLoadFail: authed && isSets && s.screen === 'list' && !!s.loadFail, loadRetry: () => set({ loadFail: false }),
+      isLogin: !authed, showNav: authed,
+      rootStyle: "min-height: 100%; display: flex; align-items: stretch; background: {bg}; font-family: 'IBM Plex Sans Thai', 'Noto Sans SC', sans-serif; color: #1F2328; font-size: 16px; line-height: 1.55".replace('{bg}', authed ? 'linear-gradient(to right, #17305C 0, #17305C 248px, #F6F6F3 248px)' : '#F6F6F3'),
+      loginCode: s.loginCode || '', setLoginCode: (e) => set({ loginCode: e.target.value, loginErr: false }), doLogin: doLogin,
+      loginDisabled: !loginOk, loginBtnLabel: s.loginBusy ? 'กำลังตรวจรหัส…' : 'เข้าสู่ระบบ', loginErr: !!s.loginErr,
+      loginBtnStyle: (loginOk ? C.btnOn : C.btnOff) + '; justify-content: center',
+      loginInputStyle: 'width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 12px; border-radius: 8px; background: #FFFFFF; color: #1F2328; font: inherit; border: ' + (s.loginErr ? '2px solid #A3301B' : '1px solid #B8BEC8'),
+      logoutPick: () => (loseText ? set({ navAsk: 'logout', ask: null }) : set(logoutDef.to())),
+      saveFailOpen: isResult && !!s.saveFail,
+      isWizard: authed && isSets && s.screen === 'wizard',
+      isGenerating: authed && isGenerating, genTitle: genTitle, genSub: genSub,
+      isGenFail: authed && isGenFail, failTitle: failTitle, failReason: failReason, failKeep: failKeep,
       failRetry: failRetry, failBack: failBack, failBackLabel: failBackLabel,
-      isItemsView: isResult || isSetDetail || isPlCheck || isPlDetail,
+      isItemsView: authed && (isResult || isSetDetail || isPlCheck || isPlDetail),
       isResult: isResult,
       isPlCheck: isPlCheck,
       noItemsLeft: (isResult || isPlCheck) && items.length === 0,
@@ -2380,7 +2453,7 @@ class Component extends DCLogic {
       barRead: 'height: 12px; background: #D9822B; width: ' + readPct + '%',
       overBank: overBank, overText: overText,
       summaryRows: summaryRows, nextName: nextName,
-      saveLabel: canSaveOpen ? 'บันทึกไว้ก่อน' : ('บันทึกเป็นชุดที่ ' + nextNo), saveDisabled: saveDisabled, saveStyle: saveDisabled ? C.btnOff : (canSaveOpen ? C.btnBack : C.btnOn),
+      saveLabel: s.saving ? 'กำลังบันทึก…' : (canSaveOpen ? 'บันทึกไว้ก่อน' : ('บันทึกเป็นชุดที่ ' + nextNo)), saveDisabled: saveDisabled, saveStyle: saveDisabled ? C.btnOff : (canSaveOpen ? C.btnBack : C.btnOn),
       canSaveOpen: canSaveOpen, saveOpen: saveOpen, saveOpenStyle: saveDisabled ? C.btnOff : C.btnOn,
       canActivateNew: !!(s.newId && s.sets.some((x) => x.id === s.newId && !x.active && x.review !== 'pending')),
       viewNewLabel: s.sets.some((x) => x.id === s.newId && x.review === 'pending') ? 'ตรวจและอนุมัติ' : 'ดูข้อสอบ',
@@ -2399,7 +2472,7 @@ class Component extends DCLogic {
       closeBanner: () => set({ banner: null }),
       backFromItems: backFromItems,
 
-      isPlUpload: isPl && s.plScreen === 'upload',
+      isPlUpload: authed && isPl && s.plScreen === 'upload',
       hasPlBanner: !!s.plBanner, plBanner: s.plBanner || '',
       plActivateNew: () => { if (s.plNewId) set({ plPending: { kind: 'activate', id: s.plNewId } }); },
       plCloseBanner: () => set({ plBanner: null }),
@@ -2430,7 +2503,7 @@ class Component extends DCLogic {
       plCanSaveOpen: plCanSaveOpen, plSaveOpen: plSaveOpen, plSaveOpenStyle: plSaveDisabled ? C.btnOff : C.btnOn,
       plCanActivateNew: !!(s.plNewId && s.plSets.some((x) => x.id === s.plNewId && !x.active && x.review !== 'pending')),
 
-      isBankList: isBank && s.bankScreen === 'list',
+      isBankList: authed && isBank && s.bankScreen === 'list',
       bankHeadSub: 'คำศัพท์ที่ระบบใช้ประกอบข้อสอบ แยกตามหมวด · HSK 1 มี ' + bankTotal + ' คำ · นำเข้าจากรายการคำ HSK 3.0',
       hasBankBanner: !!s.bankBanner, bankBanner: s.bankBanner || '',
       bankCloseBanner: () => set({ bankBanner: null }),

@@ -5,7 +5,7 @@ module.exports = function (Component, ok, html) {
   let c, v;
   console.log('\n--- word generation removed (version 25) ---');
   ok(!/สร้างคำ|คำศัพท์ที่ AI|รอทีมอนุมัติ \d+ คำ/.test(html), 'w1 no word-generation text anywhere');
-  ok(['bankform', 'bankresult', 'bankgenfail'].every((k) => props.start.options.indexOf(k) < 0) && props.start.options.length === 17, 'w1 the three word-generation boards are gone from the starts');
+  ok(['bankform', 'bankresult', 'bankgenfail'].every((k) => props.start.options.indexOf(k) < 0) && props.start.options.length === 20, 'w1 the three word-generation boards are gone from the starts (20 starts after login, load-fail and save-fail were added)');
   [c, v] = V('bank'); ok(v.menuItems.length === 4 && v.menuItems[3].label === 'คลังคำศัพท์' && v.menuItems[3].on, 'w2 menu has four items, word bank current');
   ok(v.bankHeadSub.endsWith('นำเข้าจากรายการคำ HSK 3.0') && v.mBankCount === '300 คำ', 'w2 the page says where the words come from: ' + v.bankHeadSub);
   const bankPage = markup.slice(markup.indexOf('{{ isBankList }}'), markup.indexOf('</main>'));
