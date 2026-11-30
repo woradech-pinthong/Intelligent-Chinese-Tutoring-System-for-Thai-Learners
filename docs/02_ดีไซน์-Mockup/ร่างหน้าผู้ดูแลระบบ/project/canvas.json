@@ -2,39 +2,129 @@
   "v": 3,
   "attachments": {},
   "boards": {
+    "Bank.dc.html": {
+      "expand": "fill",
+      "h": 1980,
+      "is_interactive": true,
+      "title": "คลังคำศัพท์",
+      "w": 1440,
+      "x": 3920,
+      "y": 6670
+    },
+    "BankSearch.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "คลังคำศัพท์ · ค้นหาคำ",
+      "w": 1440,
+      "x": 3920,
+      "y": 10170
+    },
     "Empty.dc.html": {
       "expand": "fill",
       "h": 2060,
       "is_interactive": true,
       "title": "รายการชุด · ยังไม่มีชุด",
-      "w": 1280,
-      "x": 2240,
+      "w": 1440,
+      "x": 2400,
       "y": 0
+    },
+    "GenFail.dc.html": {
+      "expand": "fill",
+      "h": 760,
+      "is_interactive": true,
+      "title": "สร้างข้อสอบไม่สำเร็จ",
+      "w": 1440,
+      "x": 5440,
+      "y": 10170
+    },
+    "ListRetire.dc.html": {
+      "expand": "fill",
+      "h": 2940,
+      "is_interactive": true,
+      "title": "รายการชุด · เลิกใช้แทนลบ",
+      "w": 1440,
+      "x": 880,
+      "y": 10170
     },
     "Main.dc.html": {
       "expand": "fill",
       "h": 2780,
       "is_interactive": true,
       "title": "รายการชุด (กดได้ทุกเมนู)",
-      "w": 1280,
+      "w": 1440,
       "x": 880,
       "y": 0
+    },
+    "NavAsk.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "กดเมนูระหว่างสร้างชุด · ถามก่อนออก",
+      "w": 1440,
+      "x": 5440,
+      "y": 2900
+    },
+    "PlCheck.dc.html": {
+      "expand": "fill",
+      "h": 3380,
+      "is_interactive": true,
+      "title": "แบบทดสอบวัดระดับ · ตรวจไฟล์",
+      "w": 1440,
+      "x": 2400,
+      "y": 6670
+    },
+    "PlFileError.dc.html": {
+      "expand": "fill",
+      "h": 1450,
+      "is_interactive": true,
+      "title": "แบบทดสอบวัดระดับ · ไฟล์หัวตารางผิด",
+      "w": 1440,
+      "x": 2400,
+      "y": 10170
+    },
+    "PlRetire.dc.html": {
+      "expand": "fill",
+      "h": 3140,
+      "is_interactive": true,
+      "title": "แบบทดสอบวัดระดับ · เลิกใช้แทนลบ",
+      "w": 1440,
+      "x": 2400,
+      "y": 11740
+    },
+    "PlUpload.dc.html": {
+      "expand": "fill",
+      "h": 1230,
+      "is_interactive": true,
+      "title": "แบบทดสอบวัดระดับ · นำเข้าไฟล์",
+      "w": 1440,
+      "x": 880,
+      "y": 6670
     },
     "Result.dc.html": {
       "expand": "fill",
       "h": 2220,
       "is_interactive": true,
       "title": "ผลที่ AI สร้าง",
-      "w": 1280,
-      "x": 2240,
-      "y": 4010
+      "w": 1440,
+      "x": 2400,
+      "y": 4210
+    },
+    "ResultEdit.dc.html": {
+      "expand": "fill",
+      "h": 2340,
+      "is_interactive": true,
+      "title": "ผลที่ AI สร้าง · แก้ข้อ",
+      "w": 1440,
+      "x": 3920,
+      "y": 4210
     },
     "Step1.dc.html": {
       "expand": "fill",
       "h": 900,
       "is_interactive": true,
       "title": "ขั้น 1 · ชนิดชุด",
-      "w": 1280,
+      "w": 1440,
       "x": 880,
       "y": 2900
     },
@@ -43,126 +133,36 @@
       "h": 840,
       "is_interactive": true,
       "title": "ขั้น 2 · หมวด",
-      "w": 1280,
-      "x": 2240,
+      "w": 1440,
+      "x": 2400,
       "y": 2900
     },
     "Step4.dc.html": {
       "expand": "fill",
-      "h": 990,
+      "h": 1180,
       "is_interactive": true,
       "title": "ขั้น 3 · จำนวนข้อ",
-      "w": 1280,
-      "x": 3600,
+      "w": 1440,
+      "x": 3920,
       "y": 2900
     },
     "Step5.dc.html": {
       "expand": "fill",
-      "h": 920,
+      "h": 1040,
       "is_interactive": true,
       "title": "ขั้น 4 · สรุปและสร้าง",
-      "w": 1280,
+      "w": 1440,
       "x": 880,
-      "y": 4010
+      "y": 4210
     },
-    "ResultEdit.dc.html": {
+    "Handoff.dc.html": {
       "expand": "fill",
-      "h": 2340,
-      "is_interactive": true,
-      "title": "ผลที่ AI สร้าง · แก้ข้อ",
-      "w": 1280,
-      "x": 3600,
-      "y": 4010
-    },
-    "PlUpload.dc.html": {
-      "expand": "fill",
-      "h": 1230,
-      "is_interactive": true,
-      "title": "แบบทดสอบวัดระดับ · นำเข้าไฟล์",
-      "w": 1280,
-      "x": 880,
-      "y": 6470
-    },
-    "PlCheck.dc.html": {
-      "expand": "fill",
-      "h": 3380,
-      "is_interactive": true,
-      "title": "แบบทดสอบวัดระดับ · ตรวจไฟล์",
-      "w": 1280,
-      "x": 2240,
-      "y": 6470
-    },
-    "Bank.dc.html": {
-      "expand": "fill",
-      "h": 1980,
-      "is_interactive": true,
-      "title": "คลังคำศัพท์",
-      "w": 1280,
-      "x": 3600,
-      "y": 6470
-    },
-    "BankResult.dc.html": {
-      "expand": "fill",
-      "h": 1320,
-      "is_interactive": true,
-      "title": "คลังคำศัพท์ · คำที่ AI สร้าง",
-      "w": 1280,
-      "x": 4960,
-      "y": 6470
-    },
-    "ListRetire.dc.html": {
-      "expand": "fill",
-      "h": 2940,
-      "is_interactive": true,
-      "title": "รายการชุด · เลิกใช้แทนลบ",
-      "w": 1280,
-      "x": 880,
-      "y": 9970
-    },
-    "PlFileError.dc.html": {
-      "expand": "fill",
-      "h": 1450,
-      "is_interactive": true,
-      "title": "แบบทดสอบวัดระดับ · ไฟล์หัวตารางผิด",
-      "w": 1280,
-      "x": 2240,
-      "y": 9970
-    },
-    "BankSearch.dc.html": {
-      "expand": "fill",
-      "h": 900,
-      "is_interactive": true,
-      "title": "คลังคำศัพท์ · ค้นหาคำ",
-      "w": 1280,
-      "x": 3600,
-      "y": 9970
-    },
-    "GenFail.dc.html": {
-      "expand": "fill",
-      "h": 760,
-      "is_interactive": true,
-      "title": "สร้างข้อสอบไม่สำเร็จ",
-      "w": 1280,
-      "x": 4960,
-      "y": 9970
-    },
-    "BankGenFail.dc.html": {
-      "expand": "fill",
-      "h": 760,
-      "is_interactive": true,
-      "title": "คลังคำศัพท์ · สร้างคำไม่สำเร็จ",
-      "w": 1280,
-      "x": 4960,
-      "y": 10850
-    },
-    "PlRetire.dc.html": {
-      "expand": "fill",
-      "h": 3140,
-      "is_interactive": true,
-      "title": "แบบทดสอบวัดระดับ · เลิกใช้แทนลบ",
-      "w": 1280,
-      "x": 2240,
-      "y": 11540
+      "h": 2500,
+      "is_interactive": false,
+      "title": "ส่งต่อทีมพัฒนา · หน้าจอกับเอพีไอ",
+      "w": 1440,
+      "x": 3920,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -193,13 +193,13 @@
     "PlUpload.dc.html",
     "PlCheck.dc.html",
     "Bank.dc.html",
-    "BankResult.dc.html",
     "ListRetire.dc.html",
     "PlFileError.dc.html",
     "BankSearch.dc.html",
     "GenFail.dc.html",
-    "BankGenFail.dc.html",
-    "PlRetire.dc.html"
+    "PlRetire.dc.html",
+    "NavAsk.dc.html",
+    "Handoff.dc.html"
   ],
   "pages": [],
   "title": "Design"

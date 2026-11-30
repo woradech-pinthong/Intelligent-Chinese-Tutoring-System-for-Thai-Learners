@@ -1,0 +1,24 @@
+module.exports = function (Component, ok, html) {
+  const V = (st, extra) => { const c = new Component(Object.assign({ start: st }, extra || {})); return [c, c.renderVals()]; };
+  const markup = html.slice(0, html.indexOf('<script type="text/x-dc"'));
+  const props = JSON.parse(html.match(/data-props='([^']*)'/)[1]);
+  let c, v;
+  console.log('\n--- word generation removed (version 25) ---');
+  ok(!/สร้างคำ|คำศัพท์ที่ AI|รอทีมอนุมัติ \d+ คำ/.test(html), 'w1 no word-generation text anywhere');
+  ok(['bankform', 'bankresult', 'bankgenfail'].every((k) => props.start.options.indexOf(k) < 0) && props.start.options.length === 17, 'w1 the three word-generation boards are gone from the starts');
+  [c, v] = V('bank'); ok(v.menuItems.length === 4 && v.menuItems[3].label === 'คลังคำศัพท์' && v.menuItems[3].on, 'w2 menu has four items, word bank current');
+  ok(v.bankHeadSub.endsWith('นำเข้าจากรายการคำ HSK 3.0') && v.mBankCount === '300 คำ', 'w2 the page says where the words come from: ' + v.bankHeadSub);
+  const bankPage = markup.slice(markup.indexOf('{{ isBankList }}'), markup.indexOf('</main>'));
+  const btns = [...bankPage.matchAll(/<button [^>]*onClick="\{\{ ([\w.]+) \}\}"/g)].map((x) => x[1]).join(',');
+  ok(btns === 'bankCloseBanner,clearBankQuery,sortP,sortM,bc.pick,sortP,sortM,bankMore', 'w2 bank page only looks and searches: ' + btns);
+  ok(!('bankStart' in v) && !('bankSave' in v) && !('genRows' in v) && !('isBankForm' in v), 'w2 no word-generation handlers left');
+  ok(v.bankRows.every((r) => !r.hasCat && r.rowStyle.includes('150px 220px minmax(0, 1fr);')), 'w3 category table has three columns');
+  const catTable = markup.slice(markup.indexOf('aria-label="คำศัพท์ในหมวด"'), markup.indexOf('{{ bankShownText }}'));
+  ok(!catTable.includes('ป้าย') && !catTable.includes('w.catLabel') && (catTable.match(/role="columnheader"/g) || []).length === 3, 'w3 three column headers');
+  [c, v] = V('banksearch'); const searchTable = markup.slice(markup.indexOf('aria-label="ผลการค้นหา"'), markup.indexOf('{{ searchNone }}'));
+  ok(searchTable.includes('>หมวด</span>') && v.searchRows.every((r) => r.rowStyle.includes('200px')), 'w3 search table keeps a category column');
+  v.setBankQuery({ target: { value: 'ช้างน้ำ' } }); v = c.renderVals(); ok(v.searchNone, 'w4 no result');
+  ok(markup.includes('ไม่พบคำนี้ คลังมีเฉพาะคำในรายการ HSK 1 ลองค้นด้วยพินอินหรือคำแปลแบบอื่น') && !markup.slice(markup.indexOf('{{ searchNone }}'), markup.indexOf('{{ noBankQuery }}')).includes('<button'), 'w4 no-result box explains, offers nothing to add');
+  [c, v] = V('step3'); ok(v.catCards.map((x) => x.words).join(',') === '70 คำในคลัง,51 คำในคลัง,63 คำในคลัง,50 คำในคลัง,66 คำในคลัง', 'w5 category word counts come from the list');
+  [c, v] = V('result'); v.save(); v = c.renderVals(); ok(!('added' in v.groups[1].rows) && v.groups[1].rows.length === 4, 'w5 sets save without a copy of added words');
+};

@@ -1,7 +1,7 @@
 module.exports = function (Component, ok, html) {
   const V = (st, extra) => { const c = new Component(Object.assign({ start: st }, extra || {})); return [c, c.renderVals()]; };
   const markup = html.slice(0, html.indexOf('<script type="text/x-dc"'));
-  const starts = ['list', 'retire', 'step1', 'step3', 'step4', 'step5', 'result', 'resultedit', 'genfail', 'placement', 'plupload', 'plfileerror', 'plretire', 'plcheck', 'bank', 'banksearch', 'bankform', 'bankresult', 'bankgenfail'];
+  const starts = ['list', 'retire', 'step1', 'step3', 'step4', 'step5', 'result', 'resultedit', 'genfail', 'placement', 'plupload', 'plfileerror', 'plretire', 'plcheck', 'bank', 'banksearch'];
   let c, v;
   console.log('\n--- layout + wording fixes ---');
 
@@ -16,7 +16,7 @@ module.exports = function (Component, ok, html) {
   let hits = 0;
   for (const st of starts) { [c, v] = V(st); const out = []; walk(v, out, new Set()); for (const t of out) for (const w of banned) if (t.includes(w)) { hits++; if (hits < 6) console.log('w banned in', st, ':', t.slice(0, 80)); } }
   ok(hits === 0, 'w no banned words in rendered values');
-  ok(!/>ดูข้อ</.test(markup) && (markup.match(/>ดูข้อสอบ</g) || []).length === 6, 'w ดูข้อสอบ x6');
+  ok(!/>ดูข้อ</.test(markup) && (markup.match(/>ดูข้อสอบ</g) || []).length === 2 && markup.includes('{{ viewNewLabel }}') && markup.includes('{{ plViewNewLabel }}') && markup.split('{{ r.viewText }}').length === 3, 'w ดูข้อสอบ: 2 fixed, 4 follow the state');
   ok(markup.includes('>ระบบจัดการข้อสอบ<') && markup.includes('>ผู้ดูแลระบบ<'), 'w header names');
   ok((markup.match(/เฉลย \(ตัวเลือกที่ 1–4\)/g) || []).length === 4, 'w answer column renamed x4');
 
@@ -25,7 +25,6 @@ module.exports = function (Component, ok, html) {
   ok(v.genTitle.includes('AI'), 'ai generating text');
   [c, v] = V('result'); ok(v.itemsAi && v.itemsTitle === 'ควิซท้ายหมวด 1 · ชุดที่ 3', 'ai chip + set name as title'); console.log('result head:', v.itemsTitle, '|', v.itemsSub, '|', v.backLabel);
   [c, v] = V('genfail'); console.log('fail:', v.failTitle, '|', v.failReason, '|', v.failKeepLabel, '|', v.failBackLabel);
-  [c, v] = V('bankgenfail'); console.log('fail bank:', v.failTitle, '|', v.failKeepLabel);
   [c, v] = V('list'); v.groups[1].rows[0].view(); v = c.renderVals(); ok(v.itemsAi, 'ai chip on set detail');
   [c, v] = V('plcheck'); ok(!v.itemsAi, 'no ai chip on file check (checkbox instead)'); console.log('plcheck head:', v.itemsTitle, '|', v.itemsSub);
   [c, v] = V('plretire'); v.plRows[0].view(); v = c.renderVals(); ok(v.itemsAi && !v.itemsSub.includes('AI'), 'ai chip on placement detail, not in sub'); console.log('pl detail:', v.itemsTitle, '|', v.itemsSub);
@@ -61,9 +60,7 @@ module.exports = function (Component, ok, html) {
   ok(v.catCards.every((x) => x.name1.endsWith(' &') && x.name2 && (x.name1 + ' ' + x.name2) === x.name), 'n step 3 names split at &');
   [c, v] = V('bank'); console.log('n tabs:', v.bankCats.map((x) => x.top + ' / ' + x.name1 + ' / ' + x.name2).join(' | '));
   ok(v.bankCats.every((x) => x.top && x.name1 && x.name2) && v.bankCats[0].style.includes('#1D4FA3') && markup.includes('repeat(5, minmax(0, 1fr))'), 'n bank tabs 5 columns two-line names');
-  [c, v] = V('banksearch'); ok(v.searchWords.every((w) => /^หมวด [1-5]$/.test(w.catLabel)) && v.searchSub === 'พบ 3 คำ จาก 2 หมวด', 'n search chip short');
-  [c, v] = V('bankresult'); console.log('b head:', v.bankResTitle, '|', v.bankResSub, '|', v.bankResHint);
-  ok(v.bankResSub.includes('บันทึกได้ 4 คำ') && v.bankResSub.includes('ซ้ำกับคลัง 6 คำ'), 'b result counts');
+  [c, v] = V('banksearch'); ok(v.searchWords.every((w) => /^หมวด [1-5]$/.test(w.catLabel)) && v.searchSub === 'พบ 2 คำ จาก 2 หมวด', 'n search chip short');
 
   // step wording, upload order
   [c, v] = V('step4'); ok(v.steps.length === 4 && v.steps[2].label === 'จำนวนข้อ' && v.steps[3].label === 'สรุปและสร้าง' && v.steps[2].num === 3, 's step labels');

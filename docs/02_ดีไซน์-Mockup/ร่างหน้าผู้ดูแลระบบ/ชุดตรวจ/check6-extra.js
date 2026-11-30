@@ -22,8 +22,7 @@ module.exports = function (Component, ok, html) {
   v.undoDo(); v = c.renderVals(); ok(v.items[3].hanzi === h3, 'u4 undo brings the old item back');
   v.items[0].remove(); v = c.renderVals(); v.undoClose(); v = c.renderVals(); ok(!v.undoOpen && v.items.length === 9, 'u4 close keeps the change');
   [c, v] = V('plcheck'); v.items[4].remove(); v = c.renderVals(); ok(v.undoOpen && v.items.length === 12, 'u4 file check undo offered'); v.undoDo(); v = c.renderVals(); ok(v.items.length === 13, 'u4 file check undo');
-  [c, v] = V('bankresult'); const w = v.genRows.find((x) => x.showActions); w.remove(); v = c.renderVals(); ok(v.undoOpen && v.genRows.length === 9, 'u4 word undo offered'); console.log('u4:', v.undoText); v.undoDo(); v = c.renderVals(); ok(v.genRows.length === 10, 'u4 word undo');
-  [c, v] = V('list'); v.groups[0].rows[1].view(); v = c.renderVals(); v.items[1].remove(); v = c.renderVals(); ok(v.undoOpen && v.items.length === 24, 'u4 saved set undo offered'); v.undoDo(); v = c.renderVals(); ok(v.items.length === 25, 'u4 saved set undo');
+  [c, v] = V('result'); v.save(); v = c.renderVals(); v.viewNew(); v = c.renderVals(); v.items[1].remove(); v = c.renderVals(); ok(v.undoOpen && v.items.length === 9, 'u4 saved set undo offered'); v.undoDo(); v = c.renderVals(); ok(v.items.length === 10, 'u4 saved set undo');
   v.items[1].remove(); v = c.renderVals(); v.backFromItems(); v = c.renderVals(); ok(!v.undoOpen, 'u4 undo cleared on leaving');
 
   // 5) generating: count and cancel (timers held back to look at the in-between state)
@@ -32,27 +31,26 @@ module.exports = function (Component, ok, html) {
   q.shift()(); v = c.renderVals(); ok(v.genCountText === 'ได้แล้ว 4 จาก 10 ข้อ' && v.genBarStyle.endsWith('40%'), 'u5 progress 4/10');
   v.genCancel(); v = c.renderVals(); ok(v.isWizard && v.isStep5, 'u5 cancel returns to summary');
   while (q.length) q.shift()(); v = c.renderVals(); ok(v.isWizard && v.isStep5, 'u5 cancelled run never lands on the result page');
-  [c, v] = V('bankform'); v.bankGenerate(); v = c.renderVals(); ok(v.isGenerating && v.genCountText === 'ได้แล้ว 0 จาก 10 คำ', 'u5 words count'); v.genCancel(); while (q.length) q.shift()(); v = c.renderVals(); ok(v.isBankForm, 'u5 words cancel');
   [c, v] = V('plupload'); v.plPick(); v = c.renderVals(); ok(v.isGenerating && !v.genHasCount, 'u5 file reading has no count'); while (q.length) q.shift()();
   global.setTimeout = realST;
 
   // 6) four steps, typed numbers, split preview
-  [c, v] = V('step4'); v.fmtRows[0].setN({ target: { value: '25' } }); v = c.renderVals(); ok(v.total === 25, 'u6 type 25 directly');
+  [c, v] = V('step4'); v.fmtRows[0].setN({ target: { value: '25' } }); v = c.renderVals(); ok(v.total === 31 && v.fmtRows[0].n === 25, 'u6 type 25 directly');
   v.fmtRows[2].setN({ target: { value: '999' } }); v = c.renderVals(); ok(v.total === 70 && !v.overBank, 'u6 typed value clamped to the word count'); console.log('u6:', v.capText, '| total', v.total);
-  v.fmtRows[0].setN({ target: { value: '' } }); v = c.renderVals(); v.fmtRows[2].setN({ target: { value: '0' } }); v = c.renderVals(); ok(v.total === 0 && v.hasNextHint && v.nextHint === 'ใส่จำนวนข้ออย่างน้อย 1 ข้อ', 'u6 hint when nothing to make');
+  v.fmtRows.forEach((f, i) => { c.renderVals().fmtRows[i].setN({ target: { value: '' } }); }); v = c.renderVals(); ok(v.total === 0 && v.hasNextHint && v.nextHint === 'ใส่จำนวนข้ออย่างน้อย 1 ข้อ', 'u6 hint when nothing to make');
   [c, v] = V('step1'); ok(v.hasNextHint && v.nextHint === 'เลือกชนิดชุดก่อน', 'u6 hint on step 1'); v.typeGroups[1].cards[0].pick(); v = c.renderVals(); ok(!v.hasNextHint, 'u6 hint gone');
-  v.next(); v = c.renderVals(); v.mixRows[0].inc(); v = c.renderVals(); ok(v.nextHint === 'สัดส่วนต้องรวมได้ 100%' && v.hasNextHint, 'u6 hint for mix'); v.mixRows[0].dec(); v = c.renderVals();
-  v.next(); v = c.renderVals(); console.log('u6 split:', v.splitLine); ok(v.isStep4 && v.splitLine.includes('หมวด 1 2 ข้อ'), 'u6 split preview in counts step');
-  v.next(); v = c.renderVals(); console.log('u6 summary:', v.summaryRows[2].v); ok(v.summaryRows[2].v.includes('20% (2 ข้อ)'), 'u6 summary shows counts'); v.back(); v = c.renderVals(); v.back(); v = c.renderVals(); v.back(); v = c.renderVals(); ok(v.isStep1, 'u6 back walks 4 steps');
+  v.next(); v = c.renderVals(); ok(v.isStep3 && !v.nextDisabled && v.mixRows.length === 5 && v.mixRows[0].words === '70 คำในคลัง', 'u6 all-category kinds have nothing to pick in the category step');
+  v.next(); v = c.renderVals(); console.log('u6 split:', v.splitLine); ok(v.isStep4 && v.splitLine === 'ดึงจากทุกหมวดเท่ากัน หมวดละ 4 ข้อ', 'u6 split preview in counts step'); v.fmtRows[0].inc(); v = c.renderVals(); ok(v.nextDisabled && v.nextHint === 'จำนวนข้อรวมต้องหารด้วย 5 ลงตัว', 'u6 uneven totals are stopped'); v.fmtRows[0].dec(); v = c.renderVals();
+  v.next(); v = c.renderVals(); console.log('u6 summary:', v.summaryRows[2].v); ok(v.summaryRows[2].v === 'ทุกหมวด หมวดละ 4 ข้อ' && v.summaryRows[5].k === 'เวลาทำ' && v.summaryRows[5].v.startsWith('35 นาที'), 'u6 summary shows counts and time'); v.back(); v = c.renderVals(); v.back(); v = c.renderVals(); v.back(); v = c.renderVals(); ok(v.isStep1, 'u6 back walks 4 steps');
 
   // 7) save and open in one press
-  [c, v] = V('result'); ok(!v.canSaveOpen && v.saveLabel === 'บันทึกเป็นชุดที่ 3', 'u7 no one-press open when a set is already open');
-  [c, v] = V('step5'); c.setState({ cat: 3 }); v = c.renderVals(); v.generate(); v = c.renderVals(); ok(v.canSaveOpen && v.saveLabel === 'บันทึกไว้ก่อน', 'u7 first set of its kind offers save and open');
-  v.saveOpen(); v = c.renderVals(); const g3 = v.groups.find((g) => g.title.startsWith('หมวด 3'));
-  ok(v.isList && g3.rows[0].active && !v.canActivateNew && g3.rows[0].meta.includes('เปิดตั้งแต่ 30 พ.ย. 2569') && !g3.types[0].warn, 'u7 saved and open'); console.log('u7:', v.banner);
-  [c, v] = V('step5'); c.setState({ cat: 4 }); v = c.renderVals(); v.generate(); v = c.renderVals(); v.save(); v = c.renderVals(); ok(v.canActivateNew && !v.groups[4].rows[0].active, 'u7 save only keeps it closed'); console.log('u7:', v.banner);
+  [c, v] = V('result'); ok(!v.canSaveOpen && v.saveLabel === 'บันทึกเป็นชุดที่ 3' && !markup.includes('บันทึกและเปิดให้ผู้เรียน'), 'u7 saving never opens a set in the same press');
+  [c, v] = V('step5'); c.setState({ cat: 3 }); v = c.renderVals(); v.generate(); v = c.renderVals(); ok(!v.canSaveOpen && v.saveLabel === 'บันทึกเป็นชุดที่ 1', 'u7 first set of its kind is also saved first');
+  v.save(); v = c.renderVals(); const g3 = v.groups.find((g) => g.title.startsWith('หมวด 3'));
+  ok(v.isList && !g3.rows[0].active && g3.rows[0].needReview && !g3.rows[0].canOpen && !v.canActivateNew && v.viewNewLabel === 'ตรวจและอนุมัติ' && g3.types[0].warn, 'u7 saved set waits for review'); console.log('u7:', v.banner);
+  v.viewNew(); v = c.renderVals(); ok(v.canApprove && v.lockNote.startsWith('ชุดนี้รอทีมอนุมัติ') && v.itemsSub.includes('รอตรวจ'), 'u7 the saved-set page offers approval'); v.askApprove(); v = c.renderVals(); console.log('u7:', v.askText); ok(v.askOpen && v.askText.includes('(10 ข้อ)'), 'u7 approval asks with the item count'); v.askYes(); v = c.renderVals(); ok(v.isList && v.canActivateNew && v.groups[3].rows[0].canOpen && !v.groups[3].rows[0].needReview, 'u7 approved set can be opened'); console.log('u7:', v.banner);
   [c, v] = V('plcheck'); while (v.items.some((i) => i.hasProblem)) { v.items.find((i) => i.hasProblem).remove(); v = c.renderVals(); }
-  ok(v.plCanSaveOpen && v.plSaveLabel === 'บันทึกไว้ก่อน', 'u7 placement offers save and open'); v.plSaveOpen(); v = c.renderVals(); ok(v.plRows[0].active && !v.plCanActivateNew, 'u7 placement saved and open'); console.log('u7:', v.plBanner);
+  ok(!v.plCanSaveOpen && v.plSaveLabel === 'บันทึกเป็นชุดที่ 1', 'u7 placement is saved first'); v.plSave(); v = c.renderVals(); ok(!v.plRows[0].active && v.plRows[0].needReview && !v.plCanActivateNew, 'u7 placement waits for review'); console.log('u7:', v.plBanner); v.plViewNew(); v = c.renderVals(); v.askApprove(); v = c.renderVals(); v.askYes(); v = c.renderVals(); ok(v.isList && v.plRows[0].canOpen && v.plCanActivateNew, 'u7 placement approved'); v.plActivateNew(); v = c.renderVals(); v.plRows[0].doActivate(); v = c.renderVals(); ok(v.plRows[0].active, 'u7 placement opened after approval');
 
   // 10) overview
   [c, v] = V('list'); console.log('u10:', v.overview.map((o) => o.label + ' = ' + o.value).join(' | '));
@@ -60,8 +58,8 @@ module.exports = function (Component, ok, html) {
   ok(!markup.includes('{{ tabs }}') && !markup.includes('isTab2') && !markup.includes('isStep2'), 'u12 level tabs and level step removed');
 
   // 16) no live editing of an open set
-  [c, v] = V('step5'); c.setState({ cat: 5 }); v = c.renderVals(); v.generate(); v = c.renderVals(); v.saveOpen(); v = c.renderVals(); v.groups[5].rows[0].view(); v = c.renderVals();
-  ok(v.items.every((i) => !i.showActions) && v.lockNote.startsWith('ชุดนี้เปิดให้ผู้เรียนอยู่'), 'u16 open set without takers is locked'); console.log('u16:', v.lockNote);
+  [c, v] = V('step5'); c.setState({ cat: 5 }); v = c.renderVals(); v.generate(); v = c.renderVals(); v.save(); v = c.renderVals(); v.viewNew(); v = c.renderVals(); v.askApprove(); v = c.renderVals(); v.askYes(); v = c.renderVals(); v.groups[5].rows[0].view(); v = c.renderVals();
+  ok(v.items.every((i) => !i.showActions) && v.lockNote.startsWith('ทีมอนุมัติชุดนี้แล้ว') && !v.canApprove, 'u16 approved set is locked'); console.log('u16:', v.lockNote); v.backFromItems(); v = c.renderVals(); v.groups[5].rows[0].askActivate(); v = c.renderVals(); v.groups[5].rows[0].doActivate(); v = c.renderVals(); v.groups[5].rows[0].view(); v = c.renderVals(); ok(v.items.every((i) => !i.showActions) && v.lockNote.startsWith('ชุดนี้เปิดให้ผู้เรียนอยู่'), 'u16 open set without takers is locked');
 
   // 9) help text for the AI on the import page
   ok(markup.includes('คำสั่งตัวอย่างสำหรับ AI') && markup.includes('[ใส่จำนวน]'), 'u9 example instruction present');

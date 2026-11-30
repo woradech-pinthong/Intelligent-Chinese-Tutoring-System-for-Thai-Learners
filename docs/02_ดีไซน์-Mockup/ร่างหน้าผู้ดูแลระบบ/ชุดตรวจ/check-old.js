@@ -24,12 +24,7 @@ console.log('list', v.isPlList, v.plBanner, v.plRows.length); v.plActivateNew();
 v.plRows[0].view(); v = c.renderVals(); console.log('detail', v.itemsTitle, v.items.length, v.items.some(i=>i.showActions));
 // bank flow
 c = new Component({ start: 'bank' }); v = c.renderVals(); console.log('bank words', v.bankWords.length, v.bankHeadSub);
-v.bankStart(); v = c.renderVals(); v.bankFormCats[2].pick(); v = c.renderVals(); v.bankGenerate(); v = c.renderVals();
-console.log(v.bankResTitle, '|', v.genRows.map(r => r.h + ':' + r.status).join(' '));
-let nr = v.genRows.find(r => r.showActions); nr.startEdit(); v = c.renderVals(); let ed = v.genRows.find(r => r.isEditing); ed.setM({ target: { value: 'กาแฟ (เครื่องดื่ม)' } }); v = c.renderVals(); ed = v.genRows.find(r => r.isEditing); ed.saveEdit(); v = c.renderVals();
-v.genRows.find(r => r.showActions && r.h === '鱼').remove(); v = c.renderVals();
-console.log(v.bankResTitle, v.bankSaveLabel); v.bankSave(); v = c.renderVals(); console.log(v.bankBanner, v.bankCatSub, v.bankWords.slice(0,4).map(w=>w.h+(w.isNew?'*':'')).join(' '));
-v.navItems[0].pick(); v = c.renderVals(); v.startNew(); v = c.renderVals(); console.log('levelCard', v.levelCards[0].desc);
+v.menuItems[0].pick(); v = c.renderVals(); v.startNew(); v = c.renderVals(); console.log('levelCard', v.levelCards[0].desc);
 // result edit flow
 c = new Component({ start: 'resultedit' }); v = c.renderVals(); e = v.items.find(i => i.isEditing); console.log('re note', e.editNote, e.draftChoices.map(d=>d.val).join('/'), e.draftMsg || 'ok');
 e.draftChoices[0].onEdit({ target: { value: 'คำใหม่ทดสอบ' } }); v = c.renderVals(); e = v.items.find(i => i.isEditing); e.saveEdit(); v = c.renderVals();

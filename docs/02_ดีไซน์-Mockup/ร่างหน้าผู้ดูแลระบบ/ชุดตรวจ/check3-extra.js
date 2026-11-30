@@ -10,24 +10,24 @@ module.exports = function (Component, ok, html) {
 
   // 2) defaults only listening; notes on picture/dialog; sample sets have no picture items
   [c, v] = V('step4');
-  ok(v.fmtRows[0].n === 10 && v.fmtRows[1].n === 0 && v.fmtRows[2].n === 0, '2 default counts listen 10');
-  ok(!v.fmtRows[0].hasNote && v.fmtRows[1].hasNote && v.fmtRows[2].hasNote, '2 notes on dialog + picture'); console.log('2 notes:', v.fmtRows[1].note, '|', v.fmtRows[2].note);
+  ok(v.fmtRows.length === 5 && v.fmtRows.map((f) => f.n).join(',') === '4,4,0,2,0' && v.total === 10 && v.listenN === 4 && v.readN === 6, '2 default counts follow the quiz default 4/4/0/2');
+  ok(v.fmtRows.slice(0, 4).every((f) => !f.hasNote && !f.off) && v.fmtRows[4].off && v.fmtRows[4].hasNote, '2 only the picture format is unavailable, with a note'); console.log('2 note:', v.fmtRows[4].label, '|', v.fmtRows[4].note);
   [c, v] = V('result');
-  ok(v.items.length === 10 && v.items.every((i) => i.isListen), '2 result all listening');
+  ok(v.items.length === 10 && v.items.map((i) => i.fmt).join(',') === 'listen,listen,listen,listen,readm,readm,readm,readm,tf,tf', '2 result follows the default mix of formats');
   [c, v] = V('list');
-  for (const g of v.groups) for (const r of g.rows) { r.view(); const d = c.renderVals(); ok(d.items.every((i) => !i.isPicture && !i.isDialog), '2 sample set ' + r.title + ' no picture/dialog'); d.backFromItems(); }
+  for (const g of v.groups) for (const r of g.rows) { r.view(); const d = c.renderVals(); ok(d.items.every((i) => ['listen', 'readm', 'mhanzi', 'tf'].indexOf(i.fmt) >= 0), '2 sample set ' + r.title + ' uses only available formats'); d.backFromItems(); }
   console.log('2 row meta:', v.groups[1].rows[0].meta);
 
   // 3) markup: delete button only for inactive rows (both lists)
-  const delBtns = html.match(/<sc-if value="\{\{ r\.inactive \}\}"[^>]*>\s*<button type="button" onClick="\{\{ r\.askDelete \}\}"/g) || [];
-  ok(delBtns.length === 2, '3 delete/retire wrapped in r.inactive in both lists (' + delBtns.length + ')');
+  const delBtns = html.match(/<sc-if value="\{\{ r\.showDel \}\}"[^>]*>\s*<button type="button" onClick="\{\{ r\.askDelete \}\}"/g) || [];
+  ok(delBtns.length === 2, '3 delete/retire wrapped in a condition in both lists (' + delBtns.length + ')');
   ok(!/cantDelete|cantText/.test(html), '3 no can\'t-delete box left');
 
   // 4) sketch notes unified
   const notes = (html.match(/>หมายเหตุหน้าร่าง</g) || []).length;
   const loose = html.slice(0, html.indexOf('<script type="text/x-dc"')).match(/ในหน้าร่าง|หน้าร่างนี้/g) || [];
   const looseJs = (html.match(/'[^']*(ในหน้าร่าง|หน้าร่างนี้)[^']*'/g) || []);
-  ok(notes === 6, '4 six note boxes (7 texts, 2 merged) (' + notes + ')'); ok(loose.length === 0 && looseJs.length === 0, '4 no loose sketch text ' + loose.concat(looseJs).join(','));
+  ok(notes === 4, '4 four note boxes left after the word-generation screens went (' + notes + ')'); ok(loose.length === 0 && looseJs.length === 0, '4 no loose sketch text ' + loose.concat(looseJs).join(','));
 
   // 5/6) types inside groups, warnings, create per type
   [c, v] = V('list');

@@ -23,7 +23,7 @@ for (const st of starts) {
   const v = c.renderVals();
   const missing = [...holes].filter((h) => !loopVars.has(h) && !(h in v) && h !== 'true' && h !== 'false');
   ok(missing.length === 0, st + ' missing holes: ' + missing.join(','));
-  const flags = ['isList', 'isWizard', 'isGenerating', 'isGenFail', 'isItemsView', 'isPlUpload', 'isBankList', 'isBankForm', 'isBankResult'].filter((k) => v[k]);
+  const flags = ['isList', 'isWizard', 'isGenerating', 'isGenFail', 'isItemsView', 'isPlUpload', 'isBankList'].filter((k) => v[k]);
   ok(flags.length === 1, st + ' screen flags: ' + flags.join(','));
   console.log(st.padEnd(12), flags.join(','));
 }
@@ -66,10 +66,6 @@ c = new Component({ start: 'genfail' }); v = c.renderVals();
 console.log('genfail:', v.failTitle, '|', v.failReason, '|', v.failKeep, '|', v.failBackLabel);
 v.failRetry(); v = c.renderVals(); ok(v.isItemsView && v.isResult && v.items.length === 10, 'retry -> result');
 c = new Component({ start: 'genfail' }); v = c.renderVals(); v.failBack(); v = c.renderVals(); ok(v.isWizard && v.isStep5, 'back -> step 5');
-c = new Component({ start: 'bankgenfail' }); v = c.renderVals();
-console.log('bankgenfail:', v.failTitle, '|', v.failReason, '|', v.failKeep, '|', v.failBackLabel);
-v.failRetry(); v = c.renderVals(); ok(v.isBankResult && v.genRows.length === 10, 'bank retry -> result');
-c = new Component({ start: 'bankgenfail' }); v = c.renderVals(); v.failBack(); v = c.renderVals(); ok(v.isBankForm, 'bank back -> form');
 
 // 3) wrong file
 c = new Component({ start: 'plupload' }); v = c.renderVals(); ok(!v.hasPlFileError, 'no error at start');
@@ -87,26 +83,24 @@ c = new Component({ start: 'plcheck' }); v = c.renderVals(); v.plToggleAi({ targ
 while (v.items.some((i) => i.hasProblem)) { v.items.find((i) => i.hasProblem).remove(); v = c.renderVals(); }
 v.plSave(); v = c.renderVals(); ok(!v.plRows[0].isAi, 'unchecked -> no AI chip');
 
-// 5) bank search + AI chip
+// 5) bank search (the bank holds the HSK 1 list only)
 c = new Component({ start: 'banksearch' }); v = c.renderVals();
-console.log('search:', v.searchTitle, '|', v.searchSub, '|', v.searchWords.map((w) => w.h + '(' + w.catLabel.slice(0, 6) + (w.isAi ? ',เอไอ' : '') + ')').join(' '));
-ok(v.searchWords.length === 3 && v.searchWords.some((w) => w.h === '咖啡' && w.isAi), 'fei finds 3 incl. AI word');
+console.log('search:', v.searchTitle, '|', v.searchSub, '|', v.searchWords.map((w) => w.h + '(' + w.catLabel + ')').join(' '));
+ok(v.searchWords.length === 2 && v.searchWords.map((w) => w.h).join(',') === '非常,飞机', 'fei finds 2');
 v.setBankQuery({ target: { value: 'ร้าน' } }); v = c.renderVals(); console.log('ร้าน:', v.searchSub, v.searchWords.map((w) => w.h).join(' '));
-v.setBankQuery({ target: { value: 'Kā Fēi' } }); v = c.renderVals(); ok(v.searchWords.length === 1 && v.searchWords[0].h === '咖啡', 'pinyin with tones + caps');
-v.setBankQuery({ target: { value: '瓜' } }); v = c.renderVals(); ok(v.searchWords.length === 1, 'hanzi search');
+v.setBankQuery({ target: { value: 'FĒI JĪ' } }); v = c.renderVals(); ok(v.searchWords.length === 1 && v.searchWords[0].h === '飞机', 'pinyin with tones + caps');
+v.setBankQuery({ target: { value: '机' } }); v = c.renderVals(); ok(v.searchWords.length === 2, 'hanzi search');
 v.setBankQuery({ target: { value: 'ช้างน้ำ' } }); v = c.renderVals(); ok(v.searchNone && !v.searchHas, 'no result state'); console.log('none:', v.searchSub);
 v.setBankQuery({ target: { value: '   ' } }); v = c.renderVals(); ok(!v.hasBankQuery && v.noBankQuery, 'blank query = no search');
 v.clearBankQuery(); v = c.renderVals(); ok(v.noBankQuery, 'clear');
-v.bankCats[2].pick(); v = c.renderVals(); console.log('cat 3 sub:', v.bankCatSub); ok(v.bankWords.filter((w) => w.isAi).length === 3, 'AI chips in cat 3');
-// bank gen -> save -> AI + new chips
-c = new Component({ start: 'bank' }); v = c.renderVals(); v.bankStart(); v = c.renderVals(); v.bankFormCats[2].pick(); v = c.renderVals(); v.bankGenerate(); v = c.renderVals();
-console.log('bankres sub:', v.bankResSub); v.bankSave(); v = c.renderVals();
-console.log('banner:', v.bankBanner, '|', v.bankCatSub, '|', v.bankWords.slice(0, 4).map((w) => w.h + (w.isNew ? '*' : '') + (w.isAi ? '^' : '')).join(' '));
-ok(v.bankWords.slice(0, 4).every((w) => w.isNew && w.isAi && w.hasChips), 'new AI words first with chips');
+v.bankCats[2].pick(); v = c.renderVals(); console.log('cat 3 sub:', v.bankCatSub); ok(v.bankCatSub === '63 คำ' && v.bankWords.length === 63, 'cat 3 lists its 63 words');
 
 require('./check3-extra.js')(Component, ok, html);
 require('./check4-extra.js')(Component, ok, html);
 require('./check5-extra.js')(Component, ok, html);
 require('./check6-extra.js')(Component, ok, html);
 require('./check7-extra.js')(Component, ok, html);
+require('./check8-extra.js')(Component, ok, html);
+require('./check9-extra.js')(Component, ok, html);
+require('./check10-extra.js')(Component, ok, html);
 console.log(fail ? ('\n' + fail + ' FAILED') : '\nALL PASSED');

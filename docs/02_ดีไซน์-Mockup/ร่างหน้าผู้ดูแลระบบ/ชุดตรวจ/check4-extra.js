@@ -15,8 +15,6 @@ module.exports = function (Component, ok, html) {
   v.startNew(); v = c.renderVals(); v.toList(); v = c.renderVals(); ok(v.isList, 'd2 untouched wizard leaves directly');
   [c, v] = V('plcheck'); v.backFromItems(); v = c.renderVals(); ok(v.isPlUpload, 'd2 clean plcheck back direct');
   [c, v] = V('plcheck'); v.items[0].remove(); v = c.renderVals(); v.backFromItems(); v = c.renderVals(); ok(v.askOpen && v.isItemsView, 'd2 dirty plcheck asks'); v.askYes(); v = c.renderVals(); ok(v.isPlUpload, 'd2 plcheck leave');
-  [c, v] = V('bankresult'); v.bankBackToForm(); v = c.renderVals(); ok(v.isBankForm, 'd2 clean bank back');
-  [c, v] = V('bankresult'); v.genRows.find((r) => r.showActions).remove(); v = c.renderVals(); v.bankBackToForm(); v = c.renderVals(); ok(v.askOpen && v.isBankResult, 'd2 dirty bank asks'); v.askYes(); v = c.renderVals(); ok(v.isBankForm, 'd2 bank leave');
   // 3) exact split
   const comp = new Component({ start: 'list' });
   let badSplit = 0;
@@ -28,7 +26,7 @@ module.exports = function (Component, ok, html) {
   }
   ok(badSplit === 0, 'd3 category split exact');
   [c, v] = V('step1'); v.typeGroups[1].cards[0].pick(); v = c.renderVals(); v.next(); v = c.renderVals(); v.next(); v = c.renderVals(); v.next(); v = c.renderVals(); v.next(); v = c.renderVals(); v.generate(); v = c.renderVals();
-  console.log('d3 sub:', v.itemsSub.slice(0, 110)); ok(v.itemsSub.includes('หมวด 1 2 ข้อ') && v.itemsSub.includes('หมวด 5 2 ข้อ'), 'd3 result shows per-category counts');
+  console.log('d3 sub:', v.itemsSub.slice(0, 110)); ok(v.itemsSub.includes('หมวด 1 4 ข้อ') && v.itemsSub.includes('หมวด 5 4 ข้อ'), 'd3 result shows per-category counts');
   // 4) cap
   [c, v] = V('step4'); c.setState({ cat: 4, counts: { listen: 49, dialog: 0, picture: 0 } }); v = c.renderVals(); console.log('d4:', v.capText);
   v.fmtRows[0].inc(); v = c.renderVals(); ok(v.total === 50 && !v.overBank, 'd4 reach cap'); v.fmtRows[0].inc(); v = c.renderVals(); v.fmtRows[2].inc(); v = c.renderVals(); ok(v.total === 50, 'd4 cannot exceed cap');
@@ -36,13 +34,13 @@ module.exports = function (Component, ok, html) {
   // 5) edit saved set only when no takers
   [c, v] = V('list'); v.groups[1].rows[0].view(); v = c.renderVals(); ok(v.items.every((i) => !i.showActions) && v.hasLockNote && v.lockNote.includes('14 คน'), 'd5 set with takers locked'); console.log('d5 lock:', v.lockNote);
   v.backFromItems(); v = c.renderVals(); v.groups[0].rows.find((r) => r.name === 'ชุดที่ 2').view(); v = c.renderVals();
-  ok(v.items.length === 25 && v.items.every((i) => i.showActions && i.canRegen), 'd5 set without takers editable'); console.log('d5 open:', v.lockNote);
-  v.items[0].startEdit(); v = c.renderVals(); let e = v.items.find((i) => i.isEditing); e.draftChoices[0].onEdit({ target: { value: 'คำทดสอบ' } }); v = c.renderVals(); e = v.items.find((i) => i.isEditing); e.saveEdit(); v = c.renderVals();
+  ok(v.items.length === 20 && v.items.every((i) => !i.showActions) && v.lockNote.startsWith('ทีมอนุมัติชุดนี้แล้ว') && !v.canApprove, 'd5 approved set is locked even without takers'); console.log('d5 approved:', v.lockNote);
+  [c, v] = V('result'); v.save(); v = c.renderVals(); v.viewNew(); v = c.renderVals(); ok(v.items.length === 10 && v.items.every((i) => i.showActions && i.canRegen) && v.canApprove, 'd5 new set waits for review and is editable'); v.items[0].startEdit(); v = c.renderVals(); let e = v.items.find((i) => i.isEditing); e.draftChoices[0].onEdit({ target: { value: 'คำทดสอบ' } }); v = c.renderVals(); e = v.items.find((i) => i.isEditing); e.saveEdit(); v = c.renderVals();
   ok(v.items[0].edited && v.items[0].choices[0].text === 'คำทดสอบ', 'd5 edit saved into set');
   const h1 = v.items[1].hanzi; v.items[1].regen(); v = c.renderVals(); ok(v.items[1].hanzi !== h1, 'd5 regen one item');
-  v.items[2].remove(); v = c.renderVals(); ok(v.items.length === 24, 'd5 remove item'); v.backFromItems(); v = c.renderVals();
-  const r2 = v.groups[0].rows.find((r) => r.name === 'ชุดที่ 2'); ok(r2.meta.includes('24 ข้อ'), 'd5 list count updated'); console.log('d5 row:', r2.meta);
-  r2.view(); v = c.renderVals(); ok(v.items.length === 24 && v.items[0].choices[0].text === 'คำทดสอบ', 'd5 edits persist');
+  v.items[2].remove(); v = c.renderVals(); ok(v.items.length === 9, 'd5 remove item'); v.backFromItems(); v = c.renderVals();
+  const r2 = v.groups[1].rows.find((r) => r.name === 'ชุดที่ 3'); ok(r2.meta.includes('9 ข้อ') && r2.needReview && !r2.canOpen && r2.viewText === 'ตรวจและอนุมัติ', 'd5 list count updated, row waits for review'); console.log('d5 row:', r2.meta);
+  r2.view(); v = c.renderVals(); ok(v.items.length === 9 && v.items[0].choices[0].text === 'คำทดสอบ', 'd5 edits persist');
   // placement: editable when no takers, locked otherwise
   [c, v] = V('plretire'); v.plRows[1].view(); v = c.renderVals(); ok(v.items.every((i) => !i.showActions) && v.lockNote.includes('7 คน'), 'd5 placement with takers locked');
   [c, v] = V('plcheck'); while (v.items.some((i) => i.hasProblem)) { v.items.find((i) => i.hasProblem).remove(); v = c.renderVals(); } v.plSave(); v = c.renderVals(); v.plRows[0].view(); v = c.renderVals();
@@ -58,7 +56,4 @@ module.exports = function (Component, ok, html) {
   v.items[0].startEdit(); v = c.renderVals(); e = v.items.find((i) => i.isEditing); e.draftChoices[1].onEdit({ target: { value: 'โรงเรียน' } }); v = c.renderVals(); e = v.items.find((i) => i.isEditing); ok(e.draftInvalid, 'd8 duplicate choice blocked in edit'); console.log('d8 edit:', e.draftMsg);
   const comp2 = new Component({ start: 'list' }); ok(comp2.plProblem({ q: 'x', choices: ['ก', 'ก', 'ข', 'ค'], correct: 0 }).includes('มีตัวเลือกซ้ำกัน'), 'd8 duplicate choices in file flagged');
   ok(comp2.plRetireSets().every((x) => x.items.length === 10), 'd8 sample retire sets still 10 items');
-  // 10) hanzi validation
-  [c, v] = V('bankresult'); let w = v.genRows.find((r) => r.showActions); w.startEdit(); v = c.renderVals(); w = v.genRows.find((r) => r.isEditing); w.setH({ target: { value: 'กาแฟ' } }); v = c.renderVals(); w = v.genRows.find((r) => r.isEditing);
-  ok(w.dInvalid && w.dMsg.includes('อักษรจีน'), 'd10 thai in hanzi blocked'); console.log('d10:', w.dMsg); w.setH({ target: { value: '咖啡' } }); v = c.renderVals(); w = v.genRows.find((r) => r.isEditing); ok(!w.dInvalid, 'd10 hanzi ok');
 };

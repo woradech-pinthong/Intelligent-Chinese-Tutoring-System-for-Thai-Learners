@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ส่งต่อทีมพัฒนา</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 100%; min-height: 2500px; box-sizing: border-box; background: #F6F6F3; font-family: 'IBM Plex Sans Thai', 'Noto Sans SC', sans-serif; color: #1F2328; font-size: 16px; line-height: 1.55">
+<div style="max-width: 1120px; margin: 0 auto; padding: 40px 48px 64px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 600">ส่งต่อทีมพัฒนา</h1>
+<p style="margin: 0; color: #555B63">ร่างหน้าผู้ดูแลระบบ ฉบับที่ 25 · 30 พ.ย. 2569 · เทียบกับเอพีไอหลังบ้านในไฟล์ <span style="font-family: Consolas, 'Courier New', monospace; font-size: 14px">apps/api/app/admin.py</span></p>
+</div>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">สิ่งที่กดได้บนจอ กับปลายทางของเอพีไอ</h2>
+<div role="table" style="display: flex; flex-direction: column; border: 1px solid #DEDED8; border-radius: 10px; overflow: hidden; background: #FFFFFF">
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA; background: #F6F6F3; color: #39414B; font-size: 14px; font-weight: 600; border-top: none"><span role="columnheader">บนจอ</span><span role="columnheader">ปลายทางที่มีแล้ว</span><span role="columnheader">ที่ยังต้องเพิ่ม</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">ดูรายการชุดทั้งหมด</span><span role="cell" style="font-family: Consolas, 'Courier New', monospace; font-size: 14px">GET /admin/forms</span><span role="cell">ช่องสถานะรอตรวจ เลิกใช้ และโน้ตของชุด</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">ดูข้อสอบของชุด</span><span role="cell" style="font-family: Consolas, 'Courier New', monospace; font-size: 14px">GET /admin/forms/ID</span><span role="cell">–</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">ตัวเลือกในขั้นสร้างชุด: ชนิดชุด หมวด รูปแบบข้อ</span><span role="cell" style="font-family: Consolas, 'Courier New', monospace; font-size: 14px">GET /admin/catalog</span><span role="cell">–</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">สร้างควิซ ชุดฝึก ข้อสอบจำลอง</span><span role="cell" style="font-family: Consolas, 'Courier New', monospace; font-size: 14px">POST /admin/forms/compose</span><span role="cell">ตอนนี้ประกอบข้อจากคลังคำ ยังไม่ได้เรียก AI</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">สร้างแบบทดสอบก่อน-หลังเรียน</span><span role="cell" style="font-family: Consolas, 'Courier New', monospace; font-size: 14px">POST /admin/forms/prepost · per_category = จำนวนข้อรวม ÷ 5</span><span role="cell">–</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">นำเข้าแบบทดสอบวัดระดับ</span><span role="cell" style="font-family: Consolas, 'Courier New', monospace; font-size: 14px">POST /admin/forms/import</span><span role="cell">ตัวแปลงไฟล์ตารางเป็น JSON</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">อนุมัติชุด</span><span role="cell" style="font-family: Consolas, 'Courier New', monospace; font-size: 14px">POST /admin/items/ID/review ทีละข้อ</span><span role="cell">อนุมัติทั้งชุดในคำสั่งเดียว</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">เปิดให้ผู้เรียน</span><span role="cell" style="font-family: Consolas, 'Courier New', monospace; font-size: 14px">POST /admin/forms/ID/publish</span><span role="cell">–</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">ปิด</span><span role="cell" style="font-family: Consolas, 'Courier New', monospace; font-size: 14px">POST /admin/forms/ID/unpublish</span><span role="cell">–</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">แก้ตัวเลือก สร้างข้อใหม่ทีละข้อ ลบข้อ</span><span role="cell" style="color: #7A4B00">ยังไม่มี</span><span role="cell">ปลายทางแก้ข้อของชุดที่ยังรอตรวจ</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">ลบชุด เลิกใช้ นำกลับมาใช้ โน้ตของชุด</span><span role="cell" style="color: #7A4B00">ยังไม่มี</span><span role="cell">ปลายทาง และช่องในฐานข้อมูล</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">คลังคำศัพท์: ดูรายการ ค้นหา</span><span role="cell" style="color: #7A4B00">ยังไม่มี</span><span role="cell">ปลายทางอ่านคำ</span></div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">รูปแบบข้อ</h2>
+<div role="table" style="display: flex; flex-direction: column; border: 1px solid #DEDED8; border-radius: 10px; overflow: hidden; background: #FFFFFF">
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA; background: #F6F6F3; color: #39414B; font-size: 14px; font-weight: 600; border-top: none"><span role="columnheader">ชื่อบนจอ</span><span role="columnheader">ชื่อในเอพีไอ</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">ฟังเสียง แล้วเลือกคำที่ได้ยิน</span><span role="cell" style="font-family: Consolas, 'Courier New', monospace; font-size: 14px">listen_word</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">อ่านอักษรจีน แล้วเลือกความหมาย</span><span role="cell" style="font-family: Consolas, 'Courier New', monospace; font-size: 14px">read_meaning</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">อ่านความหมาย แล้วเลือกอักษรจีน</span><span role="cell" style="font-family: Consolas, 'Courier New', monospace; font-size: 14px">meaning_hanzi</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">อักษรจีนกับความหมายตรงกันไหม (จริงหรือเท็จ)</span><span role="cell" style="font-family: Consolas, 'Courier New', monospace; font-size: 14px">true_false</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">ฟังเสียง แล้วเลือกรูป · ยังเลือกไม่ได้เพราะคลังยังไม่มีรูป</span><span role="cell" style="font-family: Consolas, 'Courier New', monospace; font-size: 14px">listen_image</span></div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">กติกาที่หน้าร่างใช้ และที่มา</h2>
+<div role="table" style="display: flex; flex-direction: column; border: 1px solid #DEDED8; border-radius: 10px; overflow: hidden; background: #FFFFFF">
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA; background: #F6F6F3; color: #39414B; font-size: 14px; font-weight: 600; border-top: none"><span role="columnheader">กติกา</span><span role="columnheader">ที่มา</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">เวลาทำกำหนดตามชนิดชุด: ควิซ 15 นาที · ชุดฝึก 30 นาที ไม่แสดงนาฬิกา · ก่อน-หลังเรียนและข้อสอบจำลอง 35 นาที</span><span role="cell">บันทึกงาน 19 พ.ย. 2569</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">ของที่ AI สร้างต้องให้ทีมอนุมัติก่อนผู้เรียนเห็น อนุมัติแล้วแก้ไม่ได้ ปุ่มอนุมัติกดได้เฉพาะบัญชีผู้อนุมัติ</span><span role="cell">สมุดกฎ CG-01 CG-02 CG-09 RO-03</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">เปิดได้ชนิดละ 1 ชุดต่อหมวด เปิดชุดใหม่แล้วชุดเดิมปิดเอง</span><span role="cell">เอพีไอ ปลายทาง publish</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">ผู้เรียนทำหลังเรียนด้วยชุดเดียวกับตอนก่อนเรียน ชุดที่มีคนทำก่อนเรียนแล้วจึงเลิกใช้ไม่ได้</span><span role="cell">สมุดกฎ PL-10</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">ชุดที่ดึงจากทุกหมวดได้ข้อหมวดละเท่ากัน จำนวนข้อรวมต้องหารด้วย 5 ลงตัว</span><span role="cell">เอพีไอ ปลายทาง prepost</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">เลขชุดใหม่ = เลขสูงสุดที่เคยใช้ + 1 จึงไม่ซ้ำแม้ลบชุดกลางทาง</span><span role="cell">เอพีไอ เลขฉบับของชุด</span></div>
+<div role="row" style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; padding: 10px 16px; border-top: 1px solid #EEEEEA"><span role="cell">คลังคำคือรายการคำ HSK 3.0 ที่นำเข้ามาทั้งชุด ผู้ดูแลดูและค้นหาได้ ไม่มีการเพิ่มคำในหน้าผู้ดูแล</span><span role="cell">เอกสารความต้องการ ข้อคลังคำศัพท์</span></div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">ยังไม่ได้ออกแบบ หรือยังต้องให้ทีมเคาะ</h2>
+<ul style="margin: 0; padding: 14px 16px 14px 36px; display: flex; flex-direction: column; gap: 8px; border: 1px solid #DEDED8; border-radius: 10px; background: #FFFFFF">
+<li>หน้าเข้าสู่ระบบของผู้ดูแล และการส่ง X-Admin-Token ไปกับทุกคำขอ</li>
+<li>ช่องกรอกคีย์ AI ในหน้าผู้ดูแล (สมุดกฎ BK-08)</li>
+<li>เกณฑ์ผ่าน 120 จาก 200 และเวลาทำของแบบทดสอบวัดระดับ (สมุดกฎ PL-02)</li>
+<li>ชุดการเรียนรู้ที่มัดชุดฝึก 5 หมวดกับแบบทดสอบก่อน-หลังเรียน (สมุดกฎ RO-05)</li>
+<li>จำนวนข้อขั้นต่ำของแต่ละชนิดชุด และชนิดไฟล์ที่รับตอนนำเข้า</li>
+<li>สถานะกำลังโหลด โหลดไม่สำเร็จ บันทึกไม่สำเร็จ คำในคลังไม่พอ และการกันกดบันทึกซ้ำ</li>
+<li>ขีดจำกัด 60 ตัวอักษรต่อตัวเลือก และ 200 ตัวอักษรต่อโจทย์ เป็นค่าที่ร่างตั้งไว้ก่อน ต้องเทียบกับฐานข้อมูล</li>
+<li>นัดอาจารย์รอบ 9 บรรทัด 429 และ 703 พูดถึงให้ AI เจนข้อมูลหรือคำศัพท์ ทีมบันทึกว่ายังไม่ชัด ต้องถามอาจารย์ก่อนเพิ่มอะไรในคลังคำ</li>
+<li>ของสมมติในร่างที่ต้องถอดออก: วันที่ 30 พ.ย. 2569 ที่ตายตัว จำนวนผู้เรียน และการสุ่มกับการหน่วงเวลาที่จำลอง AI</li>
+</ul>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
