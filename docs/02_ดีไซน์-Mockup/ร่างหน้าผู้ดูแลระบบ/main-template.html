@@ -1,0 +1,2531 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ระบบจัดการข้อสอบ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="min-height: 100%; background: #F6F6F3; font-family: 'IBM Plex Sans Thai', 'Noto Sans SC', sans-serif; color: #1F2328; font-size: 16px; line-height: 1.55">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #DEDED8">
+<div style="max-width: 1120px; margin: 0 auto; padding: 8px 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+<div style="font-weight: 700; font-size: 18px">ระบบจัดการข้อสอบ</div>
+<div style="font-size: 14px; color: #555B63; padding: 2px 12px; border: 1px solid #DEDED8; border-radius: 999px">ผู้ดูแลระบบ</div>
+<nav aria-label="เมนูหลัก" style="display: flex; flex-wrap: wrap; gap: 4px; margin-left: 4px">
+<sc-for list="{{ navItems }}" as="nv" hint-placeholder-count="3">
+<button type="button" aria-current="{{ nv.current }}" onClick="{{ nv.pick }}" style="{{ nv.style }}">{{ nv.label }}</button>
+</sc-for>
+</nav>
+</div>
+</header>
+
+<main style="max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+
+<sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 600">ชุดข้อสอบ</h1>
+<p style="margin: 0; color: #555B63">ระดับ HSK 1 · เปิดให้ผู้เรียนได้ชนิดละ 1 ชุดในแต่ละหมวด · ข้อสอบทุกชุดสร้างโดย AI</p>
+<div style="align-self: flex-start; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 4px; padding: 8px 12px; border-radius: 8px; border: 1px dashed #A9AEB5; background: #FFFFFF; color: #555B63; font-size: 14px"><span style="font-weight: 600; color: #39414B">หมายเหตุหน้าร่าง</span><span>ข้อมูลในหน้านี้เป็นตัวอย่าง</span></div>
+</div>
+<button type="button" onClick="{{ startNew }}" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; min-height: 44px; border-radius: 10px; border: none; background: #1D4FA3; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+สร้างชุดใหม่
+</button>
+</div>
+
+<sc-if value="{{ hasBanner }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 10px; border: 1px solid #A9D3BA; background: #E6F3EC; color: #1E5B38">
+<span style="font-weight: 500; flex: 1 1 320px; min-width: 0">{{ banner }}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-if value="{{ canActivateNew }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ activateNew }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #1D4FA3; background: #FFFFFF; color: #1D4FA3; font: inherit; font-weight: 500; cursor: pointer">เปิดให้ผู้เรียน</button>
+</sc-if>
+<sc-if value="{{ canCopyNext }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ copyNext }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #1E5B38; background: #FFFFFF; color: #1E5B38; font: inherit; font-weight: 600; cursor: pointer">{{ copyNextLabel }}</button>
+</sc-if>
+<sc-if value="{{ hasNewId }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ viewNew }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ดูข้อสอบ</button>
+</sc-if>
+<button type="button" onClick="{{ closeBanner }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #A9D3BA; background: #FFFFFF; color: #1E5B38; font: inherit; cursor: pointer">ปิด</button>
+</div>
+</div>
+</sc-if>
+
+<section aria-label="สรุปสิ่งที่ผู้เรียนเห็น" style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">ตอนนี้ผู้เรียนเห็นอะไร</h2>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{ overview }}" as="ov" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 10px; border: 1px solid #DEDED8; background: #FFFFFF">
+<span style="font-weight: 600">{{ ov.label }}</span>
+<span style="{{ ov.valueStyle }}">{{ ov.value }}</span>
+<span style="color: #555B63; font-size: 14px">{{ ov.desc }}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<sc-if value="{{ isTab1 }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+
+<sc-if value="{{ showEmptyAll }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 24px; border-radius: 12px; border: 1px solid #C9D6EE; background: #E9EFFA">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<strong style="font-size: 18px">ยังไม่มีชุดข้อสอบ</strong>
+<span style="color: #39414B">กดสร้างชุดใหม่ที่มุมขวาบน หรือกดสร้างในหมวดที่ต้องการ</span>
+</div>
+</div>
+</sc-if>
+
+<section style="display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 12px; border: 1px solid #DEDED8; background: #FBFBF9">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 600">แบบทดสอบวัดระดับ</h2>
+<span style="color: #555B63; font-size: 14px">นำเข้าจากไฟล์ที่ให้ AI สร้างไว้ · เปิดให้ผู้เรียนได้ทีละ 1 ชุด</span>
+</div>
+<button type="button" onClick="{{ plStart }}" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1D4FA3; font: inherit; font-weight: 500; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"></path><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+นำเข้าชุดใหม่
+</button>
+</div>
+<sc-if value="{{ hasPlBanner }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 10px; border: 1px solid #A9D3BA; background: #E6F3EC; color: #1E5B38">
+<span style="font-weight: 500; flex: 1 1 320px; min-width: 0">{{ plBanner }}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-if value="{{ plCanActivateNew }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ plActivateNew }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #1D4FA3; background: #FFFFFF; color: #1D4FA3; font: inherit; font-weight: 500; cursor: pointer">เปิดให้ผู้เรียน</button>
+</sc-if>
+<sc-if value="{{ plHasNewId }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ plViewNew }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ดูข้อสอบ</button>
+</sc-if>
+<button type="button" onClick="{{ plCloseBanner }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #A9D3BA; background: #FFFFFF; color: #1E5B38; font: inherit; cursor: pointer">ปิด</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ plWarn }}" hint-placeholder-val="{{ true }}">
+<div style="padding: 10px 14px; border-radius: 10px; border: 1px dashed #D9B66A; background: #FFFBF0; color: #5C3B00">{{ plWarnText }}</div>
+</sc-if>
+<sc-if value="{{ plHasRows }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ plRows }}" as="r" hint-placeholder-count="1">
+<div style="{{ r.rowStyle }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<span style="font-weight: 600">{{ r.name }}</span>
+<sc-if value="{{ r.hasNote }}" hint-placeholder-val="{{ false }}">
+<span style="color: #454B53">{{ r.note }}</span>
+</sc-if>
+<sc-if value="{{ r.active }}" hint-placeholder-val="{{ false }}">
+<span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #E9EFFA; color: #1D4FA3">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+เปิดอยู่
+</span>
+</sc-if>
+<sc-if value="{{ r.isAi }}" hint-placeholder-val="{{ true }}">
+<span style="display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #FFFFFF; color: #39414B; border: 1px solid #C9C9C2">สร้างโดย AI</span>
+</sc-if>
+</div>
+<span style="color: #454B53; font-size: 15px">{{ r.meta }}</span>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+<sc-if value="{{ r.inactive }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ r.askActivate }}" style="padding: 9px 14px; min-height: 44px; border-radius: 8px; border: 1px solid #1D4FA3; background: #FFFFFF; color: #1D4FA3; font: inherit; font-weight: 500; cursor: pointer">เปิดให้ผู้เรียน</button>
+</sc-if>
+<sc-if value="{{ r.inactive }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ r.askDelete }}" aria-label="{{ r.deleteLabel }}" style="{{ r.delStyle }}">{{ r.delText }}</button>
+</sc-if>
+<button type="button" onClick="{{ r.view }}" aria-label="{{ r.viewLabel }}" style="padding: 9px 14px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ดูข้อสอบ</button>
+</div>
+</div>
+<sc-if value="{{ r.confirmActivate }}" hint-placeholder-val="{{ false }}">
+<div role="alertdialog" aria-label="ยืนยันการเปลี่ยนชุดที่เปิด" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 8px; border: 1px solid #C9D6EE; background: #E9EFFA">
+<span style="flex: 1 1 320px; min-width: 0">{{ r.activateText }}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{ r.doActivate }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: none; background: #1D4FA3; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">{{ r.activateYes }}</button>
+<button type="button" onClick="{{ r.cancel }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ยกเลิก</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ r.confirmDelete }}" hint-placeholder-val="{{ false }}">
+<div role="alertdialog" aria-label="ยืนยันการลบชุด" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 8px; border: 1px solid #E3B4AA; background: #FCECE8; color: #6E1F10">
+<span style="flex: 1 1 320px; min-width: 0">{{ r.deleteText }}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{ r.doDelete }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: none; background: #A3301B; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">ลบชุด</button>
+<button type="button" onClick="{{ r.cancel }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ยกเลิก</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ r.confirmRetire }}" hint-placeholder-val="{{ false }}">
+<div role="alertdialog" aria-label="ยืนยันการเลิกใช้ชุด" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 8px; border: 1px solid #C9C9C2; background: #F1F1EE; color: #1F2328">
+<span style="flex: 1 1 320px; min-width: 0">{{ r.retireText }}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{ r.doRetire }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: none; background: #39414B; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">เลิกใช้ชุดนี้</button>
+<button type="button" onClick="{{ r.cancel }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ยกเลิก</button>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ plHasRetired }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 4px; border-top: 1px dashed #DEDED8">
+<button type="button" aria-expanded="{{ plRetiredExpanded }}" onClick="{{ plToggleRetired }}" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px 6px 2px; min-height: 44px; border: none; background: transparent; color: #39414B; font: inherit; font-weight: 500; cursor: pointer">
+<span style="{{ plRetiredArrow }}" aria-hidden="true">›</span>
+{{ plRetiredLabel }}
+</button>
+<sc-if value="{{ plRetiredOpen }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ plRetired }}" as="rr" hint-placeholder-count="1">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 10px; border: 1px dashed #C9C9C2; background: #F1F1EE">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<span style="font-weight: 600; color: #39414B">{{ rr.name }}</span>
+<span style="display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #E4E4DF; color: #39414B">เลิกใช้แล้ว</span>
+</div>
+<span style="color: #454B53; font-size: 15px">{{ rr.meta }}</span>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{ rr.restore }}" aria-label="{{ rr.restoreLabel }}" style="padding: 9px 14px; min-height: 44px; border-radius: 8px; border: 1px solid #1D4FA3; background: #FFFFFF; color: #1D4FA3; font: inherit; font-weight: 500; cursor: pointer">นำกลับมาใช้</button>
+<button type="button" onClick="{{ rr.view }}" style="padding: 9px 14px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ดูข้อสอบ</button>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</section>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="6">
+<section style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 12px; border: 1px solid #DEDED8; background: #FBFBF9">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 600">{{ g.title }}</h2>
+<span style="color: #555B63; font-size: 14px">{{ g.sub }}</span>
+</div>
+<sc-if value="{{ g.allEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 14px; border-radius: 10px; border: 1px dashed #D9B66A; background: #FFFBF0; color: #5C3B00">
+<span style="flex: 1 1 300px; min-width: 0">{{ g.emptyText }}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{ g.types }}" as="tp" hint-placeholder-count="2">
+<button type="button" onClick="{{ tp.create }}" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1D4FA3; font: inherit; font-weight: 500; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+{{ tp.createLabel }}
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ g.someRows }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<sc-for list="{{ g.types }}" as="tp" hint-placeholder-count="2">
+<div style="{{ tp.blockStyle }}">
+<h3 style="margin: 0; font-size: 16px; font-weight: 600">{{ tp.label }}</h3>
+<sc-if value="{{ tp.hasRows }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ tp.rows }}" as="r" hint-placeholder-count="2">
+<div style="{{ r.rowStyle }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<span style="font-weight: 600">{{ r.name }}</span>
+<sc-if value="{{ r.hasNote }}" hint-placeholder-val="{{ false }}">
+<span style="color: #454B53">{{ r.note }}</span>
+</sc-if>
+<sc-if value="{{ r.active }}" hint-placeholder-val="{{ true }}">
+<span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #E9EFFA; color: #1D4FA3">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+เปิดอยู่
+</span>
+</sc-if>
+</div>
+<span style="color: #454B53; font-size: 15px">{{ r.meta }}</span>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+<sc-if value="{{ r.inactive }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ r.askActivate }}" style="padding: 9px 14px; min-height: 44px; border-radius: 8px; border: 1px solid #1D4FA3; background: #FFFFFF; color: #1D4FA3; font: inherit; font-weight: 500; cursor: pointer">เปิดให้ผู้เรียน</button>
+</sc-if>
+<sc-if value="{{ r.inactive }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ r.askDelete }}" aria-label="{{ r.deleteLabel }}" style="{{ r.delStyle }}">{{ r.delText }}</button>
+</sc-if>
+<button type="button" onClick="{{ r.view }}" aria-label="{{ r.viewLabel }}" style="padding: 9px 14px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ดูข้อสอบ</button>
+</div>
+</div>
+<sc-if value="{{ r.confirmActivate }}" hint-placeholder-val="{{ false }}">
+<div role="alertdialog" aria-label="ยืนยันการเปลี่ยนชุดที่เปิด" style="{{ r.activateBoxStyle }}">
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span>{{ r.activateText }}</span>
+<sc-if value="{{ r.hasActivateNote }}" hint-placeholder-val="{{ false }}">
+<span style="color: #39414B">{{ r.activateNote }}</span>
+</sc-if>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{ r.doActivate }}" style="{{ r.activateYesStyle }}">{{ r.activateYes }}</button>
+<button type="button" onClick="{{ r.cancel }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ยกเลิก</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ r.confirmDelete }}" hint-placeholder-val="{{ false }}">
+<div role="alertdialog" aria-label="ยืนยันการลบชุด" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 8px; border: 1px solid #E3B4AA; background: #FCECE8; color: #6E1F10">
+<span style="flex: 1 1 320px; min-width: 0">{{ r.deleteText }}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{ r.doDelete }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: none; background: #A3301B; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">ลบชุด</button>
+<button type="button" onClick="{{ r.cancel }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ยกเลิก</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ r.confirmRetire }}" hint-placeholder-val="{{ false }}">
+<div role="alertdialog" aria-label="ยืนยันการเลิกใช้ชุด" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 8px; border: 1px solid #C9C9C2; background: #F1F1EE; color: #1F2328">
+<span style="flex: 1 1 320px; min-width: 0">{{ r.retireText }}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{ r.doRetire }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: none; background: #39414B; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">เลิกใช้ชุดนี้</button>
+<button type="button" onClick="{{ r.cancel }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ยกเลิก</button>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ tp.warn }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 14px; border-radius: 10px; border: 1px dashed #D9B66A; background: #FFFBF0; color: #5C3B00">
+<span style="flex: 1 1 300px; min-width: 0">{{ tp.warnText }}</span>
+<sc-if value="{{ tp.canCreate }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ tp.create }}" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1D4FA3; font: inherit; font-weight: 500; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+{{ tp.createLabel }}
+</button>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ g.hasRetired }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 4px; border-top: 1px dashed #DEDED8">
+<button type="button" aria-expanded="{{ g.retiredExpanded }}" onClick="{{ g.toggleRetired }}" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px 6px 2px; min-height: 44px; border: none; background: transparent; color: #39414B; font: inherit; font-weight: 500; cursor: pointer">
+<span style="{{ g.retiredArrow }}" aria-hidden="true">›</span>
+{{ g.retiredLabel }}
+</button>
+<sc-if value="{{ g.retiredOpen }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ g.retired }}" as="rr" hint-placeholder-count="1">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 10px; border: 1px dashed #C9C9C2; background: #F1F1EE">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<span style="font-weight: 600; color: #39414B">{{ rr.title }}</span>
+<span style="display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #E4E4DF; color: #39414B">เลิกใช้แล้ว</span>
+</div>
+<span style="color: #454B53; font-size: 15px">{{ rr.meta }}</span>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{ rr.restore }}" aria-label="{{ rr.restoreLabel }}" style="padding: 9px 14px; min-height: 44px; border-radius: 8px; border: 1px solid #1D4FA3; background: #FFFFFF; color: #1D4FA3; font: inherit; font-weight: 500; cursor: pointer">นำกลับมาใช้</button>
+<button type="button" onClick="{{ rr.view }}" style="padding: 9px 14px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ดูข้อสอบ</button>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</section>
+</sc-for>
+
+</div>
+</sc-if>
+
+</div>
+</sc-if>
+
+<sc-if value="{{ isWizard }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start">
+<button type="button" onClick="{{ toList }}" style="display: inline-flex; align-items: center; gap: 4px; padding: 8px 10px 8px 4px; min-height: 44px; border: none; background: transparent; color: #1D4FA3; font: inherit; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+ยกเลิก กลับไปรายการ
+</button>
+<h1 style="margin: 0; font-size: 28px; font-weight: 600">สร้างชุดใหม่</h1>
+<sc-if value="{{ askOpen }}" hint-placeholder-val="{{ false }}">
+<div role="alertdialog" aria-label="ยืนยัน" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 8px; border: 1px solid #E9C77F; background: #FFF3DC; color: #6B4300">
+<span style="flex: 1 1 320px; min-width: 0">{{ askText }}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{ askYes }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: none; background: #6B4300; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">{{ askYesLabel }}</button>
+<button type="button" onClick="{{ askNo }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">{{ askNoLabel }}</button>
+</div>
+</div>
+</sc-if>
+</div>
+
+<ol aria-label="ขั้นตอน" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px">
+<sc-for list="{{ steps }}" as="st" hint-placeholder-count="5">
+<li style="display: flex; align-items: center">
+<sc-if value="{{ st.isDone }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ st.go }}" aria-label="{{ st.goLabel }}" style="display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 0; min-height: 44px; border: none; background: transparent; color: inherit; font: inherit; cursor: pointer">
+<span style="{{ st.circleStyle }}">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</span>
+<span style="{{ st.labelStyle }}">{{ st.label }}</span>
+</button>
+</sc-if>
+<sc-if value="{{ st.notDone }}" hint-placeholder-val="{{ true }}">
+<span style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+<span style="{{ st.circleStyle }}">{{ st.num }}</span>
+<span style="{{ st.labelStyle }}">{{ st.label }}</span>
+</span>
+</sc-if>
+</li>
+</sc-for>
+</ol>
+
+<section style="display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: 14px; border: 1px solid #DEDED8; background: #FFFFFF">
+
+<sc-if value="{{ isStep1 }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">ขั้น 1 · เลือกชนิดชุด</h2>
+<sc-for list="{{ typeGroups }}" as="tg" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h3 style="margin: 0; font-size: 16px; font-weight: 600">{{ tg.title }}</h3>
+<span style="color: #555B63; font-size: 14px">{{ tg.sub }}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px">
+<sc-for list="{{ tg.cards }}" as="t" hint-placeholder-count="2">
+<button type="button" aria-pressed="{{ t.pressed }}" onClick="{{ t.pick }}" style="{{ t.style }}">
+<span style="font-weight: 600; font-size: 17px">{{ t.label }}</span>
+<span style="color: #555B63; font-size: 14px">{{ t.desc }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isStep3 }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">ขั้น 2 · เลือกหมวด</h2>
+<sc-if value="{{ scopeOne }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; color: #555B63">เลือกได้หลายหมวด AI จะสร้างให้หมวดละ 1 ชุด แล้วให้ตรวจทีละชุด</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<button type="button" onClick="{{ catPickMissing }}" style="padding: 9px 14px; min-height: 44px; border-radius: 8px; border: 1px solid #1D4FA3; background: #FFFFFF; color: #1D4FA3; font: inherit; font-weight: 500; cursor: pointer">{{ catPickMissingLabel }}</button>
+<span style="color: #555B63; font-size: 14px">{{ catPickedText }}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+<sc-for list="{{ catCards }}" as="c" hint-placeholder-count="5">
+<button type="button" aria-pressed="{{ c.pressed }}" onClick="{{ c.pick }}" style="{{ c.style }}">
+<span style="color: #555B63; font-size: 14px">{{ c.title }}</span>
+<span style="display: flex; flex-direction: column; font-weight: 600; font-size: 17px"><span style="white-space: nowrap">{{ c.name1 }}</span><span style="white-space: nowrap">{{ c.name2 }}</span></span>
+<span style="color: #555B63; font-size: 14px">{{ c.words }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ scopeAll }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px; max-width: 640px">
+<p style="margin: 0; color: #555B63">ชุดนี้ดึงข้อจากทุกหมวด กำหนดสัดส่วนของแต่ละหมวด</p>
+<sc-for list="{{ mixRows }}" as="m" hint-placeholder-count="5">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 10px; border: 1px solid #E6E6E1">
+<span>{{ m.title }}</span>
+<div style="display: flex; align-items: center; gap: 10px">
+<button type="button" aria-label="ลดสัดส่วน" onClick="{{ m.dec }}" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; font-size: 20px; cursor: pointer">−</button>
+<span style="min-width: 56px; text-align: center; font-weight: 600">{{ m.pct }}</span>
+<button type="button" aria-label="เพิ่มสัดส่วน" onClick="{{ m.inc }}" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; font-size: 20px; cursor: pointer">+</button>
+</div>
+</div>
+</sc-for>
+<p style="{{ mixTotalStyle }}">{{ mixTotalText }}</p>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isStep4 }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">ขั้น 3 · กำหนดจำนวนข้อของแต่ละประเภท</h2>
+<div style="display: flex; flex-direction: column; gap: 8px; max-width: 760px">
+<div style="display: grid; grid-template-columns: 90px minmax(0, 1fr) 190px; gap: 12px; padding: 0 14px; color: #555B63; font-size: 14px">
+<span>ทักษะ</span><span>ประเภทข้อ</span><span style="text-align: center">จำนวนข้อ</span>
+</div>
+<sc-for list="{{ fmtRows }}" as="f" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: 90px minmax(0, 1fr) 190px; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 10px; border: 1px solid #E6E6E1">
+<span><span style="{{ f.skillStyle }}">{{ f.skill }}</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span>{{ f.label }}</span>
+<sc-if value="{{ f.hasNote }}" hint-placeholder-val="{{ false }}">
+<span style="color: #7A4B00; font-size: 14px">{{ f.note }}</span>
+</sc-if>
+</span>
+<div style="display: flex; align-items: center; justify-content: center; gap: 10px">
+<button type="button" aria-label="ลดจำนวนข้อ" onClick="{{ f.dec }}" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; font-size: 20px; cursor: pointer">−</button>
+<input type="number" min="0" aria-label="{{ f.inputLabel }}" value="{{ f.n }}" onChange="{{ f.setN }}" style="width: 64px; box-sizing: border-box; min-height: 44px; padding: 8px 6px; border-radius: 8px; border: 1px solid #B8BEC8; background: #FFFFFF; color: #1F2328; font: inherit; font-weight: 600; text-align: center">
+<button type="button" aria-label="เพิ่มจำนวนข้อ" onClick="{{ f.inc }}" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; font-size: 20px; cursor: pointer">+</button>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; max-width: 760px; box-sizing: border-box; border-radius: 10px; background: #F6F6F3">
+<strong>รวม {{ total }} ข้อ</strong>
+<span style="color: #555B63; font-size: 14px">{{ capText }}</span>
+<sc-if value="{{ scopeAll }}" hint-placeholder-val="{{ false }}">
+<span style="color: #555B63; font-size: 14px">{{ splitLine }}</span>
+</sc-if>
+<div style="display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: #E6E6E1">
+<div style="{{ barListen }}"></div>
+<div style="{{ barRead }}"></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px">
+<span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #1D4FA3"></span>ฟัง {{ listenN }} ข้อ ({{ listenPct }}%)</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #D9822B"></span>อ่าน {{ readN }} ข้อ ({{ readPct }}%)</span>
+</div>
+</div>
+<sc-if value="{{ overBank }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="padding: 12px 16px; border-radius: 10px; border: 1px solid #E9C77F; background: #FFF3DC; color: #6B4300">{{ overText }}</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isStep5 }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">ขั้น 4 · ตรวจสรุป แล้วให้ AI สร้างข้อสอบ</h2>
+<div style="display: flex; flex-direction: column; border: 1px solid #E6E6E1; border-radius: 10px">
+<sc-for list="{{ summaryRows }}" as="row" hint-placeholder-count="5">
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 12px 16px; border-bottom: 1px solid #EEEEEA">
+<span style="min-width: 150px; color: #555B63">{{ row.k }}</span>
+<span style="flex: 1 1 320px; min-width: 0; font-weight: 500">{{ row.v }}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 10px; background: #E9EFFA; color: #1D4FA3">
+<span style="font-size: 14px">จะบันทึกเป็น</span>
+<strong style="font-size: 18px">{{ saveAsText }}</strong>
+</div>
+<sc-if value="{{ overBank }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="padding: 12px 16px; border-radius: 10px; border: 1px solid #E9C77F; background: #FFF3DC; color: #6B4300">{{ overText }}</div>
+</sc-if>
+</div>
+</sc-if>
+
+</section>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<button type="button" onClick="{{ back }}" disabled="{{ isStep1 }}" style="{{ backStyle }}">ย้อนกลับ</button>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px">
+<sc-if value="{{ hasNextHint }}" hint-placeholder-val="{{ false }}">
+<span style="color: #7A4B00; font-size: 15px">{{ nextHint }}</span>
+</sc-if>
+<sc-if value="{{ notStep5 }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ next }}" disabled="{{ nextDisabled }}" style="{{ nextStyle }}">ถัดไป</button>
+</sc-if>
+<sc-if value="{{ isStep5 }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ startGen }}" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; min-height: 44px; border-radius: 10px; border: none; background: #1D4FA3; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">ให้ AI สร้างข้อสอบ</button>
+</sc-if>
+</div>
+</div>
+
+</div>
+</sc-if>
+
+<sc-if value="{{ isGenerating }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 72px 24px; border-radius: 14px; border: 1px solid #DEDED8; background: #FFFFFF; text-align: center">
+<strong style="font-size: 22px">{{ genTitle }}</strong>
+<span style="color: #555B63">{{ genSub }}</span>
+<div style="width: 280px; max-width: 100%; height: 8px; border-radius: 999px; background: #E6E6E1; overflow: hidden">
+<div style="{{ genBarStyle }}"></div>
+</div>
+<sc-if value="{{ genHasCount }}" hint-placeholder-val="{{ true }}">
+<span style="font-weight: 600">{{ genCountText }}</span>
+</sc-if>
+<sc-if value="{{ genHasCount }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ genCancel }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ยกเลิก</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isGenFail }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 56px 24px; border-radius: 14px; border: 1px solid #E3B4AA; background: #FFFFFF; text-align: center">
+<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#A3301B" style="stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4.5"></path><path d="M12 17.5v.01"></path></svg>
+<strong style="font-size: 22px">{{ failTitle }}</strong>
+<span style="color: #39414B; max-width: 600px">{{ failReason }}</span>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 12px 18px; border-radius: 10px; background: #F6F6F3; color: #39414B; max-width: 600px">
+<span style="font-size: 14px; color: #555B63">{{ failKeepLabel }}</span>
+<span style="font-weight: 500">{{ failKeep }}</span>
+</div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center">
+<button type="button" onClick="{{ failRetry }}" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; min-height: 44px; border-radius: 10px; border: none; background: #1D4FA3; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>
+ลองใหม่
+</button>
+<button type="button" onClick="{{ failBack }}" style="padding: 12px 22px; min-height: 44px; border-radius: 10px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; font-weight: 500; cursor: pointer">{{ failBackLabel }}</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; padding: 8px 12px; border-radius: 8px; border: 1px dashed #A9AEB5; background: #FFFFFF; color: #555B63; font-size: 14px"><span style="font-weight: 600; color: #39414B">หมายเหตุหน้าร่าง</span><span>จำลองกรณีสร้างไม่สำเร็จ กดลองใหม่แล้วจะได้ผล</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isItemsView }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start">
+<button type="button" onClick="{{ backFromItems }}" style="display: inline-flex; align-items: center; gap: 4px; padding: 8px 10px 8px 4px; min-height: 44px; border: none; background: transparent; color: #1D4FA3; font: inherit; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+{{ backLabel }}
+</button>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; width: 100%">
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 420px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 600">{{ itemsTitle }}</h1>
+<sc-if value="{{ itemsAi }}" hint-placeholder-val="{{ true }}">
+<span style="display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #FFFFFF; color: #39414B; border: 1px solid #C9C9C2">สร้างโดย AI</span>
+</sc-if>
+</div>
+<p style="margin: 0; color: #555B63">{{ itemsSub }}</p>
+</div>
+<sc-if value="{{ isResult }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<button type="button" onClick="{{ regenerate }}" style="display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; min-height: 44px; border-radius: 10px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; font-weight: 500; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>
+สร้างใหม่ทั้งชุด
+</button>
+<sc-if value="{{ batchOn }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ batchSkip }}" style="padding: 11px 18px; min-height: 44px; border-radius: 10px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; font-weight: 500; cursor: pointer">ข้ามหมวดนี้</button>
+</sc-if>
+<button type="button" onClick="{{ save }}" disabled="{{ saveDisabled }}" style="{{ saveStyle }}">{{ saveLabel }}</button>
+<sc-if value="{{ canSaveOpen }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ saveOpen }}" disabled="{{ saveDisabled }}" style="{{ saveOpenStyle }}">บันทึกและเปิดให้ผู้เรียน</button>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ isPlCheck }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<button type="button" onClick="{{ plSave }}" disabled="{{ plSaveDisabled }}" style="{{ plSaveStyle }}">{{ plSaveLabel }}</button>
+<sc-if value="{{ plCanSaveOpen }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ plSaveOpen }}" disabled="{{ plSaveDisabled }}" style="{{ plSaveOpenStyle }}">บันทึกและเปิดให้ผู้เรียน</button>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</div>
+
+<sc-if value="{{ askOpen }}" hint-placeholder-val="{{ false }}">
+<div role="alertdialog" aria-label="ยืนยัน" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 8px; border: 1px solid #E9C77F; background: #FFF3DC; color: #6B4300">
+<span style="flex: 1 1 320px; min-width: 0">{{ askText }}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{ askYes }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: none; background: #6B4300; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">{{ askYesLabel }}</button>
+<button type="button" onClick="{{ askNo }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">{{ askNoLabel }}</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ undoOpen }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; width: 100%; box-sizing: border-box; padding: 10px 14px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF">
+<span style="flex: 1 1 240px; min-width: 0">{{ undoText }}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{ undoDo }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #1D4FA3; background: #FFFFFF; color: #1D4FA3; font: inherit; font-weight: 500; cursor: pointer">เลิกทำ</button>
+<button type="button" onClick="{{ undoClose }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ปิด</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ hasLockNote }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 12px 16px; border-radius: 10px; border: 1px solid #DEDED8; background: #F1F1EE; color: #39414B">{{ lockNote }}</div>
+</sc-if>
+<sc-if value="{{ isPlCheck }}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; min-height: 44px; box-sizing: border-box; border-radius: 10px; border: 1px solid #DEDED8; background: #FFFFFF; cursor: pointer">
+<input type="checkbox" checked="{{ plAi }}" onChange="{{ plToggleAi }}" style="width: 20px; height: 20px; margin: 0; flex: none; accent-color: #1D4FA3">
+<span style="display: flex; flex-direction: column">
+<span style="font-weight: 500">ข้อสอบในไฟล์นี้สร้างโดย AI</span>
+<span style="color: #555B63; font-size: 14px">ติ๊กไว้ ชุดนี้จะมีป้าย "สร้างโดย AI" ในรายการและหน้าดูข้อสอบ ถ้าทีมเขียนข้อเองให้เอาติ๊กออก</span>
+</span>
+</label>
+</sc-if>
+
+<sc-if value="{{ canNote }}" hint-placeholder-val="{{ true }}">
+<label style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; border-radius: 10px; border: 1px solid #DEDED8; background: #FFFFFF">
+<span style="font-weight: 500">โน้ตของชุด (ไม่บังคับ)</span>
+<input type="text" value="{{ noteDraft }}" onChange="{{ setNote }}" placeholder="เช่น ฉบับแก้คำผิด" style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid #B8BEC8; background: #FFFFFF; color: #1F2328; font: inherit">
+</label>
+</sc-if>
+<sc-if value="{{ hasProblems }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; border-radius: 10px; border: 1px solid #E3B4AA; background: #FCECE8; color: #6E1F10">
+<strong>{{ problemsTitle }}</strong>
+<sc-for list="{{ problems }}" as="pr" hint-placeholder-count="2">
+<span>{{ pr.text }}</span>
+</sc-for>
+<button type="button" onClick="{{ plToggleOnlyBad }}" style="align-self: flex-start; margin-top: 6px; padding: 9px 14px; min-height: 44px; border-radius: 8px; border: 1px solid #A3301B; background: #FFFFFF; color: #A3301B; font: inherit; font-weight: 500; cursor: pointer">{{ plOnlyBadLabel }}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ noItemsLeft }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="padding: 14px 18px; border-radius: 10px; border: 1px solid #E9C77F; background: #FFF3DC; color: #6B4300">{{ noItemsText }}</div>
+</sc-if>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px">
+<sc-for list="{{ items }}" as="it" hint-placeholder-count="4">
+<article style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 12px; border: 1px solid #DEDED8; background: #FFFFFF">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<strong>ข้อ {{ it.no }}</strong>
+<span style="{{ it.skillStyle }}">{{ it.skill }}</span>
+<sc-if value="{{ it.showCat }}" hint-placeholder-val="{{ false }}">
+<span style="display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #FFFFFF; color: #39414B; border: 1px solid #C9C9C2">{{ it.catChip }}</span>
+</sc-if>
+<sc-if value="{{ it.hasProblem }}" hint-placeholder-val="{{ false }}">
+<span style="display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #FCECE8; color: #A3301B">ต้องแก้</span>
+</sc-if>
+<sc-if value="{{ it.edited }}" hint-placeholder-val="{{ false }}">
+<span style="display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #FFFFFF; color: #39414B; border: 1px solid #C9C9C2">แก้แล้ว</span>
+</sc-if>
+</div>
+<sc-if value="{{ it.showActions }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<button type="button" onClick="{{ it.startEdit }}" aria-label="{{ it.editLabel }}" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; font-size: 14px; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></svg>
+แก้
+</button>
+<sc-if value="{{ it.canRegen }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ it.regen }}" aria-label="{{ it.regenLabel }}" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; font-size: 14px; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>
+สร้างใหม่
+</button>
+</sc-if>
+<button type="button" onClick="{{ it.remove }}" aria-label="{{ it.removeLabel }}" style="padding: 6px 12px; min-height: 44px; border-radius: 8px; border: 1px solid #E3B4AA; background: #FFFFFF; color: #A3301B; font: inherit; font-size: 14px; cursor: pointer">ลบ</button>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{ it.notEditing }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{ it.isListen }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #F6F6F3">
+<button type="button" onClick="{{ it.play }}" aria-label="ฟังเสียงของข้อนี้" style="width: 48px; height: 48px; flex: none; border-radius: 999px; border: none; background: #1D4FA3; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
+</button>
+<div style="display: flex; flex-direction: column">
+<span>กดฟังเสียง แล้วเลือกความหมาย</span>
+<span style="color: #555B63; font-size: 14px">เสียงคำว่า <span style="font-family: 'Noto Sans SC', sans-serif">{{ it.hanzi }}</span> · {{ it.pinyin }}</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ it.isDialog }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #F6F6F3">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6B7078" style="stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>
+<div style="display: flex; flex-direction: column">
+<span>[บทสนทนาสั้น ยังไม่มีในคลัง จึงยังไม่มีเสียง]</span>
+<span style="color: #555B63; font-size: 14px">คำเป้าหมาย <span style="font-family: 'Noto Sans SC', sans-serif">{{ it.hanzi }}</span> · {{ it.pinyin }}</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ it.isPicture }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #F6F6F3">
+<div style="width: 64px; height: 52px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px dashed #B8B8B0; background: #FFFFFF">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6B7078" style="stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-9 9"></path></svg>
+</div>
+<div style="display: flex; flex-direction: column">
+<span>[รูป: {{ it.meaning }}]</span>
+<span style="color: #555B63; font-size: 14px">เลือกคำที่ตรงกับรูป</span>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ it.isText }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 10px; background: #F6F6F3">
+<span style="color: #555B63; font-size: 14px">โจทย์</span>
+<span style="font-family: 'Noto Sans SC', 'IBM Plex Sans Thai', sans-serif; font-size: 20px">{{ it.question }}</span>
+</div>
+</sc-if>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ it.choices }}" as="ch" hint-placeholder-count="4">
+<div style="{{ ch.style }}">
+<span style="{{ ch.textStyle }}">{{ ch.text }}</span>
+<sc-if value="{{ ch.hasSub }}" hint-placeholder-val="{{ false }}">
+<span style="color: #555B63; font-size: 14px">{{ ch.sub }}</span>
+</sc-if>
+<sc-if value="{{ ch.correct }}" hint-placeholder-val="{{ false }}">
+<span style="display: inline-flex; align-items: center; gap: 4px; color: #1E5B38; font-size: 14px; font-weight: 600">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+เฉลย
+</span>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ it.hasProblem }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 10px 14px; border-radius: 8px; border: 1px solid #E3B4AA; background: #FFF8F6; color: #8A2A0B; font-size: 15px">{{ it.problemText }}</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ it.isEditing }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 10px; border: 1px solid #C9D6EE; background: #F4F7FC">
+<sc-if value="{{ it.hasEditNote }}" hint-placeholder-val="{{ true }}">
+<span style="color: #39414B; font-size: 14px">{{ it.editNote }}</span>
+</sc-if>
+<sc-if value="{{ it.hasQField }}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 4px">
+<span style="color: #39414B; font-size: 14px; font-weight: 500">โจทย์</span>
+<input type="text" value="{{ it.draftQ }}" onChange="{{ it.setQ }}" style="width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid #B8BEC8; background: #FFFFFF; color: #1F2328; font: inherit; font-family: 'Noto Sans SC', 'IBM Plex Sans Thai', sans-serif">
+</label>
+</sc-if>
+<span style="color: #39414B; font-size: 14px; font-weight: 500">ตัวเลือก 4 ตัว · กดปุ่มหน้าตัวเลือกที่เป็นเฉลย</span>
+<sc-for list="{{ it.draftChoices }}" as="dc" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" aria-pressed="{{ dc.isCorrect }}" aria-label="{{ dc.markLabel }}" onClick="{{ dc.mark }}" style="{{ dc.markStyle }}">{{ dc.markText }}</button>
+<input type="text" aria-label="{{ dc.inputLabel }}" value="{{ dc.val }}" onChange="{{ dc.onEdit }}" style="flex: 1 1 auto; min-width: 0; box-sizing: border-box; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid #B8BEC8; background: #FFFFFF; color: #1F2328; font: inherit; font-family: 'Noto Sans SC', 'IBM Plex Sans Thai', sans-serif">
+</div>
+</sc-for>
+<sc-if value="{{ it.draftInvalid }}" hint-placeholder-val="{{ false }}">
+<span role="alert" style="color: #8A2A0B; font-size: 15px">{{ it.draftMsg }}</span>
+</sc-if>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{ it.saveEdit }}" disabled="{{ it.draftInvalid }}" style="{{ it.saveEditStyle }}">บันทึกการแก้</button>
+<button type="button" onClick="{{ it.cancelEdit }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ยกเลิก</button>
+</div>
+</div>
+</sc-if>
+</article>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPlUpload }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start">
+<button type="button" onClick="{{ plToList }}" style="display: inline-flex; align-items: center; gap: 4px; padding: 8px 10px 8px 4px; min-height: 44px; border: none; background: transparent; color: #1D4FA3; font: inherit; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+ยกเลิก กลับไปรายการ
+</button>
+<h1 style="margin: 0; font-size: 28px; font-weight: 600">นำเข้าแบบทดสอบวัดระดับ</h1>
+<p style="margin: 0; color: #555B63">ระดับ HSK 1 · จำนวนข้อเป็นไปตามไฟล์</p>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: 14px; border: 1px solid #DEDED8; background: #FFFFFF">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">1 · ดาวน์โหลดแบบฟอร์ม</h2>
+<p style="margin: 0; color: #555B63">ให้ AI สร้างข้อสอบ แล้วกรอกลงแบบฟอร์ม 1 แถวต่อ 1 ข้อ แต่ละข้อมีตัวเลือก 4 ตัว</p>
+</div>
+<div style="padding: 12px 16px; border-radius: 10px; background: #F6F6F3; color: #39414B">รอบนี้รับเฉพาะข้ออ่าน ข้อฟังต้องมีไฟล์เสียงด้วย จึงยังไม่รับ</div>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: 10px; border: 1px solid #E6E6E1; background: #FBFBF9">
+<span style="font-weight: 600">คำสั่งตัวอย่างสำหรับ AI</span>
+<span style="color: #39414B">สร้างข้อสอบวัดระดับภาษาจีนระดับ HSK 1 แบบ 4 ตัวเลือก จำนวน [ใส่จำนวน] ข้อ เป็นข้ออ่านทั้งหมด ตอบเป็นตารางที่มีคอลัมน์ ข้อที่, โจทย์, ตัวเลือก 1, ตัวเลือก 2, ตัวเลือก 3, ตัวเลือก 4, เฉลย (ตัวเลือกที่ 1–4) แถวละ 1 ข้อ</span>
+</div>
+<div style="overflow-x: auto; border: 1px solid #E6E6E1; border-radius: 10px">
+<table style="border-collapse: collapse; width: 100%; min-width: 760px; font-size: 15px">
+<thead>
+<tr style="background: #F6F6F3; text-align: left">
+<th style="padding: 10px 12px; font-weight: 600; border-bottom: 1px solid #E6E6E1">ข้อที่</th>
+<th style="padding: 10px 12px; font-weight: 600; border-bottom: 1px solid #E6E6E1">โจทย์</th>
+<th style="padding: 10px 12px; font-weight: 600; border-bottom: 1px solid #E6E6E1">ตัวเลือก 1</th>
+<th style="padding: 10px 12px; font-weight: 600; border-bottom: 1px solid #E6E6E1">ตัวเลือก 2</th>
+<th style="padding: 10px 12px; font-weight: 600; border-bottom: 1px solid #E6E6E1">ตัวเลือก 3</th>
+<th style="padding: 10px 12px; font-weight: 600; border-bottom: 1px solid #E6E6E1">ตัวเลือก 4</th>
+<th style="padding: 10px 12px; font-weight: 600; border-bottom: 1px solid #E6E6E1">เฉลย (ตัวเลือกที่ 1–4)</th>
+</tr>
+</thead>
+<tbody>
+<tr style="font-family: 'Noto Sans SC', 'IBM Plex Sans Thai', sans-serif">
+<td style="padding: 10px 12px">1</td>
+<td style="padding: 10px 12px">我___中国人。</td>
+<td style="padding: 10px 12px">有</td>
+<td style="padding: 10px 12px">在</td>
+<td style="padding: 10px 12px">是</td>
+<td style="padding: 10px 12px">去</td>
+<td style="padding: 10px 12px">3</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<button type="button" onClick="{{ plShowForm }}" style="display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; min-height: 44px; border-radius: 10px; border: 1px solid #1D4FA3; background: #FFFFFF; color: #1D4FA3; font: inherit; font-weight: 600; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5"></path><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+ดาวน์โหลดแบบฟอร์ม
+</button>
+<sc-if value="{{ plFormNote }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 12px; border-radius: 8px; border: 1px dashed #A9AEB5; background: #FFFFFF; color: #555B63; font-size: 14px"><span style="font-weight: 600; color: #39414B">หมายเหตุหน้าร่าง</span><span>ยังไม่มีไฟล์ให้ดาวน์โหลดจริง ดูหัวตารางด้านบนแทน</span></div>
+</sc-if>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: 14px; border: 1px solid #DEDED8; background: #FFFFFF">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">2 · เลือกไฟล์ที่กรอกแล้ว</h2>
+<sc-if value="{{ hasPlFileError }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 10px; border: 1px solid #E3B4AA; background: #FCECE8; color: #6E1F10">
+<strong style="font-size: 17px">นำเข้าไม่ได้ · หัวตารางในไฟล์ไม่ตรงกับแบบฟอร์ม</strong>
+<span>ไฟล์ "{{ plFileName }}" ยังไม่ถูกนำเข้า ไม่มีข้อไหนถูกบันทึก เพิ่มคอลัมน์ที่ขาดให้ตรงกับแบบฟอร์มในขั้นที่ 1 แล้วเลือกไฟล์ใหม่</span>
+<div style="display: grid; grid-template-columns: minmax(110px, max-content) minmax(0, 1fr); gap: 6px 14px; padding: 12px 14px; border-radius: 8px; background: #FFFFFF; color: #1F2328; font-size: 15px">
+<span style="color: #555B63">แบบฟอร์มต้องมี</span>
+<span>ข้อที่ · โจทย์ · ตัวเลือก 1 · ตัวเลือก 2 · ตัวเลือก 3 · ตัวเลือก 4 · เฉลย (ตัวเลือกที่ 1–4)</span>
+<span style="color: #555B63">ไฟล์นี้มี</span>
+<span>ข้อที่ · โจทย์ · ตัวเลือก 1 · ตัวเลือก 2 · ตัวเลือก 3 · ตัวเลือก 4</span>
+<span style="color: #A3301B; font-weight: 600">ขาดคอลัมน์</span>
+<span style="color: #A3301B; font-weight: 600">เฉลย (ตัวเลือกที่ 1–4)</span>
+</div>
+</div>
+</sc-if>
+<button type="button" onClick="{{ plPick }}" style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 24px; border-radius: 12px; border: 2px dashed #9DB3DA; background: #F4F7FC; color: #1F2328; font: inherit; cursor: pointer; text-align: center">
+<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1D4FA3" style="stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M12 17v-6M9.5 13.5L12 11l2.5 2.5"></path></svg>
+<strong style="font-size: 18px; color: #1D4FA3">เลือกไฟล์</strong>
+<span style="color: #555B63; font-size: 14px">1 ไฟล์ต่อ 1 ชุด</span>
+</button>
+<div style="align-self: flex-start; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 0 12px; border-radius: 8px; border: 1px dashed #A9AEB5; background: #FFFFFF; color: #555B63; font-size: 14px"><span style="font-weight: 600; color: #39414B">หมายเหตุหน้าร่าง</span><span>กดเลือกไฟล์จะใช้ไฟล์ตัวอย่าง 13 ข้อ</span><button type="button" onClick="{{ plPickBad }}" style="padding: 4px 2px; min-height: 44px; border: none; background: transparent; color: #1D4FA3; text-decoration: underline; text-underline-offset: 3px; font: inherit; cursor: pointer">ลองไฟล์ที่หัวตารางผิด</button></div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{ isBankList }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 600">คลังคำศัพท์</h1>
+<p style="margin: 0; color: #555B63">{{ bankHeadSub }}</p>
+</div>
+<button type="button" onClick="{{ bankStart }}" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; min-height: 44px; border-radius: 10px; border: none; background: #1D4FA3; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+ให้ AI สร้างคำศัพท์
+</button>
+</div>
+
+<sc-if value="{{ hasBankBanner }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 10px; border: 1px solid #A9D3BA; background: #E6F3EC; color: #1E5B38">
+<span style="font-weight: 500; flex: 1 1 320px; min-width: 0">{{ bankBanner }}</span>
+<button type="button" onClick="{{ bankCloseBanner }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #A9D3BA; background: #FFFFFF; color: #1E5B38; font: inherit; cursor: pointer">ปิด</button>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-weight: 600">ค้นหาคำในคลัง</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<input type="search" aria-label="ค้นหาคำในคลัง" value="{{ bankQuery }}" onChange="{{ setBankQuery }}" placeholder="พิมพ์อักษรจีน พินอิน หรือคำแปลไทย" style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid #B8BEC8; background: #FFFFFF; color: #1F2328; font: inherit; font-family: 'IBM Plex Sans Thai', 'Noto Sans SC', sans-serif">
+<sc-if value="{{ hasBankQuery }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ clearBankQuery }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ล้างคำค้น</button>
+</sc-if>
+</div>
+<span style="color: #555B63; font-size: 14px">ค้นจากทุกหมวด พินอินพิมพ์ไม่ต้องใส่วรรณยุกต์ได้</span>
+</div>
+
+<sc-if value="{{ hasBankQuery }}" hint-placeholder-val="{{ false }}">
+<section aria-live="polite" style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 12px; border: 1px solid #DEDED8; background: #FBFBF9">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 600">{{ searchTitle }}</h2>
+<span style="color: #555B63; font-size: 14px">{{ searchSub }}</span>
+</div>
+<sc-if value="{{ searchHas }}" hint-placeholder-val="{{ true }}">
+<div role="table" aria-label="ผลการค้นหา" style="display: flex; flex-direction: column; border: 1px solid #E6E6E1; border-radius: 10px; overflow: hidden; background: #FFFFFF">
+<div role="row" style="display: grid; grid-template-columns: 150px 190px minmax(0, 1fr) 200px; gap: 12px; align-items: center; padding: 4px 14px; background: #F6F6F3; color: #39414B; font-size: 14px; font-weight: 600">
+<span role="columnheader">อักษรจีน</span>
+<span role="columnheader"><button type="button" onClick="{{ sortP }}" aria-pressed="{{ sortPOn }}" style="{{ sortBtnStyle }}">{{ sortPLabel }}</button></span>
+<span role="columnheader"><button type="button" onClick="{{ sortM }}" aria-pressed="{{ sortMOn }}" style="{{ sortBtnStyle }}">{{ sortMLabel }}</button></span>
+<span role="columnheader">ป้าย</span>
+</div>
+<sc-for list="{{ searchRows }}" as="w" hint-placeholder-count="8">
+<div role="row" style="{{ w.rowStyle }}">
+<span role="cell" style="font-family: 'Noto Sans SC', sans-serif; font-size: 22px; line-height: 1.3">{{ w.h }}</span>
+<span role="cell" style="color: #454B53">{{ w.p }}</span>
+<span role="cell">{{ w.m }}</span>
+<span role="cell" style="display: flex; flex-wrap: wrap; gap: 4px">
+<sc-if value="{{ w.hasCat }}" hint-placeholder-val="{{ false }}">
+<span style="display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #39414B; border: 1px solid #C9C9C2">{{ w.catLabel }}</span>
+</sc-if>
+<sc-if value="{{ w.isNew }}" hint-placeholder-val="{{ false }}">
+<span style="display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #E9EFFA; color: #1D4FA3">ใหม่</span>
+</sc-if>
+<sc-if value="{{ w.isAi }}" hint-placeholder-val="{{ false }}">
+<span style="display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #39414B; border: 1px solid #C9C9C2">สร้างโดย AI</span>
+</sc-if>
+</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ searchNone }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 10px; border: 1px dashed #C9C9C2; background: #FFFFFF">
+<span style="color: #39414B">ยังไม่มีคำนี้ในคลัง ถ้าต้องการ ให้ AI สร้างคำศัพท์เพิ่มในหมวดที่ตรงกัน</span>
+<button type="button" onClick="{{ bankStart }}" style="padding: 9px 14px; min-height: 44px; border-radius: 8px; border: 1px solid #1D4FA3; background: #FFFFFF; color: #1D4FA3; font: inherit; font-weight: 500; cursor: pointer">ให้ AI สร้างคำศัพท์</button>
+</div>
+</sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{ noBankQuery }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div role="group" aria-label="หมวด" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ bankCats }}" as="bc" hint-placeholder-count="5">
+<button type="button" aria-pressed="{{ bc.pressed }}" onClick="{{ bc.pick }}" style="{{ bc.style }}">
+<span style="{{ bc.topStyle }}">{{ bc.top }}</span>
+<span style="font-weight: 600; white-space: nowrap">{{ bc.name1 }}</span>
+<span style="font-weight: 600; white-space: nowrap">{{ bc.name2 }}</span>
+</button>
+</sc-for>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 12px; border: 1px solid #DEDED8; background: #FBFBF9">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 600">{{ bankCatTitle }}</h2>
+<span style="color: #555B63; font-size: 14px">{{ bankCatSub }}</span>
+</div>
+<div role="table" aria-label="คำศัพท์ในหมวด" style="display: flex; flex-direction: column; border: 1px solid #E6E6E1; border-radius: 10px; overflow: hidden; background: #FFFFFF">
+<div role="row" style="display: grid; grid-template-columns: 150px 190px minmax(0, 1fr) 200px; gap: 12px; align-items: center; padding: 4px 14px; background: #F6F6F3; color: #39414B; font-size: 14px; font-weight: 600">
+<span role="columnheader">อักษรจีน</span>
+<span role="columnheader"><button type="button" onClick="{{ sortP }}" aria-pressed="{{ sortPOn }}" style="{{ sortBtnStyle }}">{{ sortPLabel }}</button></span>
+<span role="columnheader"><button type="button" onClick="{{ sortM }}" aria-pressed="{{ sortMOn }}" style="{{ sortBtnStyle }}">{{ sortMLabel }}</button></span>
+<span role="columnheader">ป้าย</span>
+</div>
+<sc-for list="{{ bankRows }}" as="w" hint-placeholder-count="8">
+<div role="row" style="{{ w.rowStyle }}">
+<span role="cell" style="font-family: 'Noto Sans SC', sans-serif; font-size: 22px; line-height: 1.3">{{ w.h }}</span>
+<span role="cell" style="color: #454B53">{{ w.p }}</span>
+<span role="cell">{{ w.m }}</span>
+<span role="cell" style="display: flex; flex-wrap: wrap; gap: 4px">
+<sc-if value="{{ w.hasCat }}" hint-placeholder-val="{{ false }}">
+<span style="display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #39414B; border: 1px solid #C9C9C2">{{ w.catLabel }}</span>
+</sc-if>
+<sc-if value="{{ w.isNew }}" hint-placeholder-val="{{ false }}">
+<span style="display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #E9EFFA; color: #1D4FA3">ใหม่</span>
+</sc-if>
+<sc-if value="{{ w.isAi }}" hint-placeholder-val="{{ false }}">
+<span style="display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #39414B; border: 1px solid #C9C9C2">สร้างโดย AI</span>
+</sc-if>
+</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<span style="color: #555B63; font-size: 14px">{{ bankShownText }}</span>
+<sc-if value="{{ bankHasMore }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ bankMore }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">แสดงเพิ่มอีก 25 คำ</button>
+</sc-if>
+</div>
+</section>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isBankForm }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start">
+<button type="button" onClick="{{ bankToList }}" style="display: inline-flex; align-items: center; gap: 4px; padding: 8px 10px 8px 4px; min-height: 44px; border: none; background: transparent; color: #1D4FA3; font: inherit; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+ยกเลิก กลับไปคลัง
+</button>
+<h1 style="margin: 0; font-size: 28px; font-weight: 600">ให้ AI สร้างคำศัพท์เพิ่ม</h1>
+<p style="margin: 0; color: #555B63">ระดับ HSK 1</p>
+</div>
+<section style="display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: 14px; border: 1px solid #DEDED8; background: #FFFFFF">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">เลือกหมวด</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+<sc-for list="{{ bankFormCats }}" as="c" hint-placeholder-count="5">
+<button type="button" aria-pressed="{{ c.pressed }}" onClick="{{ c.pick }}" style="{{ c.style }}">
+<span style="color: #555B63; font-size: 14px">{{ c.title }}</span>
+<span style="display: flex; flex-direction: column; font-weight: 600; font-size: 17px"><span style="white-space: nowrap">{{ c.name1 }}</span><span style="white-space: nowrap">{{ c.name2 }}</span></span>
+<span style="color: #555B63; font-size: 14px">{{ c.words }}</span>
+</button>
+</sc-for>
+</div>
+<p style="margin: 0; color: #555B63; font-size: 14px">คำที่มีในคลังแล้วจะขึ้นเตือนและไม่ถูกบันทึกซ้ำ</p>
+<div style="align-self: flex-start; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 12px; border-radius: 8px; border: 1px dashed #A9AEB5; background: #FFFFFF; color: #555B63; font-size: 14px"><span style="font-weight: 600; color: #39414B">หมายเหตุหน้าร่าง</span><span>สร้างครั้งละ 10 คำ</span></div>
+</section>
+<div style="display: flex; justify-content: flex-end">
+<button type="button" onClick="{{ bankGenerate }}" disabled="{{ bankGenDisabled }}" style="{{ bankGenStyle }}">ให้ AI สร้างคำศัพท์</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isBankResult }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start">
+<button type="button" onClick="{{ bankBackToForm }}" style="display: inline-flex; align-items: center; gap: 4px; padding: 8px 10px 8px 4px; min-height: 44px; border: none; background: transparent; color: #1D4FA3; font: inherit; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+กลับไปเลือกหมวด
+</button>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; width: 100%">
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 420px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 600">{{ bankResTitle }}</h1>
+<p style="margin: 0; color: #555B63">{{ bankResSub }}</p>
+<p style="margin: 0; color: #555B63; font-size: 14px">{{ bankResHint }}</p>
+</div>
+<button type="button" onClick="{{ bankSave }}" disabled="{{ bankSaveDisabled }}" style="{{ bankSaveStyle }}">{{ bankSaveLabel }}</button>
+</div>
+</div>
+<div style="align-self: flex-start; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 12px; border-radius: 8px; border: 1px dashed #A9AEB5; background: #FFFFFF; color: #555B63; font-size: 14px"><span style="font-weight: 600; color: #39414B">หมายเหตุหน้าร่าง</span><span>คำที่ได้ในหน้านี้เป็นตัวอย่าง</span></div>
+<sc-if value="{{ undoOpen }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; width: 100%; box-sizing: border-box; padding: 10px 14px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF">
+<span style="flex: 1 1 240px; min-width: 0">{{ undoText }}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{ undoDo }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #1D4FA3; background: #FFFFFF; color: #1D4FA3; font: inherit; font-weight: 500; cursor: pointer">เลิกทำ</button>
+<button type="button" onClick="{{ undoClose }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ปิด</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ askOpen }}" hint-placeholder-val="{{ false }}">
+<div role="alertdialog" aria-label="ยืนยัน" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 8px; border: 1px solid #E9C77F; background: #FFF3DC; color: #6B4300">
+<span style="flex: 1 1 320px; min-width: 0">{{ askText }}</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{ askYes }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: none; background: #6B4300; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">{{ askYesLabel }}</button>
+<button type="button" onClick="{{ askNo }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">{{ askNoLabel }}</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ bankNoNew }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="padding: 14px 18px; border-radius: 10px; border: 1px solid #E9C77F; background: #FFF3DC; color: #6B4300">ไม่มีคำใหม่ให้บันทึก กลับไปเลือกหมวดแล้วสร้างใหม่</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ genRows }}" as="w" hint-placeholder-count="10">
+<div style="{{ w.rowStyle }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px">
+<span style="font-family: 'Noto Sans SC', sans-serif; font-size: 24px; line-height: 1.3; min-width: 96px">{{ w.h }}</span>
+<div style="display: flex; flex-direction: column; flex: 1 1 240px; min-width: 0">
+<span>{{ w.m }}</span>
+<span style="color: #555B63; font-size: 14px">{{ w.p }}</span>
+</div>
+<sc-if value="{{ w.edited }}" hint-placeholder-val="{{ false }}">
+<span style="display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #FFFFFF; color: #39414B; border: 1px solid #C9C9C2">แก้แล้ว</span>
+</sc-if>
+<span style="{{ w.chipStyle }}">{{ w.status }}</span>
+<sc-if value="{{ w.showActions }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<button type="button" onClick="{{ w.startEdit }}" aria-label="{{ w.editLabel }}" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; font-size: 14px; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="stroke-width: 2; stroke-linecap: round; stroke-linejoin: round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></svg>
+แก้
+</button>
+<button type="button" onClick="{{ w.remove }}" aria-label="{{ w.removeLabel }}" style="padding: 6px 12px; min-height: 44px; border-radius: 8px; border: 1px solid #E3B4AA; background: #FFFFFF; color: #A3301B; font: inherit; font-size: 14px; cursor: pointer">ลบ</button>
+</div>
+</sc-if>
+</div>
+<sc-if value="{{ w.isEditing }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 10px; border: 1px solid #C9D6EE; background: #F4F7FC">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 4px">
+<span style="color: #39414B; font-size: 14px; font-weight: 500">อักษรจีน</span>
+<input type="text" value="{{ w.dH }}" onChange="{{ w.setH }}" style="width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid #B8BEC8; background: #FFFFFF; color: #1F2328; font: inherit; font-family: 'Noto Sans SC', sans-serif">
+</label>
+<label style="display: flex; flex-direction: column; gap: 4px">
+<span style="color: #39414B; font-size: 14px; font-weight: 500">พินอิน</span>
+<input type="text" value="{{ w.dP }}" onChange="{{ w.setP }}" style="width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid #B8BEC8; background: #FFFFFF; color: #1F2328; font: inherit">
+</label>
+<label style="display: flex; flex-direction: column; gap: 4px">
+<span style="color: #39414B; font-size: 14px; font-weight: 500">ความหมายภาษาไทย</span>
+<input type="text" value="{{ w.dM }}" onChange="{{ w.setM }}" style="width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid #B8BEC8; background: #FFFFFF; color: #1F2328; font: inherit">
+</label>
+</div>
+<sc-if value="{{ w.dInvalid }}" hint-placeholder-val="{{ false }}">
+<span role="alert" style="color: #8A2A0B; font-size: 15px">{{ w.dMsg }}</span>
+</sc-if>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{ w.saveEdit }}" disabled="{{ w.dInvalid }}" style="{{ w.saveEditStyle }}">บันทึกการแก้</button>
+<button type="button" onClick="{{ w.cancelEdit }}" style="padding: 9px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font: inherit; cursor: pointer">ยกเลิก</button>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["list","retire","step1","step3","step4","step5","result","resultedit","genfail","placement","plupload","plfileerror","plretire","plcheck","bank","banksearch","bankform","bankresult","bankgenfail"],"default":"list"},"empty":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":2780}}'>
+class Component extends DCLogic {
+  data() {
+    if (this._d) return this._d;
+    this._d = {
+      cats: [
+        { id: 1, name: 'ทักทาย & คนรอบตัว' },
+        { id: 2, name: 'ตัวเลข เวลา & วันที่' },
+        { id: 3, name: 'กิน ดื่ม & ซื้อของ' },
+        { id: 4, name: 'เรียน ทำงาน & สื่อสาร' },
+        { id: 5, name: 'เดินทาง & ชีวิตประจำวัน' }
+      ],
+      types: {
+        quiz: { label: 'ควิซท้ายหมวด', scope: 'one', desc: 'ผู้เรียนทำตอนจบหมวด เพื่อเช็กว่าเข้าใจหมวดนั้นหรือยัง ทำซ้ำได้' },
+        practice: { label: 'ชุดฝึกในหมวด', scope: 'one', desc: 'ผู้เรียนทำระหว่างเรียน ตอนกดฝึกฟังหรือฝึกอ่านในหมวด ไม่แสดงนาฬิกา' },
+        prepost: { label: 'แบบทดสอบก่อน-หลังเรียน', scope: 'all', desc: 'ผู้เรียนทำก่อนเริ่มเรียน แล้วทำชุดเดิมอีกครั้งหลังเรียน ใช้เทียบผลก่อนกับหลังเรียน' },
+        mock: { label: 'ข้อสอบจำลอง', scope: 'all', desc: 'ผู้เรียนเลือกทำเองจากเมนู ไม่บังคับ' }
+      },
+      typeOrder: ['quiz', 'practice', 'prepost', 'mock'],
+      formats: [
+        { key: 'listen', skill: 'ฟัง', skillKey: 'listen', label: 'ฟังแล้วเลือกคำตอบ', note: '' },
+        { key: 'dialog', skill: 'ฟัง', skillKey: 'listen', label: 'ฟังบทสนทนาแล้วเลือกคำตอบ', note: 'คลังยังไม่มีบทสนทนา ถ้าใส่ข้อประเภทนี้ ข้อจะยังไม่มีเสียง' },
+        { key: 'picture', skill: 'อ่าน', skillKey: 'read', label: 'ดูรูปแล้วเลือกคำตอบ', note: 'คลังยังไม่มีรูป ถ้าใส่ข้อประเภทนี้ ข้อจะขึ้นกรอบรูปว่าง' }
+      ],
+      words: __WORDS__,
+      genSample: {
+        1: ['哥哥', ['小姐', 'xiǎo jiě', 'นางสาว, คุณ (เรียกหญิงสาว)'], '姐姐', '朋友', ['丈夫', 'zhàng fu', 'สามี'], '老师', ['妻子', 'qī zi', 'ภรรยา'], '名字', ['邻居', 'lín jū', 'เพื่อนบ้าน'], '谢谢'],
+        2: ['分钟', ['生日', 'shēng rì', 'วันเกิด'], '小时', '明天', ['周末', 'zhōu mò', 'สุดสัปดาห์'], '昨天', ['刻', 'kè', 'สิบห้านาที (หนึ่งในสี่ของชั่วโมง)'], '中午', '下午', '今天'],
+        3: ['米饭', ['咖啡', 'kā fēi', 'กาแฟ'], '茶', '苹果', ['鱼', 'yú', 'ปลา'], '喝', ['菜单', 'cài dān', 'เมนูอาหาร'], '牛奶', ['西瓜', 'xī guā', 'แตงโม'], '买'],
+        4: ['电脑', ['考试', 'kǎo shì', 'สอบ, การสอบ'], '手机', '学生', ['作业', 'zuò yè', 'การบ้าน'], '汉语', ['词典', 'cí diǎn', 'พจนานุกรม'], '学校', ['教室', 'jiào shì', 'ห้องเรียน'], '工作'],
+        5: ['飞机', ['火车站', 'huǒ chē zhàn', 'สถานีรถไฟ'], '出租车', '天气', ['下雪', 'xià xuě', 'หิมะตก'], '商店', ['公园', 'gōng yuán', 'สวนสาธารณะ'], '冷', ['自行车', 'zì xíng chē', 'จักรยาน'], '房间']
+      },
+      plSample: [
+        ['医院 แปลว่าอะไร', ['โรงเรียน', 'โรงพยาบาล', 'ร้านอาหาร', 'บริษัท'], 1],
+        ['我___中国人。', ['有', '在', '是', '去'], 2],
+        ['便宜 แปลว่าอะไร', ['ถูก (ราคา)', 'แพง', 'อร่อย', 'ร้อน'], 0],
+        ['今天星期___？', ['多', '几', '哪', '谁'], 1],
+        ['你吃什么？我吃___。', ['包子', '书', '车', '医院'], 0],
+        ['睡觉 แปลว่าอะไร', ['ขับรถ', 'อ่านหนังสือ', 'ฝนตก', 'นอนหลับ'], 3],
+        ['这本___是我的。', ['车', '书', '菜', '人'], 1],
+        ['对不起 ใช้พูดตอนไหน', ['ตอนขอบคุณ', 'ตอนทักทาย', 'ตอนขอโทษ', 'ตอนลา'], 2],
+        ['我会___车。', ['开', '吃', '写', '读'], 0],
+        ['他们在___吃饭。', ['饭店', '医院', '公司', ''], 0],
+        ['下雨 แปลว่าอะไร', ['ร้อน', 'ฝนตก', 'หนาว', 'ลมแรง'], null],
+        ['现在几___？', ['年', '岁', '点', '本'], 2],
+        ['我___中国人。', ['有', '在', '是', '去'], 2]
+      ]
+    };
+    return this._d;
+  }
+
+  css() {
+    if (this._c) return this._c;
+    const card = 'display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; min-height: 96px; border-radius: 12px; font: inherit; cursor: pointer; ';
+    const circle = 'width: 32px; height: 32px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; flex: none; ';
+    const btn = 'display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; min-height: 44px; border-radius: 10px; font: inherit; font-weight: 600; ';
+    const small = 'padding: 9px 16px; min-height: 44px; border-radius: 8px; border: none; font: inherit; font-weight: 600; ';
+    const tab = 'padding: 8px 18px; min-height: 44px; border-radius: 999px; font: inherit; cursor: pointer; ';
+    const nav = 'padding: 6px 4px; margin: 0 8px; min-height: 44px; border: none; background: transparent; font: inherit; cursor: pointer; ';
+    const row = 'display: flex; flex-direction: column; gap: 12px; border-radius: 10px; ';
+    const chip = 'display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; ';
+    const choice = 'display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 44px; border-radius: 8px; ';
+    const mark = 'flex: none; width: 116px; min-height: 44px; border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer; ';
+    const cell = 'display: flex; flex-direction: column; gap: 2px; border-radius: 10px; min-width: 0; ';
+    this._c = {
+      card: card + 'padding: 18px 20px; border: 1px solid #DEDED8; background: #FFFFFF; color: #1F2328',
+      cardSel: card + 'padding: 17px 19px; border: 2px solid #1D4FA3; background: #E9EFFA; color: #1F2328',
+      cardOff: card + 'padding: 18px 20px; border: 1px dashed #C9C9C2; background: #F1F1EE; color: #5D636B; cursor: not-allowed',
+      circle_done: circle + 'background: #1D4FA3; color: #FFFFFF; border: 2px solid #1D4FA3',
+      circle_cur: circle + 'background: #FFFFFF; color: #1D4FA3; border: 2px solid #1D4FA3',
+      circle_todo: circle + 'background: #FFFFFF; color: #555B63; border: 1px solid #C9C9C2',
+      label_done: 'font-size: 15px; color: #1D4FA3; text-decoration: underline; text-underline-offset: 3px',
+      label_cur: 'font-size: 15px; color: #1D4FA3; font-weight: 600',
+      label_todo: 'font-size: 15px; color: #555B63',
+      btnOn: btn + 'border: none; background: #1D4FA3; color: #FFFFFF; cursor: pointer',
+      btnOff: btn + 'border: none; background: #E4E6EA; color: #5D636B; cursor: not-allowed',
+      btnBack: btn + 'border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font-weight: 500; cursor: pointer',
+      btnBackOff: btn + 'border: 1px solid #E4E6EA; background: #FFFFFF; color: #8A9099; font-weight: 500; cursor: not-allowed',
+      smallOn: small + 'background: #1D4FA3; color: #FFFFFF; cursor: pointer',
+      smallOff: small + 'background: #E4E6EA; color: #5D636B; cursor: not-allowed',
+      tabOn: tab + 'border: 1px solid #1D4FA3; background: #1D4FA3; color: #FFFFFF; font-weight: 600',
+      tabOff: tab + 'border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328; font-weight: 500',
+      catTabOn: 'display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 10px 12px; min-height: 44px; border-radius: 12px; font: inherit; cursor: pointer; border: 1px solid #1D4FA3; background: #1D4FA3; color: #FFFFFF',
+      catTabOff: 'display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 10px 12px; min-height: 44px; border-radius: 12px; font: inherit; cursor: pointer; border: 1px solid #C9C9C2; background: #FFFFFF; color: #1F2328',
+      navOn: nav + 'border-bottom: 2px solid #1D4FA3; color: #1D4FA3; font-weight: 600',
+      navOff: nav + 'border-bottom: 2px solid transparent; color: #39414B; font-weight: 500',
+      row: row + 'padding: 14px 16px; border: 1px solid #E6E6E1; background: #FFFFFF',
+      rowNew: row + 'padding: 13px 15px; border: 2px solid #2E8B57; background: #F3FAF6',
+      rowDup: row + 'padding: 14px 16px; border: 1px solid #E6E6E1; background: #F1F1EE; color: #555B63',
+      chipListen: chip + 'background: #FFFFFF; color: #39414B; border: 1px solid #C9C9C2',
+      chipRead: chip + 'background: #FFFFFF; color: #39414B; border: 1px solid #C9C9C2',
+      chipNew: chip + 'background: #E9EFFA; color: #1D4FA3',
+      chipDup: chip + 'background: #E4E4DF; color: #39414B',
+      choice: choice + 'padding: 10px 12px; border: 1px solid #E0E0DA; background: #FFFFFF',
+      choiceOk: choice + 'padding: 9px 11px; border: 2px solid #2E8B57; background: #F3FAF6',
+      choiceEmpty: choice + 'padding: 10px 12px; border: 1px dashed #D08A7A; background: #FFF8F6; color: #A3301B',
+      hanzi: "font-family: 'Noto Sans SC', sans-serif; font-size: 22px; line-height: 1.3",
+      plainZh: "font-family: 'Noto Sans SC', 'IBM Plex Sans Thai', sans-serif; font-size: 18px",
+      plain: '',
+      markOn: mark + 'border: 2px solid #2E8B57; background: #2E8B57; color: #FFFFFF; font-weight: 600',
+      markOff: mark + 'border: 1px solid #C9C9C2; background: #FFFFFF; color: #39414B; font-weight: 500',
+      cell: cell + 'padding: 12px 14px; border: 1px solid #E6E6E1; background: #FFFFFF',
+      cellNew: cell + 'padding: 11px 13px; border: 2px solid #2E8B57; background: #F3FAF6',
+      totalOk: 'margin: 0; color: #1E5B38; font-weight: 600',
+      totalBad: 'margin: 0; color: #8A2A0B; font-weight: 600'
+    };
+    return this._c;
+  }
+
+  sampleSets() {
+    return [
+      { id: 's1', group: 1, type: 'quiz', level: 1, no: 1, counts: { listen: 10, dialog: 0, picture: 0 }, active: true, takers: 14 },
+      { id: 's2', group: 1, type: 'quiz', level: 1, no: 2, counts: { listen: 10, dialog: 0, picture: 0 }, active: false, takers: 6 },
+      { id: 's3', group: 1, type: 'practice', level: 1, no: 1, counts: { listen: 12, dialog: 0, picture: 0 }, active: true, takers: 9 },
+      { id: 's7', group: 2, type: 'quiz', level: 1, no: 1, counts: { listen: 10, dialog: 0, picture: 0 }, active: false, takers: 5, retired: true },
+      { id: 's4', group: 2, type: 'quiz', level: 1, no: 2, counts: { listen: 10, dialog: 0, picture: 0 }, active: true, takers: 11 },
+      { id: 's5', group: 0, type: 'prepost', level: 1, no: 1, counts: { listen: 25, dialog: 0, picture: 0 }, mix: { 1: 20, 2: 20, 3: 20, 4: 20, 5: 20 }, active: true, takers: 20 },
+      { id: 's8', group: 0, type: 'prepost', level: 1, no: 2, counts: { listen: 25, dialog: 0, picture: 0 }, mix: { 1: 20, 2: 20, 3: 20, 4: 20, 5: 20 }, active: false, takers: 0 }
+    ].map((x) => Object.assign(x, {
+      s1: { created: '10 พ.ย. 2569', since: '12 พ.ย. 2569' }, s2: { created: '18 พ.ย. 2569', note: 'ชุดสำรอง' },
+      s3: { created: '10 พ.ย. 2569', since: '12 พ.ย. 2569' }, s7: { created: '10 พ.ย. 2569' },
+      s4: { created: '20 พ.ย. 2569', since: '21 พ.ย. 2569' }, s5: { created: '8 พ.ย. 2569', since: '9 พ.ย. 2569' },
+      s8: { created: '28 พ.ย. 2569', note: 'เตรียมไว้ใช้รอบถัดไป' }
+    }[x.id]));
+  }
+
+  plSampleItems() {
+    return this.data().plSample.map((x, i) => ({ id: 'q' + (i + 1), q: x[0], choices: x[1].slice(), correct: x[2], removed: false, edited: false }));
+  }
+
+  plRetireSets() {
+    const seenQ = {};
+    const ok = this.plSampleItems().filter((p) => { if (this.plProblem(p) || seenQ[p.q]) return false; seenQ[p.q] = true; return true; });
+    const copy = () => ok.map((p) => Object.assign({}, p, { choices: p.choices.slice() }));
+    return [
+      { id: 'pa', no: 1, items: copy(), active: false, ai: true, takers: 12, retired: true, created: '5 พ.ย. 2569' },
+      { id: 'pb', no: 2, items: copy(), active: false, ai: true, takers: 18, created: '14 พ.ย. 2569' },
+      { id: 'pc', no: 3, items: copy(), active: true, ai: true, takers: 7, created: '24 พ.ย. 2569', since: '25 พ.ย. 2569', note: 'ฉบับแก้คำผิด' }
+    ];
+  }
+
+  splitByMix(n, mix) {
+    const mt = [1, 2, 3, 4, 5].reduce((a, k) => a + (mix[k] || 0), 0) || 1;
+    const parts = [1, 2, 3, 4, 5].map((k) => { const e = n * (mix[k] || 0) / mt; return { k: k, n: Math.floor(e), f: e - Math.floor(e) }; });
+    let left = n - parts.reduce((a, x) => a + x.n, 0);
+    parts.slice().sort((a, b) => (b.f - a.f) || (a.k - b.k)).forEach((x) => { if (left > 0) { x.n++; left--; } });
+    const out = {};
+    parts.forEach((x) => { out[x.k] = x.n; });
+    return out;
+  }
+
+  firstMeaning(m) {
+    const x = String(m || '');
+    let depth = 0;
+    for (let i = 0; i < x.length; i++) {
+      const ch = x[i];
+      if (ch === '(') depth++;
+      else if (ch === ')') depth = Math.max(0, depth - 1);
+      else if (depth === 0 && (ch === '/' || ch === ',')) { const t = x.slice(0, i).trim(); return t || x.trim(); }
+    }
+    return x.trim();
+  }
+
+  findWord(h, added) {
+    const D = this.data();
+    for (let c = 1; c <= 5; c++) {
+      const pool = D.words[String(c)].concat((added && added[c]) || []);
+      for (let i = 0; i < pool.length; i++) if (pool[i][0] === h) return { cat: c, w: pool[i] };
+    }
+    return null;
+  }
+
+  genWordsFor(cat, added) {
+    return (this.data().genSample[cat] || []).map((x, i) => {
+      if (typeof x === 'string') {
+        const f = this.findWord(x, added);
+        return { id: 'g' + i, h: x, p: f ? f.w[1].toLowerCase() : '', m: f ? f.w[2] : '', removed: false, edited: false };
+      }
+      return { id: 'g' + i, h: x[0], p: x[1], m: x[2], removed: false, edited: false };
+    });
+  }
+
+  defaults() {
+    const start = this.props.start ?? 'list';
+    const empty = this.props.empty ?? false;
+    const base = {
+      section: 'sets',
+      screen: 'list', step: 1, type: null, level: 1, cat: null,
+      mix: { 1: 20, 2: 20, 3: 20, 4: 20, 5: 20 },
+      counts: { listen: 10, dialog: 0, picture: 0 },
+      seed: 7, bumps: {}, removed: {}, edits: {},
+      tab: 1, banner: null, newId: null, detailId: null, pending: null, lastSaved: null, showRetired: {},
+      sets: empty ? [] : this.sampleSets(),
+      editKey: null, draft: null,
+      plScreen: 'list', plItems: [], plSets: [], plBanner: null, plNewId: null, plPending: null, plDetailId: null, plFormNote: false, plFileError: null, plAi: true, plShowRetired: false,
+      bankScreen: 'list', bankCat: 1, bankGenCat: null, genWords: [], bankAdded: { 1: [], 2: [], 3: [], 4: [], 5: [] }, bankNew: {}, bankBanner: null, bankQuery: '',
+      wEditKey: null, wDraft: null, ask: null, undo: null, genDone: 0, genToken: null,
+      cats: [], queue: [], batchTotal: 0, batchIndex: 0, batchSaved: 0, batchOpened: 0, noteDraft: '', plOnlyBad: false, bankSort: 'none', bankShow: 25
+    };
+    const aiWords = { 1: [], 2: [], 3: [['咖啡', 'kā fēi', 'กาแฟ'], ['菜单', 'cài dān', 'เมนูอาหาร'], ['西瓜', 'xī guā', 'แตงโม']], 4: [], 5: [] };
+    const presets = {
+      retire: { pending: { kind: 'retire', id: 's2' }, showRetired: { 2: true } },
+      genfail: { screen: 'genfail', step: 5, type: 'quiz', level: 1, cat: 1 },
+      plfileerror: { section: 'placement', plScreen: 'upload', plFileError: { name: 'ข้อสอบวัดระดับ-ร่าง' } },
+      plretire: { section: 'placement', plSets: this.plRetireSets(), plPending: { kind: 'retire', id: 'pb' }, plShowRetired: true },
+      banksearch: { section: 'bank', bankQuery: 'fei', bankAdded: aiWords },
+      bankgenfail: { section: 'bank', bankScreen: 'genfail', bankGenCat: 3 },
+      step1: { screen: 'wizard', step: 1 },
+      step3: { screen: 'wizard', step: 3, type: 'quiz', level: 1 },
+      step4: { screen: 'wizard', step: 4, type: 'quiz', level: 1, cat: 1 },
+      step5: { screen: 'wizard', step: 5, type: 'quiz', level: 1, cat: 1 },
+      result: { screen: 'result', step: 5, type: 'quiz', level: 1, cat: 1 },
+      resultedit: { screen: 'result', step: 5, type: 'quiz', level: 1, cat: 1, editKey: 'r:0' },
+      placement: { section: 'placement' },
+      plupload: { section: 'placement', plScreen: 'upload' },
+      plcheck: { section: 'placement', plScreen: 'check', plItems: this.plSampleItems() },
+      bank: { section: 'bank' },
+      bankform: { section: 'bank', bankScreen: 'form', bankGenCat: 3 },
+      bankresult: { section: 'bank', bankScreen: 'result', bankGenCat: 3, genWords: this.genWordsFor(3) }
+    };
+    return Object.assign(base, presets[start] || {});
+  }
+
+  st() {
+    return Object.assign(this.defaults(), this.state || {});
+  }
+
+  rng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  hash(str) {
+    const x = String(str);
+    let h = 7;
+    for (let i = 0; i < x.length; i++) h = (h * 31 + x.charCodeAt(i)) >>> 0;
+    return h;
+  }
+
+  tooClose(a, b) {
+    if (a[0].indexOf(b[0]) >= 0 || b[0].indexOf(a[0]) >= 0) return true;
+    const tok = function (m) { return m.split(/[\/,()\s]+/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length >= 2; }); };
+    const ta = tok(a[2]);
+    const tb = tok(b[2]);
+    for (let i = 0; i < ta.length; i++) {
+      for (let j = 0; j < tb.length; j++) {
+        if (ta[i].indexOf(tb[j]) >= 0 || tb[j].indexOf(ta[i]) >= 0) return true;
+      }
+    }
+    return false;
+  }
+
+  speak(text) {
+    try {
+      const synth = window.speechSynthesis;
+      if (!synth) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN';
+      u.rate = 0.85;
+      synth.cancel();
+      synth.speak(u);
+    } catch (e) {}
+  }
+
+  fullName(type, group, no) {
+    const t = this.data().types[type];
+    if (!t) return '';
+    return t.scope === 'one' ? (t.label + ' ' + group + ' · ชุดที่ ' + no) : (t.label + ' · ชุดที่ ' + no);
+  }
+
+  groupTypeName(type, group) {
+    const t = this.data().types[type];
+    if (!t) return '';
+    return t.scope === 'one' ? (t.label + ' ' + group) : t.label;
+  }
+
+  norm(x) {
+    return String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, '');
+  }
+
+  checkDraft(dr, needQ) {
+    if (needQ && !String(dr.q || '').trim()) return 'ยังไม่มีโจทย์';
+    const t = [0, 1, 2, 3].map((i) => String(dr.choices[i] || '').trim());
+    if (t.some((x) => !x)) return 'ตัวเลือกต้องครบ 4 ตัว';
+    if (new Set(t).size < 4) return 'มีตัวเลือกซ้ำกัน';
+    if (dr.correct === null || dr.correct === undefined) return 'ยังไม่ได้เลือกเฉลย';
+    return '';
+  }
+
+  plProblem(p) {
+    const out = [];
+    if (!String(p.q || '').trim()) out.push('ไม่มีโจทย์');
+    const filled = [0, 1, 2, 3].filter((i) => String(p.choices[i] || '').trim()).length;
+    if (filled < 4) out.push('ตัวเลือกไม่ครบ 4 ตัว (มี ' + filled + ' ตัว)');
+    const vals = [0, 1, 2, 3].map((i) => String(p.choices[i] || '').trim()).filter((x) => x);
+    if (new Set(vals).size < vals.length) out.push('มีตัวเลือกซ้ำกัน');
+    if (p.correct === null || p.correct === undefined) out.push('ไม่ได้ระบุเฉลย');
+    return out.join(' · ');
+  }
+
+  genItems(cfg, seed, bumps, removed, edits, added) {
+    const self = this;
+    const D = this.data();
+    const C = this.css();
+    const typ = D.types[cfg.type] || D.types.quiz;
+    const oneCat = cfg.cat || cfg.group || 1;
+    const mix = cfg.mix || { 1: 20, 2: 20, 3: 20, 4: 20, 5: 20 };
+    bumps = bumps || {};
+    removed = removed || {};
+    edits = edits || {};
+    const poolOf = function (c) { return D.words[String(c)].concat((added && added[c]) || []); };
+
+    const slots = [];
+    D.formats.forEach(function (f) {
+      const n = (cfg.counts && cfg.counts[f.key]) || 0;
+      for (let i = 0; i < n; i++) slots.push({ f: f });
+    });
+
+    const catPlan = [];
+    if (typ.scope !== 'one') {
+      const mt = [1, 2, 3, 4, 5].reduce(function (a, k) { return a + (mix[k] || 0); }, 0) || 1;
+      const parts = [1, 2, 3, 4, 5].map(function (k) { const e = slots.length * (mix[k] || 0) / mt; return { k: k, n: Math.floor(e), f: e - Math.floor(e) }; });
+      let left = slots.length - parts.reduce(function (a, x) { return a + x.n; }, 0);
+      parts.slice().sort(function (a, b) { return (b.f - a.f) || (a.k - b.k); }).forEach(function (x) { if (left > 0) { x.n++; left--; } });
+      parts.forEach(function (x) { for (let q = 0; q < x.n; q++) catPlan.push(x.k); });
+      const rs = self.rng(self.hash(seed + ':mix'));
+      for (let q = catPlan.length - 1; q > 0; q--) { const m2 = Math.floor(rs() * (q + 1)); const t2 = catPlan[q]; catPlan[q] = catPlan[m2]; catPlan[m2] = t2; }
+    }
+    slots.forEach(function (b, i) {
+      const r = self.rng(self.hash(seed + ':' + i));
+      b.c = typ.scope !== 'one' ? (catPlan[i] || 5) : oneCat;
+      b.r = r;
+    });
+
+    const usedBase = {};
+    slots.forEach(function (b) {
+      const pool = poolOf(b.c);
+      usedBase[b.c] = usedBase[b.c] || {};
+      let idx = Math.floor(b.r() * pool.length);
+      let t = 0;
+      while (usedBase[b.c][idx] && t < pool.length) { idx = (idx + 1) % pool.length; t++; }
+      usedBase[b.c][idx] = true;
+      b.base = idx;
+      b.idx = idx;
+    });
+
+    slots.forEach(function (b, i) {
+      const k = bumps[i] || 0;
+      if (!k) return;
+      const pool = poolOf(b.c);
+      const taken = {};
+      slots.forEach(function (o, j) { if (j !== i && o.c === b.c) taken[o.idx] = true; });
+      const cand = [];
+      for (let q = 0; q < pool.length; q++) { if (!taken[q] && q !== b.base) cand.push(q); }
+      if (cand.length) b.idx = cand[(self.hash(seed + ':' + i + ':pick') + k - 1) % cand.length];
+    });
+
+    return slots.map(function (b, i) {
+      const pool = poolOf(b.c);
+      const w = pool[b.idx];
+      const r = self.rng(self.hash(seed + ':' + i + ':d:' + (bumps[i] || 0)));
+      const others = [];
+      const fm = function (k) { return self.firstMeaning(pool[k][2]); };
+      let guard = 0;
+      while (others.length < 3 && guard < 160) {
+        const j = Math.floor(r() * pool.length);
+        const strict = guard < 120;
+        const distinct = [b.idx].concat(others).every(function (k) { return fm(k) !== fm(j) && pool[k][0] !== pool[j][0]; });
+        if (j !== b.idx && others.indexOf(j) < 0 && distinct && (!strict || !self.tooClose(w, pool[j]))) others.push(j);
+        guard++;
+      }
+      const opts = [b.idx].concat(others).map(function (j) { return { j: j, correct: j === b.idx }; });
+      for (let k = opts.length - 1; k > 0; k--) {
+        const m = Math.floor(r() * (k + 1));
+        const tmp = opts[k]; opts[k] = opts[m]; opts[m] = tmp;
+      }
+      const isPic = b.f.key === 'picture';
+      const ed = edits[i];
+      const choices = ed
+        ? ed.choices.map(function (c) {
+            return { text: c.text, sub: c.sub || '', hasSub: !!c.sub, correct: !!c.correct, style: c.correct ? C.choiceOk : C.choice, textStyle: isPic ? C.hanzi : C.plain };
+          })
+        : opts.map(function (o) {
+            const ww = pool[o.j];
+            return {
+              text: isPic ? ww[0] : self.firstMeaning(ww[2]),
+              sub: isPic ? ww[1].toLowerCase() : '',
+              hasSub: isPic,
+              correct: o.correct,
+              style: o.correct ? C.choiceOk : C.choice,
+              textStyle: isPic ? C.hanzi : C.plain
+            };
+          });
+      return {
+        slot: i,
+        removed: !!removed[i],
+        edited: !!ed,
+        metaLine: b.f.label + ' · หมวด ' + b.c,
+        cat: b.c,
+        showCat: typ.scope !== 'one',
+        catChip: 'หมวด ' + b.c,
+        skill: b.f.skill,
+        skillKey: b.f.skillKey,
+        skillStyle: b.f.skillKey === 'listen' ? C.chipListen : C.chipRead,
+        hanzi: w[0],
+        pinyin: w[1].toLowerCase(),
+        meaning: w[2],
+        isListen: b.f.key === 'listen',
+        isDialog: b.f.key === 'dialog',
+        isPicture: isPic,
+        isText: false,
+        hasProblem: false,
+        problemText: '',
+        play: function () { self.speak(w[0]); },
+        choices: choices
+      };
+    });
+  }
+
+  plItemView(p, no, dupNo) {
+    const C = this.css();
+    const prob = [this.plProblem(p), dupNo ? ('โจทย์ซ้ำกับข้อ ' + dupNo) : ''].filter((x) => x).join(' · ');
+    return {
+      no: no,
+      skill: 'อ่าน',
+      skillKey: 'read',
+      skillStyle: C.chipRead,
+      metaLine: 'อ่านโจทย์แล้วเลือกคำตอบ',
+      isListen: false, isDialog: false, isPicture: false,
+      isText: true,
+      showCat: false, catChip: '',
+      question: String(p.q || '').trim() || '[ไม่มีโจทย์]',
+      hasProblem: !!prob,
+      problemText: prob,
+      edited: !!p.edited,
+      choices: [0, 1, 2, 3].map((i) => {
+        const t = String(p.choices[i] || '').trim();
+        const ok = p.correct === i && !!t;
+        return { text: t || '[ว่าง]', sub: '', hasSub: false, correct: ok, style: !t ? C.choiceEmpty : (ok ? C.choiceOk : C.choice), textStyle: t ? C.plainZh : C.plain };
+      })
+    };
+  }
+
+  renderVals() {
+    const D = this.data();
+    const C = this.css();
+    const s = this.st();
+    const set = (p) => this.setState(p);
+    const added = s.bankAdded;
+    const catCount = (id) => D.words[String(id)].length + ((added[id] || []).length);
+    const clearEdit = { editKey: null, draft: null, wEditKey: null, wDraft: null, ask: null, undo: null };
+    const TODAY = '30 พ.ย. 2569';
+
+    const sec = (s.section === 'placement' && s.plScreen === 'list') ? 'sets' : s.section;
+    const isSets = sec === 'sets';
+    const isPl = sec === 'placement';
+    const isBank = sec === 'bank';
+
+    const navDefs = [
+      { key: 'sets', label: 'ชุดข้อสอบ', on: isSets || isPl, go: { section: 'sets', screen: 'list', plScreen: 'list', pending: null, plPending: null } },
+      { key: 'bank', label: 'คลังคำศัพท์', on: isBank, go: { section: 'bank', bankScreen: 'list' } }
+    ];
+    const navItems = navDefs.map((n) => ({
+      label: n.label,
+      current: n.on ? 'page' : 'false',
+      style: n.on ? C.navOn : C.navOff,
+      pick: () => set(Object.assign({}, clearEdit, n.go))
+    }));
+
+    const typ = s.type ? D.types[s.type] : null;
+    const scopeOne = !typ || typ.scope === 'one';
+    const counts = s.counts;
+    const total = (counts.listen || 0) + (counts.dialog || 0) + (counts.picture || 0);
+    const listenN = (counts.listen || 0) + (counts.dialog || 0);
+    const readN = counts.picture || 0;
+    const listenPct = total ? Math.round(listenN * 100 / total) : 0;
+    const readPct = total ? 100 - listenPct : 0;
+    const mixTotal = [1, 2, 3, 4, 5].reduce((a, c) => a + (s.mix[c] || 0), 0);
+    const catObj = D.cats.find((c) => c.id === s.cat) || null;
+    const selCats = (s.cats && s.cats.length) ? s.cats.slice().sort((x, y) => x - y) : (s.cat ? [s.cat] : []);
+    const batchOn = (s.batchTotal || 0) > 1;
+    const remainCats = batchOn ? [s.cat].concat(s.queue || []) : (s.cats || []);
+    const sp = this.splitByMix(total, s.mix);
+    const splitLine = 'แบ่งตามสัดส่วน: ' + D.cats.map((c) => 'หมวด ' + c.id + ' ' + sp[c.id] + ' ข้อ').join(' · ');
+    const group = scopeOne ? (s.cat || 0) : 0;
+    const lvl = s.level || 1;
+    const nextNo = s.sets.filter((x) => x.group === group && x.type === s.type && x.level === lvl).length + 1;
+    const nextName = s.type ? this.fullName(s.type, group, nextNo) : '';
+    const cap = (scopeOne && selCats.length) ? Math.min.apply(null, selCats.map((c) => catCount(c))) : [1, 2, 3, 4, 5].reduce((a, c) => a + catCount(c), 0);
+    const overBank = total > cap;
+    const capText = 'เพิ่มได้ไม่เกิน ' + cap + ' ข้อ ตามจำนวนคำ' + ((scopeOne && catObj) ? (selCats.length > 1 ? 'ของหมวดที่มีคำน้อยที่สุด' : 'ในหมวดนี้') : 'ในคลัง');
+    const overText = overBank ? ((catObj && scopeOne ? ('หมวด ' + catObj.id) : 'คลัง') + ' มีคำในคลัง ' + cap + ' คำ แต่ขอ ' + total + ' ข้อ ลดจำนวนข้อให้ไม่เกิน ' + cap + ' ข้อ') : '';
+
+    const valid = { 1: !!s.type, 2: s.level === 1, 3: scopeOne ? selCats.length > 0 : mixTotal === 100, 4: total > 0 && !overBank, 5: true };
+    const nextDisabled = !valid[s.step];
+
+    const stepDefs = [{ id: 1, label: 'ชนิดชุด' }, { id: 3, label: 'หมวด' }, { id: 4, label: 'จำนวนข้อ' }, { id: 5, label: 'สรุปและสร้าง' }];
+    const stepOrder = stepDefs.map((d) => d.id);
+    const curIdx = stepOrder.indexOf(s.step);
+    const steps = stepDefs.map((d, i) => {
+      const k = i < curIdx ? 'done' : (i === curIdx ? 'cur' : 'todo');
+      return {
+        num: i + 1, label: d.label, isDone: k === 'done', notDone: k !== 'done',
+        circleStyle: C['circle_' + k], labelStyle: C['label_' + k],
+        goLabel: 'กลับไปแก้ขั้น ' + (i + 1) + ' ' + d.label,
+        go: () => set({ step: d.id })
+      };
+    });
+
+    const typeCard = (k) => {
+      const t = D.types[k];
+      const sel = s.type === k;
+      return { label: t.label, desc: t.desc, pressed: sel, style: sel ? C.cardSel : C.card, pick: () => set({ type: k }) };
+    };
+    const typeGroups = [
+      { title: 'ใช้ระหว่างเรียน', sub: 'ชุดอยู่ในหมวดเดียว', cards: ['quiz', 'practice'].map(typeCard) },
+      { title: 'วัดผลก่อน-หลังเรียน และข้อสอบจำลอง', sub: 'ชุดดึงข้อจากทุกหมวด', cards: ['prepost', 'mock'].map(typeCard) }
+    ];
+
+    const bankTotal = [1, 2, 3, 4, 5].reduce((a, c) => a + catCount(c), 0);
+    const levelCards = [
+      { label: 'HSK 1', desc: 'มีคำในคลัง ' + bankTotal + ' คำ', pressed: s.level === 1, disabled: false, style: s.level === 1 ? C.cardSel : C.card, pick: () => set({ level: 1 }) },
+      { label: 'HSK 2', desc: 'ยังไม่มีคำในคลัง จึงยังเลือกไม่ได้', pressed: false, disabled: true, style: C.cardOff, pick: () => {} }
+    ];
+
+    const two = (n) => { const i = n.indexOf(' & '); return i < 0 ? [n, ''] : [n.slice(0, i) + ' &', n.slice(i + 3)]; };
+    const catCards = D.cats.map((c) => ({
+      title: 'หมวด ' + c.id, name: c.name, name1: two(c.name)[0], name2: two(c.name)[1], words: catCount(c.id) + ' คำในคลัง',
+      pressed: selCats.indexOf(c.id) >= 0, style: selCats.indexOf(c.id) >= 0 ? C.cardSel : C.card,
+      pick: () => { const nx = selCats.indexOf(c.id) >= 0 ? selCats.filter((x) => x !== c.id) : selCats.concat([c.id]).sort((x, y) => x - y); set({ cats: nx, cat: nx.length ? nx[0] : null }); }
+    }));
+
+    const mixRows = D.cats.map((c) => ({
+      title: 'หมวด ' + c.id + ' · ' + c.name,
+      pct: (s.mix[c.id] || 0) + '%',
+      dec: () => { const m = Object.assign({}, s.mix); m[c.id] = Math.max(0, (m[c.id] || 0) - 10); set({ mix: m }); },
+      inc: () => { const m = Object.assign({}, s.mix); m[c.id] = Math.min(100, (m[c.id] || 0) + 10); set({ mix: m }); }
+    }));
+    const mixTotalText = mixTotal === 100 ? 'รวม 100% ครบแล้ว' : ('รวม ' + mixTotal + '% ต้องรวมให้ได้ 100%');
+
+    const fmtRows = D.formats.map((f) => ({
+      skill: f.skill, label: f.label, n: counts[f.key] || 0, note: f.note || '', hasNote: !!f.note,
+      inputLabel: 'จำนวนข้อ ' + f.label,
+      setN: (e) => { const want = Math.max(0, Math.floor(Number(e.target.value) || 0)); const others = total - (counts[f.key] || 0); const k = Object.assign({}, s.counts); k[f.key] = Math.min(want, Math.max(0, cap - others)); set({ counts: k }); },
+      skillStyle: f.skillKey === 'listen' ? C.chipListen : C.chipRead,
+      dec: () => { const k = Object.assign({}, s.counts); k[f.key] = Math.max(0, (k[f.key] || 0) - 1); set({ counts: k }); },
+      inc: () => { if (total >= cap) return; const k = Object.assign({}, s.counts); k[f.key] = Math.min(80, (k[f.key] || 0) + 1); set({ counts: k }); }
+    }));
+
+    const catLine = scopeOne
+      ? (selCats.length > 1 ? (selCats.map((c) => 'หมวด ' + c).join(', ') + ' · สร้าง ' + selCats.length + ' ชุด ทีละหมวด') : (catObj ? ('หมวด ' + catObj.id + ' · ' + catObj.name) : '-'))
+      : D.cats.map((c) => 'หมวด ' + c.id + ' ' + (s.mix[c.id] || 0) + '% (' + sp[c.id] + ' ข้อ)').join(' · ');
+    const fmtLine = D.formats.filter((f) => (counts[f.key] || 0) > 0).map((f) => f.label + ' ' + counts[f.key] + ' ข้อ').join(' · ') || '-';
+    const summaryRows = [
+      { k: 'ชนิดชุด', v: typ ? typ.label : '-' },
+      { k: 'ระดับ', v: s.level === 1 ? 'HSK 1' : '-' },
+      { k: scopeOne ? 'หมวด' : 'สัดส่วนหมวด', v: catLine },
+      { k: 'ประเภทข้อ', v: fmtLine },
+      { k: 'รวม', v: total + ' ข้อ · ฟัง ' + listenPct + '% · อ่าน ' + readPct + '%' }
+    ];
+
+    const startNew = (cat, type) => set(Object.assign({}, clearEdit, {
+      section: 'sets', screen: 'wizard', step: type ? 4 : 1, type: type || null, level: 1,
+      cat: (typeof cat === 'number' && cat > 0) ? cat : null,
+      mix: { 1: 20, 2: 20, 3: 20, 4: 20, 5: 20 },
+      counts: { listen: 10, dialog: 0, picture: 0 },
+      cats: (typeof cat === 'number' && cat > 0) ? [cat] : [], queue: [], batchTotal: 0, batchIndex: 0, batchSaved: 0, batchOpened: 0, noteDraft: '',
+      banner: null, newId: null, pending: null, lastSaved: null
+    }));
+    const activate = (id) => {
+      const t = s.sets.find((x) => x.id === id);
+      if (!t) return;
+      set({
+        sets: s.sets.map((x) => (x.group === t.group && x.type === t.type && x.level === t.level) ? Object.assign({}, x, { active: x.id === id }, x.id === id ? { since: TODAY } : {}) : x),
+        banner: null, pending: null
+      });
+    };
+    const removeSet = (id) => {
+      set({ sets: s.sets.filter((x) => x.id !== id), pending: null, newId: s.newId === id ? null : s.newId, banner: s.newId === id ? null : s.banner });
+    };
+    const retireSet = (id) => {
+      const t = s.sets.find((x) => x.id === id);
+      if (!t || t.active) return;
+      const open = Object.assign({}, s.showRetired); open[t.group] = true;
+      set({ sets: s.sets.map((x) => x.id === id ? Object.assign({}, x, { retired: true }) : x), pending: null, showRetired: open, newId: s.newId === id ? null : s.newId, banner: s.newId === id ? null : s.banner });
+    };
+    const restoreSet = (id) => {
+      set({ sets: s.sets.map((x) => x.id === id ? Object.assign({}, x, { retired: false, active: false }) : x), pending: null });
+    };
+    const generate = () => {
+      const seed = Math.floor(Math.random() * 100000) + 1;
+      const token = 'g' + seed + ':' + Date.now();
+      set(Object.assign({}, clearEdit, { screen: 'generating', seed: seed, bumps: {}, removed: {}, edits: {}, genDone: 0, genToken: token }));
+      const alive = () => { const z = this.st(); return z.genToken === token && z.screen === 'generating'; };
+      setTimeout(() => { if (alive()) this.setState({ genDone: Math.max(1, Math.round(total * 0.4)) }); }, 350);
+      setTimeout(() => { if (alive()) this.setState({ genDone: Math.max(1, Math.round(total * 0.8)) }); }, 700);
+      setTimeout(() => { if (alive()) this.setState({ screen: 'result', genToken: null }); }, 1050);
+    };
+
+    const startGen = () => {
+      const list = scopeOne ? selCats : [];
+      set({ cat: list.length ? list[0] : s.cat, cats: list, queue: list.slice(1), batchTotal: list.length || 1, batchIndex: 1, batchSaved: 0, batchOpened: 0 });
+      generate();
+    };
+    const batchSkip = () => {
+      const q = s.queue || [];
+      if (q.length) {
+        set(Object.assign({}, clearEdit, { cat: q[0], queue: q.slice(1), batchIndex: (s.batchIndex || 1) + 1, noteDraft: '' }));
+        generate();
+        return;
+      }
+      set(Object.assign({}, clearEdit, {
+        screen: 'list', queue: [], batchTotal: 0, batchIndex: 0, cats: [], newId: null, lastSaved: null, noteDraft: '',
+        banner: s.batchSaved ? ('บันทึกแล้ว ' + s.batchSaved + ' ชุด' + (s.batchOpened ? (' เปิดให้ผู้เรียนแล้ว ' + s.batchOpened + ' ชุด') : '')) : null,
+        batchSaved: 0, batchOpened: 0
+      }));
+    };
+    const attachEdit = (it, o) => {
+      const editing = s.editKey === o.key;
+      it.key = o.key;
+      it.isEditing = editing;
+      it.notEditing = !editing;
+      it.showActions = !!o.canEdit && !editing;
+      it.canRegen = !!o.canRegen;
+      it.editLabel = 'แก้ข้อ ' + it.no;
+      it.removeLabel = 'ลบข้อ ' + it.no;
+      it.regenLabel = 'สร้างข้อ ' + it.no + ' ใหม่';
+      it.startEdit = () => set({ editKey: o.key, draft: null });
+      it.remove = o.onRemove || (() => {});
+      it.regen = o.onRegen || (() => {});
+      it.hasQField = false; it.draftQ = ''; it.hasEditNote = false; it.editNote = '';
+      it.draftChoices = []; it.draftInvalid = false; it.draftMsg = '';
+      it.saveEditStyle = C.smallOn;
+      it.saveEdit = () => {}; it.cancelEdit = () => set({ editKey: null, draft: null }); it.setQ = () => {};
+      if (!editing) return;
+      const cur = (s.draft && s.draft.key === o.key) ? s.draft : Object.assign({ key: o.key }, o.init());
+      const msg = this.checkDraft(cur, o.hasQ);
+      it.hasQField = !!o.hasQ;
+      it.draftQ = cur.q || '';
+      it.setQ = (e) => set({ draft: Object.assign({}, cur, { q: e.target.value }) });
+      it.hasEditNote = !!o.note;
+      it.editNote = o.note || '';
+      it.draftChoices = [0, 1, 2, 3].map((i) => ({
+        val: cur.choices[i] || '',
+        isCorrect: cur.correct === i,
+        markText: cur.correct === i ? 'เฉลย' : 'ตั้งเป็นเฉลย',
+        markStyle: cur.correct === i ? C.markOn : C.markOff,
+        markLabel: 'ตั้งตัวเลือกที่ ' + (i + 1) + ' เป็นเฉลย',
+        inputLabel: 'ตัวเลือกที่ ' + (i + 1),
+        mark: () => set({ draft: Object.assign({}, cur, { correct: i }) }),
+        onEdit: (e) => { const c = cur.choices.slice(); c[i] = e.target.value; set({ draft: Object.assign({}, cur, { choices: c }) }); }
+      }));
+      it.draftInvalid = !!msg;
+      it.draftMsg = msg;
+      it.saveEditStyle = msg ? C.smallOff : C.smallOn;
+      it.saveEdit = () => { if (!msg) o.save(cur); };
+    };
+
+    let items = [];
+    let itemsTitle = '';
+    let itemsSub = '';
+    let backLabel = 'กลับไปรายการ';
+    let keptListen = 0;
+    let keptRead = 0;
+    let problems = [];
+    let noItemsText = '';
+    let lockNote = '';
+    let itemsAi = false;
+    const isResult = isSets && s.screen === 'result';
+    const isSetDetail = isSets && s.screen === 'detail';
+    const isPlCheck = isPl && s.plScreen === 'check';
+    const isPlDetail = isPl && s.plScreen === 'detail';
+
+    if (isResult) {
+      const all = this.genItems({ type: s.type, cat: s.cat, mix: s.mix, counts: counts }, s.seed, s.bumps, s.removed, s.edits, added);
+      items = all.filter((it) => !it.removed);
+      const removedCount = all.length - items.length;
+      items.forEach((it, n) => {
+        it.no = n + 1;
+        const noteObj = it.isPicture ? 'รูปของข้อนี้ไม่เปลี่ยน' : 'คำเป้าหมายและเสียงของข้อนี้ไม่เปลี่ยน';
+        attachEdit(it, {
+          key: 'r:' + it.slot, canEdit: true, canRegen: true, hasQ: false,
+          note: noteObj + ' แก้ได้เฉพาะตัวเลือกและเฉลย',
+          init: () => ({ q: '', choices: it.choices.map((c) => c.text), correct: it.choices.findIndex((c) => c.correct) }),
+          save: (dr) => {
+            const same = dr.correct === it.choices.findIndex((c) => c.correct) && dr.choices.every((t, i) => String(t).trim() === it.choices[i].text);
+            if (same) return set({ editKey: null, draft: null });
+            const e = Object.assign({}, s.edits);
+            e[it.slot] = { choices: dr.choices.map((t, i) => { const tt = String(t).trim(); const o = it.choices[i]; return { text: tt, correct: i === dr.correct, sub: (o && o.text === tt) ? o.sub : '' }; }) };
+            set({ edits: e, editKey: null, draft: null });
+          },
+          onRegen: () => {
+            const b = Object.assign({}, s.bumps); b[it.slot] = (b[it.slot] || 0) + 1;
+            const e = Object.assign({}, s.edits); delete e[it.slot];
+            set({ bumps: b, edits: e, editKey: null, draft: null, undo: { text: 'สร้างข้อ ' + it.no + ' ใหม่แล้ว', prev: { bumps: s.bumps, edits: s.edits, removed: s.removed } } });
+          },
+          onRemove: () => { const rm = Object.assign({}, s.removed); rm[it.slot] = true; set({ removed: rm, editKey: null, draft: null, undo: { text: 'ลบข้อ ' + it.no + ' แล้ว', prev: { bumps: s.bumps, edits: s.edits, removed: s.removed } } }); }
+        });
+      });
+      keptListen = items.filter((it) => it.skillKey === 'listen').length;
+      keptRead = items.length - keptListen;
+      const editedCount = items.filter((it) => it.edited).length;
+      itemsTitle = nextName;
+      itemsAi = true;
+      const countPart = 'ได้ ' + items.length + ' ข้อ' + (removedCount ? (' · ลบออก ' + removedCount + ' ข้อ') : '') + (editedCount ? (' · แก้ ' + editedCount + ' ข้อ') : '');
+      const perCat = scopeOne ? '' : ([1, 2, 3, 4, 5].map((k) => ({ k: k, n: items.filter((it) => it.cat === k).length })).filter((x) => x.n).map((x) => 'หมวด ' + x.k + ' ' + x.n + ' ข้อ').join(' · ') + ' · ');
+      itemsSub = (batchOn ? ('ชุดที่ ' + s.batchIndex + ' จาก ' + s.batchTotal + ' ในรอบนี้ · ') : '') + countPart + ' · ' + perCat + 'ตรวจทีละข้อก่อนบันทึก';
+      backLabel = 'กลับไปแก้การตั้งค่าชุด';
+      noItemsText = 'ลบข้อออกหมดแล้ว กดสร้างใหม่ทั้งชุด หรือกลับไปแก้จำนวนข้อ';
+    }
+    if (isSetDetail) {
+      const d = s.sets.find((x) => x.id === s.detailId);
+      if (d) {
+        const seed = d.seed ?? this.hash(d.id);
+        items = this.genItems(d, seed, d.bumps, d.removed, d.edits, d.added || added).filter((it) => !it.removed);
+        const canEd = !d.takers && !d.retired && !d.active;
+        const updSet = (patch, undoText) => set({ sets: s.sets.map((x) => x.id === d.id ? Object.assign({}, x, patch) : x), editKey: null, draft: null, undo: undoText ? { text: undoText, prev: { sets: s.sets } } : null });
+        items.forEach((it, n) => {
+          it.no = n + 1;
+          attachEdit(it, {
+            key: 'v:' + it.slot, canEdit: canEd, canRegen: canEd, hasQ: false,
+            note: (it.isPicture ? 'รูปของข้อนี้ไม่เปลี่ยน' : 'คำเป้าหมายและเสียงของข้อนี้ไม่เปลี่ยน') + ' แก้ได้เฉพาะตัวเลือกและเฉลย',
+            init: () => ({ q: '', choices: it.choices.map((c) => c.text), correct: it.choices.findIndex((c) => c.correct) }),
+            save: (dr) => {
+              const same = dr.correct === it.choices.findIndex((c) => c.correct) && dr.choices.every((t, i) => String(t).trim() === it.choices[i].text);
+              if (same) return set({ editKey: null, draft: null });
+              const e = Object.assign({}, d.edits || {});
+              e[it.slot] = { choices: dr.choices.map((t, i) => { const tt = String(t).trim(); const o = it.choices[i]; return { text: tt, correct: i === dr.correct, sub: (o && o.text === tt) ? o.sub : '' }; }) };
+              updSet({ edits: e });
+            },
+            onRegen: () => {
+              const b = Object.assign({}, d.bumps || {}); b[it.slot] = (b[it.slot] || 0) + 1;
+              const e = Object.assign({}, d.edits || {}); delete e[it.slot];
+              updSet({ bumps: b, edits: e }, 'สร้างข้อ ' + it.no + ' ใหม่แล้ว');
+            },
+            onRemove: () => {
+              if (items.length <= 1) return;
+              const rm = Object.assign({}, d.removed || {}); rm[it.slot] = true;
+              const rest = items.filter((o) => o !== it);
+              const ln = rest.filter((o) => o.skillKey === 'listen').length;
+              updSet({ removed: rm, n: { total: rest.length, listen: ln, read: rest.length - ln } }, 'ลบข้อ ' + it.no + ' แล้ว');
+            }
+          });
+        });
+        lockNote = canEd ? 'ชุดนี้ยังไม่เปิดให้ผู้เรียน จึงแก้ข้อได้ พอเปิดแล้วจะแก้ไม่ได้'
+          : (d.retired ? 'ชุดนี้เลิกใช้แล้ว จึงแก้ข้อไม่ได้'
+            : ((d.takers ? ('ชุดนี้มีผู้เรียนทำแล้ว ' + d.takers + ' คน') : 'ชุดนี้เปิดให้ผู้เรียนอยู่') + ' จึงแก้ข้อไม่ได้ ถ้าต้องแก้ ให้สร้างชุดใหม่แล้วเปิดแทนชุดนี้'));
+        itemsTitle = this.fullName(d.type, d.group, d.no);
+        itemsAi = true;
+        itemsSub = (d.note ? (d.note + ' · ') : '') + items.length + ' ข้อ · ' + (d.retired ? 'เลิกใช้แล้ว' : (d.active ? 'เปิดอยู่' : 'ยังไม่เปิด')) + ' · ' + (d.takers ? ('ผู้เรียนทำแล้ว ' + d.takers + ' คน') : 'ยังไม่มีผู้เรียนทำ');
+      }
+    }
+
+    let plOk = 0;
+    let plBad = 0;
+    if (isPlCheck) {
+      const all = s.plItems;
+      const kept = all.filter((x) => !x.removed);
+      const removedCount = all.length - kept.length;
+      const seenQ = {};
+      items = kept.map((p, n) => {
+        const qk = String(p.q || '').trim();
+        const dupNo = (qk && seenQ[qk]) || 0;
+        if (qk && !dupNo) seenQ[qk] = n + 1;
+        const it = this.plItemView(p, n + 1, dupNo);
+        attachEdit(it, {
+          key: 'pl:' + p.id, canEdit: true, canRegen: false, hasQ: true, note: '',
+          init: () => ({ q: p.q || '', choices: [0, 1, 2, 3].map((i) => p.choices[i] || ''), correct: p.correct }),
+          save: (dr) => {
+            const same = String(dr.q).trim() === String(p.q || '').trim() && dr.correct === p.correct && dr.choices.every((t, i) => String(t).trim() === String(p.choices[i] || '').trim());
+            if (same) return set({ editKey: null, draft: null });
+            set({
+              plItems: s.plItems.map((x) => x.id === p.id ? Object.assign({}, x, { q: String(dr.q).trim(), choices: dr.choices.map((t) => String(t).trim()), correct: dr.correct, edited: true }) : x),
+              editKey: null, draft: null
+            });
+          },
+          onRemove: () => set({ plItems: s.plItems.map((x) => x.id === p.id ? Object.assign({}, x, { removed: true }) : x), editKey: null, draft: null, undo: { text: 'ลบข้อ ' + (n + 1) + ' แล้ว', prev: { plItems: s.plItems } } })
+        });
+        return it;
+      });
+      plBad = items.filter((it) => it.hasProblem).length;
+      plOk = items.length - plBad;
+      problems = items.filter((it) => it.hasProblem).map((it) => ({ text: 'ข้อ ' + it.no + ' · ' + it.problemText }));
+      itemsTitle = 'ตรวจไฟล์ก่อนบันทึก';
+      itemsSub = 'ไฟล์ตัวอย่าง · อ่านได้ ' + all.length + ' ข้อ' + (removedCount ? (' · ลบออก ' + removedCount + ' ข้อ') : '') + ' · พร้อมใช้ ' + plOk + ' ข้อ · ต้องแก้ ' + plBad + ' ข้อ';
+      backLabel = 'เลือกไฟล์ใหม่';
+      noItemsText = 'ลบข้อออกหมดแล้ว เลือกไฟล์ใหม่';
+    }
+    if (isPlDetail) {
+      const d = s.plSets.find((x) => x.id === s.plDetailId);
+      if (d) {
+        const canEd = !d.takers && !d.retired && !d.active;
+        const updItems = (fn, undoText) => set({ plSets: s.plSets.map((x) => x.id === d.id ? Object.assign({}, x, { items: fn(x.items) }) : x), editKey: null, draft: null, undo: undoText ? { text: undoText, prev: { plSets: s.plSets } } : null });
+        items = d.items.map((p, n) => {
+          const it = this.plItemView(p, n + 1);
+          attachEdit(it, {
+            key: 'pv:' + p.id, canEdit: canEd, canRegen: false, hasQ: true, note: '',
+            init: () => ({ q: p.q || '', choices: [0, 1, 2, 3].map((i) => p.choices[i] || ''), correct: p.correct }),
+            save: (dr) => {
+              const same = String(dr.q).trim() === String(p.q || '').trim() && dr.correct === p.correct && dr.choices.every((t, i) => String(t).trim() === String(p.choices[i] || '').trim());
+              if (same) return set({ editKey: null, draft: null });
+              updItems((list) => list.map((x) => x.id === p.id ? Object.assign({}, x, { q: String(dr.q).trim(), choices: dr.choices.map((t) => String(t).trim()), correct: dr.correct, edited: true }) : x));
+            },
+            onRemove: () => { if (d.items.length > 1) updItems((list) => list.filter((x) => x.id !== p.id), 'ลบข้อ ' + (n + 1) + ' แล้ว'); }
+          });
+          return it;
+        });
+        lockNote = canEd ? 'ชุดนี้ยังไม่เปิดให้ผู้เรียน จึงแก้ข้อได้ พอเปิดแล้วจะแก้ไม่ได้'
+          : (d.retired ? 'ชุดนี้เลิกใช้แล้ว จึงแก้ข้อไม่ได้'
+            : ((d.takers ? ('ชุดนี้มีผู้เรียนทำแล้ว ' + d.takers + ' คน') : 'ชุดนี้เปิดให้ผู้เรียนอยู่') + ' จึงแก้ข้อไม่ได้ ถ้าต้องแก้ ให้นำเข้าชุดใหม่แล้วเปิดแทนชุดนี้'));
+        itemsTitle = 'แบบทดสอบวัดระดับ · ชุดที่ ' + d.no;
+        itemsAi = !!d.ai;
+        itemsSub = (d.note ? (d.note + ' · ') : '') + items.length + ' ข้อ · ' + (d.retired ? 'เลิกใช้แล้ว' : (d.active ? 'เปิดอยู่' : 'ยังไม่เปิด')) + ' · ' + (d.takers ? ('ผู้เรียนทำแล้ว ' + d.takers + ' คน') : 'ยังไม่มีผู้เรียนทำ');
+      }
+    }
+
+    const curOpen = s.sets.find((x) => x.active && !x.retired && x.group === group && x.type === s.type && x.level === lvl);
+    const canSaveOpen = isResult && !curOpen;
+    const doSave = (wantOpen) => {
+      if (!items.length) return;
+      const open = !!wantOpen && !curOpen;
+      const id = 'n' + s.seed + '_' + nextNo;
+      const addedCopy = {};
+      [1, 2, 3, 4, 5].forEach((c) => { addedCopy[c] = (added[c] || []).slice(); });
+      const ns = {
+        id: id, group: group, type: s.type, level: lvl, no: nextNo, cat: s.cat,
+        counts: Object.assign({}, counts), mix: Object.assign({}, s.mix),
+        seed: s.seed, bumps: Object.assign({}, s.bumps), removed: Object.assign({}, s.removed), edits: Object.assign({}, s.edits), added: addedCopy,
+        n: { total: items.length, listen: keptListen, read: keptRead },
+        active: open, takers: 0, created: TODAY, since: open ? TODAY : undefined, note: String(s.noteDraft || '').trim()
+      };
+      const q = s.queue || [];
+      const savedN = (s.batchSaved || 0) + 1;
+      const openedN = (s.batchOpened || 0) + (open ? 1 : 0);
+      if (q.length) {
+        set(Object.assign({}, clearEdit, { sets: s.sets.concat([ns]), cat: q[0], queue: q.slice(1), batchIndex: (s.batchIndex || 1) + 1, batchSaved: savedN, batchOpened: openedN, newId: null, banner: null, noteDraft: '', pending: null }));
+        generate();
+        return;
+      }
+      set(Object.assign({}, clearEdit, {
+        sets: s.sets.concat([ns]), screen: 'list', tab: 1, newId: batchOn ? null : id, pending: null, noteDraft: '',
+        queue: [], batchTotal: 0, batchIndex: 0, batchSaved: 0, batchOpened: 0, cats: [],
+        lastSaved: batchOn ? null : { type: s.type, level: lvl, cat: s.cat, counts: Object.assign({}, counts), mix: Object.assign({}, s.mix) },
+        banner: batchOn
+          ? ('บันทึกครบ ' + savedN + ' ชุด' + (openedN ? (' เปิดให้ผู้เรียนแล้ว ' + openedN + ' ชุด') : ' ยังไม่ได้เปิดให้ผู้เรียน'))
+          : (open ? ('บันทึก ' + nextName + ' และเปิดให้ผู้เรียนแล้ว') : ('บันทึก ' + nextName + ' แล้ว ผู้เรียนจะยังไม่เห็นชุดนี้จนกว่าจะกดเปิดให้ผู้เรียน'))
+      }));
+    };
+    const save = () => doSave(false);
+    const saveOpen = () => doSave(true);
+
+    const ls = s.lastSaved;
+    const lsType = ls ? D.types[ls.type] : null;
+    const canCopyNext = !!(ls && lsType && lsType.scope === 'one' && ls.cat && ls.cat < 5);
+    const nextCat = canCopyNext ? ls.cat + 1 : null;
+    const copyNext = () => {
+      if (!canCopyNext) return;
+      set({
+        screen: 'wizard', step: 3, type: ls.type, level: ls.level, cat: nextCat, cats: [nextCat], queue: [], batchTotal: 0, batchIndex: 0, noteDraft: '',
+        counts: Object.assign({}, ls.counts), mix: Object.assign({}, ls.mix),
+        banner: null, newId: null, pending: null, lastSaved: null
+      });
+    };
+
+    const lvAll = s.sets.filter((x) => x.level === 1);
+    const lvSets = lvAll.filter((x) => !x.retired);
+    const lvRetired = lvAll.filter((x) => x.retired);
+    const delBase = 'padding: 9px 14px; min-height: 44px; border-radius: 8px; background: #FFFFFF; font: inherit; cursor: pointer; ';
+    const groupDefs = [{ id: 0, title: 'ทุกหมวด', sub: 'ชุดในส่วนนี้ดึงข้อจากทุกหมวด', types: ['prepost', 'mock'] }].concat(
+      D.cats.map((c) => ({ id: c.id, title: 'หมวด ' + c.id + ' · ' + c.name, sub: catCount(c.id) + ' คำในคลัง', types: ['quiz', 'practice'] }))
+    );
+    const pend = s.pending;
+    const boxBase = 'display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 8px; ';
+    const yesBase = 'padding: 9px 16px; min-height: 44px; border-radius: 8px; border: none; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer; ';
+    const rowOf = (x) => {
+      const nn = x.n || {
+        total: (x.counts.listen || 0) + (x.counts.dialog || 0) + (x.counts.picture || 0),
+        listen: (x.counts.listen || 0) + (x.counts.dialog || 0),
+        read: x.counts.picture || 0
+      };
+      const countLine = (nn.listen && nn.read)
+        ? (nn.total + ' ข้อ · ฟัง ' + nn.listen + ' ข้อ · อ่าน ' + nn.read + ' ข้อ')
+        : ((nn.read ? 'อ่าน ' : 'ฟัง ') + nn.total + ' ข้อ');
+      const title = D.types[x.type].label + ' · ชุดที่ ' + x.no;
+      const cur = s.sets.find((o) => o.active && !o.retired && o.group === x.group && o.type === x.type && o.level === x.level && o.id !== x.id);
+      const gtn = this.groupTypeName(x.type, x.group);
+      const prepostSwitch = !!(cur && x.type === 'prepost');
+      let activateText = cur
+        ? ('เปลี่ยน' + gtn + ' จากชุดที่ ' + cur.no + ' เป็นชุดที่ ' + x.no + ' ผู้เรียนจะเห็นชุดที่ ' + x.no + ' แทน')
+        : ('เปิด' + gtn + ' ชุดที่ ' + x.no + ' ให้ผู้เรียน');
+      if (prepostSwitch) activateText = 'เปลี่ยน' + gtn + ' จากชุดที่ ' + cur.no + ' เป็นชุดที่ ' + x.no + ' ผู้เรียนที่เริ่มเรียนหลังจากนี้จะทำชุดที่ ' + x.no;
+      const activateNote = prepostSwitch
+        ? ('ผู้เรียน ' + (cur.takers || 0) + ' คนที่ทำชุดที่ ' + cur.no + ' ไว้แล้ว จะได้ชุดที่ ' + cur.no + ' ตอนหลังเรียน ผลก่อนกับหลังเรียนยังเทียบกันได้')
+        : '';
+      const isPend = (kind) => !!(pend && pend.id === x.id && pend.kind === kind);
+      const takers = x.takers || 0;
+      const delText = takers ? 'เลิกใช้' : 'ลบ';
+      return {
+        title: title,
+        name: 'ชุดที่ ' + x.no, note: x.note || '', hasNote: !!x.note,
+        meta: countLine + ' · ' + (takers ? ('ผู้เรียนทำแล้ว ' + takers + ' คน') : 'ยังไม่มีผู้เรียนทำ') + (x.created ? (' · สร้าง ' + x.created) : '') + ((x.active && x.since) ? (' · เปิดตั้งแต่ ' + x.since) : '') + ((x.type === 'prepost' && !x.active && takers) ? ' · ผู้เรียนที่ทำชุดนี้ตอนก่อนเรียนจะได้ชุดนี้ตอนหลังเรียน' : ''),
+        active: !!x.active, inactive: !x.active,
+        rowStyle: x.id === s.newId ? C.rowNew : C.row,
+        delText: delText,
+        delStyle: takers ? (delBase + 'border: 1px solid #C9C9C2; color: #39414B') : (delBase + 'border: 1px solid #E3B4AA; color: #A3301B'),
+        deleteLabel: delText + ' ' + title,
+        viewLabel: 'ดูข้อสอบของ ' + title,
+        activateText: activateText,
+        activateNote: activateNote, hasActivateNote: !!activateNote,
+        activateYes: cur ? 'เปลี่ยนชุดที่เปิด' : 'เปิดให้ผู้เรียน',
+        activateYesStyle: yesBase + 'background: #1D4FA3',
+        activateBoxStyle: boxBase + 'border: 1px solid #C9D6EE; background: #E9EFFA',
+        deleteText: 'ลบ ' + title + ' ใช่ไหม ยังไม่มีผู้เรียนทำชุดนี้ ลบแล้วกู้คืนไม่ได้',
+        retireText: 'เลิกใช้ ' + title + ' ใช่ไหม ชุดนี้มีผู้เรียนทำแล้ว ' + takers + ' คน จึงไม่ลบทิ้ง ระบบจะเก็บชุดนี้และผลของผู้เรียนไว้ ย้ายไปอยู่ใน "ชุดที่เลิกใช้แล้ว" นำกลับมาใช้ได้',
+        confirmActivate: isPend('activate'),
+        confirmDelete: isPend('delete'),
+        confirmRetire: isPend('retire'),
+        askActivate: () => set({ pending: { kind: 'activate', id: x.id } }),
+        askDelete: () => { if (!x.active) set({ pending: { kind: takers ? 'retire' : 'delete', id: x.id } }); },
+        doActivate: () => activate(x.id),
+        doDelete: () => removeSet(x.id),
+        doRetire: () => retireSet(x.id),
+        cancel: () => set({ pending: null }),
+        view: () => set(Object.assign({}, clearEdit, { screen: 'detail', detailId: x.id, pending: null }))
+      };
+    };
+    const groups = groupDefs.map((g) => {
+      const who = g.id ? 'ผู้เรียนในหมวดนี้' : 'ผู้เรียน';
+      const types = g.types.map((tk, ti) => {
+        const t = D.types[tk];
+        const rows = lvSets.filter((x) => x.group === g.id && x.type === tk).sort((a, b) => a.no - b.no).map(rowOf);
+        const act = lvSets.find((x) => x.group === g.id && x.type === tk && x.active);
+        return {
+          label: t.label,
+          activeNo: act ? act.no : 0,
+          blockStyle: 'display: flex; flex-direction: column; gap: 10px' + (ti ? '; padding-top: 16px; border-top: 1px solid #E6E6E1' : ''),
+          rows: rows, hasRows: rows.length > 0,
+          warn: !act,
+          warnText: (rows.length ? 'ยังไม่ได้เปิดชุดไหน ' : 'ยังไม่มีชุด ') + who + 'จึงยังไม่เห็น' + t.label,
+          canCreate: rows.length === 0,
+          createLabel: 'สร้าง' + t.label,
+          create: () => startNew(g.id, tk)
+        };
+      });
+      const rows = types.reduce((a, tp) => a.concat(tp.rows), []);
+      const retired = lvRetired
+        .filter((x) => x.group === g.id)
+        .sort((a, b) => (D.typeOrder.indexOf(a.type) - D.typeOrder.indexOf(b.type)) || (a.no - b.no))
+        .map((x) => {
+          const title = D.types[x.type].label + ' · ชุดที่ ' + x.no;
+          return {
+            title: title,
+            meta: 'ผู้เรียนทำไว้ ' + (x.takers || 0) + ' คน ผลยังเก็บอยู่ · ผู้เรียนใหม่จะไม่เห็นชุดนี้',
+            restoreLabel: 'นำ ' + title + ' กลับมาใช้',
+            restore: () => restoreSet(x.id),
+            view: () => set(Object.assign({}, clearEdit, { screen: 'detail', detailId: x.id, pending: null }))
+          };
+        });
+      const open = !!s.showRetired[g.id];
+      return {
+        title: g.title, sub: g.sub, types: types, rows: rows,
+        allEmpty: rows.length === 0, someRows: rows.length > 0,
+        emptyText: (g.id ? 'ยังไม่มีชุดในหมวดนี้ ' : 'ยังไม่มีชุด ') + who + 'จึงยังไม่เห็น' + types.map((tp) => tp.label).join('และ'),
+        retired: retired, hasRetired: retired.length > 0, retiredOpen: open, retiredExpanded: open ? 'true' : 'false',
+        retiredLabel: 'ชุดที่เลิกใช้แล้ว ' + retired.length + ' ชุด',
+        retiredArrow: 'display: inline-block; width: 14px; font-size: 20px; line-height: 1; transform: rotate(' + (open ? 90 : 0) + 'deg)',
+        toggleRetired: () => { const o = Object.assign({}, s.showRetired); o[g.id] = !open; set({ showRetired: o, pending: null }); }
+      };
+    });
+
+    const openOf = (gid, tk) => lvSets.find((x) => x.group === gid && x.type === tk && x.active);
+    const plOpenSet = s.plSets.find((x) => x.active && !x.retired);
+    const plLiveCount = s.plSets.filter((x) => !x.retired).length;
+    const overview = [{ label: 'แบบทดสอบวัดระดับ', value: plOpenSet ? ('เปิดอยู่ · ชุดที่ ' + plOpenSet.no) : 'ยังไม่เปิด', desc: 'นำเข้าจากไฟล์ที่ให้ AI สร้างไว้', valueStyle: 'font-weight: 600; color: ' + (plOpenSet ? '#1E5B38' : '#7A4B00') }].concat(D.typeOrder.map((tk) => {
+      const t = D.types[tk];
+      let value = '';
+      let okAll = false;
+      if (t.scope === 'one') {
+        const n = D.cats.filter((c) => openOf(c.id, tk)).length;
+        okAll = n === D.cats.length;
+        value = okAll ? ('เปิดครบ ' + n + ' หมวด') : ('เปิดแล้ว ' + n + ' จาก ' + D.cats.length + ' หมวด');
+      } else {
+        const a = openOf(0, tk);
+        okAll = !!a;
+        value = a ? ('เปิดอยู่ · ชุดที่ ' + a.no) : 'ยังไม่เปิด';
+      }
+      return { label: t.label, value: value, desc: t.desc, valueStyle: 'font-weight: 600; color: ' + (okAll ? '#1E5B38' : '#7A4B00') };
+    }));
+    let nextHint = '';
+    if (s.step === 1 && !s.type) nextHint = 'เลือกชนิดชุดก่อน';
+    if (s.step === 3 && scopeOne && !s.cat) nextHint = 'เลือกหมวดก่อน';
+    if (s.step === 3 && !scopeOne && mixTotal !== 100) nextHint = 'สัดส่วนต้องรวมได้ 100%';
+    if (s.step === 4 && total === 0) nextHint = 'ใส่จำนวนข้ออย่างน้อย 1 ข้อ';
+    if (s.step === 4 && overBank) nextHint = 'จำนวนข้อเกินจำนวนคำ';
+    const tabs = [1, 2].map((n) => ({ label: 'HSK ' + n, pressed: s.tab === n, style: s.tab === n ? C.tabOn : C.tabOff, pick: () => set({ tab: n, pending: null }) }));
+    const saveDisabled = items.length === 0;
+
+    // แบบทดสอบวัดระดับ
+    const plNextNo = s.plSets.reduce((a, x) => Math.max(a, x.no), 0) + 1;
+    const plSaveDisabled = !isPlCheck || plBad > 0 || items.length === 0;
+    const plCurOpen = s.plSets.find((x) => x.active && !x.retired);
+    const plCanSaveOpen = isPlCheck && !plCurOpen;
+    const plDoSave = (wantOpen) => {
+      if (plSaveDisabled) return;
+      const open = !!wantOpen && !plCurOpen;
+      const id = 'p' + plNextNo + '_' + Math.floor(Math.random() * 100000);
+      const kept = s.plItems.filter((x) => !x.removed).map((x) => Object.assign({}, x, { choices: x.choices.slice() }));
+      set(Object.assign({}, clearEdit, {
+        plSets: s.plSets.concat([{ id: id, no: plNextNo, items: kept, active: open, ai: !!s.plAi, takers: 0, created: TODAY, since: open ? TODAY : undefined, note: String(s.noteDraft || '').trim() }]),
+        plScreen: 'list', plNewId: id, plPending: null, noteDraft: '',
+        plBanner: 'บันทึกแบบทดสอบวัดระดับ ชุดที่ ' + plNextNo + ' (' + kept.length + ' ข้อ) ' + (open ? 'และเปิดให้ผู้เรียนแล้ว' : 'แล้ว ผู้เรียนจะยังไม่เห็นชุดนี้จนกว่าจะกดเปิดให้ผู้เรียน')
+      }));
+    };
+    const plSave = () => plDoSave(false);
+    const plSaveOpen = () => plDoSave(true);
+    const plActivate = (id) => set({ plSets: s.plSets.map((x) => Object.assign({}, x, { active: x.id === id }, x.id === id ? { since: TODAY } : {})), plPending: null, plBanner: null });
+    const plRemove = (id) => set({ plSets: s.plSets.filter((x) => x.id !== id), plPending: null, plNewId: s.plNewId === id ? null : s.plNewId, plBanner: s.plNewId === id ? null : s.plBanner });
+    const plRetireSet = (id) => {
+      const t = s.plSets.find((x) => x.id === id);
+      if (!t || t.active) return;
+      set({ plSets: s.plSets.map((x) => x.id === id ? Object.assign({}, x, { retired: true }) : x), plPending: null, plShowRetired: true, plNewId: s.plNewId === id ? null : s.plNewId, plBanner: s.plNewId === id ? null : s.plBanner });
+    };
+    const plRestore = (id) => set({ plSets: s.plSets.map((x) => x.id === id ? Object.assign({}, x, { retired: false, active: false }) : x), plPending: null });
+    const pp = s.plPending;
+    const plLive = s.plSets.filter((x) => !x.retired);
+    const plRows = plLive.slice().sort((a, b) => a.no - b.no).map((x) => {
+      const cur = plLive.find((o) => o.active && o.id !== x.id);
+      const title = 'แบบทดสอบวัดระดับ · ชุดที่ ' + x.no;
+      const isPend = (kind) => !!(pp && pp.id === x.id && pp.kind === kind);
+      const takers = x.takers || 0;
+      const delText = takers ? 'เลิกใช้' : 'ลบ';
+      return {
+        title: title,
+        name: 'ชุดที่ ' + x.no, note: x.note || '', hasNote: !!x.note,
+        isAi: !!x.ai,
+        meta: 'อ่าน ' + x.items.length + ' ข้อ · ' + (takers ? ('ผู้เรียนทำแล้ว ' + takers + ' คน') : 'ยังไม่มีผู้เรียนทำ') + (x.created ? (' · สร้าง ' + x.created) : '') + ((x.active && x.since) ? (' · เปิดตั้งแต่ ' + x.since) : ''),
+        active: !!x.active, inactive: !x.active,
+        rowStyle: x.id === s.plNewId ? C.rowNew : C.row,
+        delText: delText,
+        delStyle: takers ? (delBase + 'border: 1px solid #C9C9C2; color: #39414B') : (delBase + 'border: 1px solid #E3B4AA; color: #A3301B'),
+        deleteLabel: delText + ' ' + title,
+        viewLabel: 'ดูข้อสอบของ ' + title,
+        activateText: cur ? ('เปลี่ยนชุดที่เปิดจากชุดที่ ' + cur.no + ' เป็นชุดที่ ' + x.no + ' ผู้เรียนจะเห็นชุดที่ ' + x.no + ' แทน') : ('เปิดชุดที่ ' + x.no + ' ให้ผู้เรียน'),
+        activateYes: cur ? 'เปลี่ยนชุดที่เปิด' : 'เปิดให้ผู้เรียน',
+        deleteText: 'ลบ ' + title + ' ใช่ไหม ยังไม่มีผู้เรียนทำชุดนี้ ลบแล้วกู้คืนไม่ได้',
+        retireText: 'เลิกใช้ ' + title + ' ใช่ไหม ชุดนี้มีผู้เรียนทำแล้ว ' + takers + ' คน จึงไม่ลบทิ้ง ระบบจะเก็บชุดนี้และผลวัดระดับของผู้เรียนไว้ ย้ายไปอยู่ใน "ชุดที่เลิกใช้แล้ว" นำกลับมาใช้ได้',
+        confirmActivate: isPend('activate'),
+        confirmDelete: isPend('delete'),
+        confirmRetire: isPend('retire'),
+        askActivate: () => set({ plPending: { kind: 'activate', id: x.id } }),
+        askDelete: () => { if (!x.active) set({ plPending: { kind: takers ? 'retire' : 'delete', id: x.id } }); },
+        doActivate: () => plActivate(x.id),
+        doDelete: () => plRemove(x.id),
+        doRetire: () => plRetireSet(x.id),
+        cancel: () => set({ plPending: null }),
+        view: () => set(Object.assign({}, clearEdit, { section: 'placement', plScreen: 'detail', plDetailId: x.id, plPending: null }))
+      };
+    });
+    const plRetired = s.plSets.filter((x) => x.retired).sort((a, b) => a.no - b.no).map((x) => {
+      const title = 'แบบทดสอบวัดระดับ · ชุดที่ ' + x.no;
+      return {
+        title: title,
+        name: 'ชุดที่ ' + x.no, note: x.note || '', hasNote: !!x.note,
+        meta: 'ผู้เรียนทำไว้ ' + (x.takers || 0) + ' คน ผลวัดระดับยังเก็บอยู่ · ผู้เรียนใหม่จะไม่เห็นชุดนี้',
+        restoreLabel: 'นำ ' + title + ' กลับมาใช้',
+        restore: () => plRestore(x.id),
+        view: () => set(Object.assign({}, clearEdit, { section: 'placement', plScreen: 'detail', plDetailId: x.id, plPending: null }))
+      };
+    });
+    const plRetiredOpen = !!s.plShowRetired;
+    const plPick = () => {
+      set(Object.assign({}, clearEdit, { plScreen: 'reading', plFileError: null }));
+      setTimeout(() => this.setState({ plScreen: 'check', plItems: this.plSampleItems() }), 700);
+    };
+    const plPickBad = () => {
+      set(Object.assign({}, clearEdit, { plScreen: 'reading', plFileError: null }));
+      setTimeout(() => this.setState({ plScreen: 'upload', plFileError: { name: 'ข้อสอบวัดระดับ-ร่าง' } }), 700);
+    };
+
+    // คลังคำศัพท์
+    const bankCatObj = D.cats.find((c) => c.id === s.bankCat) || D.cats[0];
+    const newMap = s.bankNew || {};
+    const addedHere = (added[bankCatObj.id] || []).map((w) => ({ h: w[0], p: w[1].toLowerCase(), m: w[2], isNew: !!newMap[w[0]], isAi: true, hasChips: true, style: newMap[w[0]] ? C.cellNew : C.cell }));
+    const baseHere = D.words[String(bankCatObj.id)].map((w) => ({ h: w[0], p: w[1].toLowerCase(), m: w[2], isNew: false, isAi: false, hasChips: false, style: C.cell }));
+    const bankWords = addedHere.filter((w) => w.isNew).concat(baseHere, addedHere.filter((w) => !w.isNew));
+    const aiHere = (added[bankCatObj.id] || []).length;
+    const q = this.norm(s.bankQuery);
+    const searchWords = [];
+    if (q) {
+      D.cats.forEach((c) => {
+        const base = D.words[String(c.id)].map((w) => ({ w: w, ai: false }));
+        const more = (added[c.id] || []).map((w) => ({ w: w, ai: true }));
+        base.concat(more).forEach((o) => {
+          const w = o.w;
+          if (this.norm(w[0]).indexOf(q) >= 0 || this.norm(w[1]).indexOf(q) >= 0 || this.norm(w[2]).indexOf(q) >= 0) {
+            searchWords.push({ h: w[0], p: w[1].toLowerCase(), m: w[2], isAi: o.ai, catLabel: 'หมวด ' + c.id, style: C.cell });
+          }
+        });
+      });
+    }
+    const sortKey = s.bankSort || 'none';
+    const cmpW = (x, y) => sortKey === 'p' ? this.norm(x.p).localeCompare(this.norm(y.p)) : String(x.m).localeCompare(String(y.m), 'th');
+    const rowBase = 'display: grid; grid-template-columns: 150px 190px minmax(0, 1fr) 200px; gap: 12px; align-items: center; padding: 8px 14px; border-top: 1px solid #EEEEEA';
+    const mkRow = (w) => Object.assign({}, w, { hasCat: !!w.catLabel, isNew: !!w.isNew, rowStyle: rowBase + (w.isNew ? '; background: #F3FAF6' : '') });
+    const bankShow = s.bankShow || 25;
+    const bankSorted = sortKey === 'none' ? bankWords : bankWords.slice().sort(cmpW);
+    const bankRows = bankSorted.slice(0, bankShow).map(mkRow);
+    const searchRows = (sortKey === 'none' ? searchWords : searchWords.slice().sort(cmpW)).map(mkRow);
+    const searchCats = searchWords.reduce((a, w) => { a[w.catLabel] = true; return a; }, {});
+    const bankCats = D.cats.map((c) => ({
+      label: 'หมวด ' + c.id + ' ' + c.name + ' · ' + catCount(c.id) + ' คำ',
+      top: 'หมวด ' + c.id + ' · ' + catCount(c.id) + ' คำ', name1: two(c.name)[0], name2: two(c.name)[1],
+      topStyle: 'font-size: 14px; white-space: nowrap; color: ' + (s.bankCat === c.id ? '#DCE6F7' : '#555B63'),
+      pressed: s.bankCat === c.id,
+      style: s.bankCat === c.id ? C.catTabOn : C.catTabOff,
+      pick: () => set({ bankCat: c.id, bankShow: 25 })
+    }));
+    const bankFormCats = D.cats.map((c) => ({
+      title: 'หมวด ' + c.id, name: c.name, name1: two(c.name)[0], name2: two(c.name)[1], words: 'มีในคลัง ' + catCount(c.id) + ' คำ',
+      pressed: s.bankGenCat === c.id, style: s.bankGenCat === c.id ? C.cardSel : C.card,
+      pick: () => set({ bankGenCat: c.id })
+    }));
+    const bankGenDisabled = !s.bankGenCat;
+    const bankGenerate = () => {
+      if (!s.bankGenCat) return;
+      const gc = s.bankGenCat;
+      const token = 'b' + gc + ':' + Date.now();
+      set(Object.assign({}, clearEdit, { bankScreen: 'generating', genDone: 0, genToken: token }));
+      const alive = () => { const z = this.st(); return z.genToken === token && z.bankScreen === 'generating'; };
+      setTimeout(() => { if (alive()) this.setState({ genDone: 4 }); }, 350);
+      setTimeout(() => { if (alive()) this.setState({ genDone: 8 }); }, 700);
+      setTimeout(() => { if (alive()) this.setState({ bankScreen: 'result', genToken: null, genWords: this.genWordsFor(gc, added) }); }, 1050);
+    };
+    const genCat = s.bankGenCat || 1;
+    const genCatObj = D.cats.find((c) => c.id === genCat) || D.cats[0];
+    const keptWords = s.genWords.filter((w) => !w.removed);
+    const removedWords = s.genWords.length - keptWords.length;
+    let newCount = 0;
+    const genRows = keptWords.map((w) => {
+      const f = this.findWord(String(w.h).trim(), added);
+      const dup = !!f;
+      if (!dup) newCount++;
+      const key = 'w:' + w.id;
+      const editing = s.wEditKey === key;
+      const cur = (s.wDraft && s.wDraft.key === key) ? s.wDraft : { key: key, h: w.h, p: w.p, m: w.m };
+      const dMsg = (!String(cur.h).trim() || !String(cur.p).trim() || !String(cur.m).trim()) ? 'กรอกให้ครบทั้ง 3 ช่อง' : (/^[\u3400-\u9fff]+$/.test(String(cur.h).trim()) ? '' : 'ช่องอักษรจีนต้องเป็นอักษรจีนเท่านั้น');
+      const upd = (patch) => set({ wDraft: Object.assign({}, cur, patch) });
+      return {
+        h: w.h, p: w.p, m: w.m, edited: !!w.edited,
+        status: dup ? (f.cat === genCat ? 'มีในหมวดนี้แล้ว' : ('มีในหมวด ' + f.cat + ' แล้ว')) : 'คำใหม่',
+        chipStyle: dup ? C.chipDup : C.chipNew,
+        rowStyle: dup ? C.rowDup : C.row,
+        showActions: !dup && !editing,
+        isEditing: editing,
+        editLabel: 'แก้คำ ' + w.h,
+        removeLabel: 'ลบคำ ' + w.h,
+        startEdit: () => set({ wEditKey: key, wDraft: null }),
+        remove: () => set({ genWords: s.genWords.map((x) => x.id === w.id ? Object.assign({}, x, { removed: true }) : x), wEditKey: null, wDraft: null, undo: { text: 'ลบคำ ' + w.h + ' แล้ว', prev: { genWords: s.genWords } } }),
+        dH: cur.h, dP: cur.p, dM: cur.m,
+        setH: (e) => upd({ h: e.target.value }),
+        setP: (e) => upd({ p: e.target.value }),
+        setM: (e) => upd({ m: e.target.value }),
+        dInvalid: !!dMsg, dMsg: dMsg,
+        saveEditStyle: dMsg ? C.smallOff : C.smallOn,
+        saveEdit: () => {
+          if (dMsg) return;
+          if (String(cur.h).trim() === w.h && String(cur.p).trim() === w.p && String(cur.m).trim() === w.m) return set({ wEditKey: null, wDraft: null });
+          set({
+            genWords: s.genWords.map((x) => x.id === w.id ? Object.assign({}, x, { h: String(cur.h).trim(), p: String(cur.p).trim(), m: String(cur.m).trim(), edited: true }) : x),
+            wEditKey: null, wDraft: null
+          });
+        },
+        cancelEdit: () => set({ wEditKey: null, wDraft: null })
+      };
+    });
+    const dupCount = keptWords.length - newCount;
+    const bankSaveDisabled = newCount === 0;
+    const bankSave = () => {
+      if (bankSaveDisabled) return;
+      const fresh = keptWords.filter((w) => !this.findWord(String(w.h).trim(), added)).map((w) => [w.h, w.p, w.m]);
+      const na = Object.assign({}, added);
+      na[genCat] = (added[genCat] || []).concat(fresh);
+      const nm = {};
+      fresh.forEach((w) => { nm[w[0]] = true; });
+      set(Object.assign({}, clearEdit, {
+        bankAdded: na, bankNew: nm, bankScreen: 'list', bankCat: genCat, bankShow: 25, bankSort: 'none',
+        bankBanner: 'เพิ่ม ' + fresh.length + ' คำเข้าหมวด ' + genCat + ' แล้ว คำใหม่อยู่ต้นรายการ และมีป้าย "สร้างโดย AI"', bankQuery: ''
+      }));
+    };
+
+    const isGenerating = (isSets && s.screen === 'generating') || (isPl && s.plScreen === 'reading') || (isBank && s.bankScreen === 'generating');
+    let genTitle = 'AI กำลังสร้างข้อสอบ…';
+    let genSub = 'สร้าง ' + total + ' ข้อ จากคำในคลัง' + (scopeOne && catObj ? (' หมวด ' + catObj.id) : 'ทุกหมวด') + (batchOn ? (' · ชุดที่ ' + s.batchIndex + ' จาก ' + s.batchTotal) : '');
+    if (isPl) { genTitle = 'กำลังอ่านไฟล์…'; genSub = 'ตรวจว่าแต่ละข้อมีโจทย์ ตัวเลือก 4 ตัว และเฉลย'; }
+    if (isBank) { genTitle = 'AI กำลังสร้างคำศัพท์…'; genSub = 'หมวด ' + genCatObj.id + ' · ' + genCatObj.name; }
+
+    const genHasCount = (isSets && s.screen === 'generating') || (isBank && s.bankScreen === 'generating');
+    const genN = isBank ? 10 : total;
+    const genDone = Math.min(genN, s.genDone || 0);
+    const genCountText = 'ได้แล้ว ' + genDone + ' จาก ' + genN + (isBank ? ' คำ' : ' ข้อ');
+    const genBarStyle = 'height: 8px; background: #1D4FA3; width: ' + (genHasCount ? Math.round(genDone * 100 / Math.max(1, genN)) : 60) + '%';
+    const genCancel = isBank
+      ? () => set(Object.assign({}, clearEdit, { bankScreen: 'form', genToken: null }))
+      : () => set(Object.assign({}, clearEdit, { screen: 'wizard', step: 5, genToken: null, cats: remainCats, queue: [], batchTotal: 0, batchIndex: 0 }));
+    const isGenFail = (isSets && s.screen === 'genfail') || (isBank && s.bankScreen === 'genfail');
+    const failTitle = isBank ? 'สร้างคำศัพท์ไม่สำเร็จ' : 'สร้างข้อสอบไม่สำเร็จ';
+    const failKeepLabel = isBank ? 'หมวดที่เลือกไว้ยังอยู่ ไม่ต้องเลือกใหม่' : 'การตั้งค่าชุดยังอยู่ครบ ไม่ต้องเลือกใหม่';
+    const failReason = isBank
+      ? 'AI ไม่ตอบกลับภายในเวลาที่กำหนด ยังไม่มีคำไหนถูกบันทึกเข้าคลัง'
+      : 'AI ไม่ตอบกลับภายในเวลาที่กำหนด ยังไม่มีชุดไหนถูกบันทึก';
+    const failKeep = isBank
+      ? ('หมวด ' + genCatObj.id + ' · ' + genCatObj.name)
+      : (nextName + ' · ' + total + ' ข้อ');
+    const failRetry = isBank ? bankGenerate : generate;
+    const failBack = isBank
+      ? () => set(Object.assign({}, clearEdit, { bankScreen: 'form' }))
+      : () => set(Object.assign({}, clearEdit, { screen: 'wizard', step: 5 }));
+    const failBackLabel = isBank ? 'กลับไปเลือกหมวด' : 'กลับไปแก้การตั้งค่าชุด';
+
+    const goBackItems = () => {
+      if (isResult) return set(Object.assign({}, clearEdit, { screen: 'wizard', step: 5, cats: remainCats, queue: [], batchTotal: 0, batchIndex: 0 }));
+      if (isSetDetail) return set(Object.assign({}, clearEdit, { screen: 'list' }));
+      if (isPlCheck) return set(Object.assign({}, clearEdit, { plScreen: 'upload' }));
+      return set(Object.assign({}, clearEdit, { plScreen: 'list' }));
+    };
+
+    const dirtyR = isResult && (Object.keys(s.edits || {}).length + Object.keys(s.removed || {}).length + Object.keys(s.bumps || {}).length) > 0;
+    const dirtyPl = isPlCheck && s.plItems.some((x) => x.removed || x.edited);
+    const dirtyW = isBank && s.bankScreen === 'result' && s.genWords.some((w) => w.removed || w.edited);
+    const backFromItems = () => {
+      if (dirtyR) return set({ ask: 'backResult' });
+      if (dirtyPl) return set({ ask: 'backPl' });
+      return goBackItems();
+    };
+    const asks = {
+      leaveWizard: { text: 'ออกจากการสร้างชุดใช่ไหม การตั้งค่าชุดที่เลือกไว้จะหายไป', yes: 'ออกจากหน้านี้', no: 'อยู่หน้านี้ต่อ', go: () => set(Object.assign({}, clearEdit, { screen: 'list', pending: null })) },
+      backResult: { text: 'กลับไปแก้การตั้งค่าชุดใช่ไหม ข้อที่แก้ สร้างใหม่ หรือลบไว้ในชุดนี้จะหายไป', yes: 'กลับไปแก้การตั้งค่าชุด', no: 'อยู่หน้านี้ต่อ', go: goBackItems },
+      regen: { text: 'สร้างใหม่ทั้งชุดใช่ไหม ข้อที่แก้ สร้างใหม่ หรือลบไว้ในชุดนี้จะหายไป', yes: 'สร้างใหม่ทั้งชุด', no: 'ยกเลิก', go: generate },
+      backPl: { text: 'เลือกไฟล์ใหม่ใช่ไหม ข้อที่แก้หรือลบไว้จะหายไป', yes: 'เลือกไฟล์ใหม่', no: 'อยู่หน้านี้ต่อ', go: goBackItems },
+      backBank: { text: 'กลับไปเลือกหมวดใช่ไหม คำที่แก้หรือลบไว้จะหายไป', yes: 'กลับไปเลือกหมวด', no: 'อยู่หน้านี้ต่อ', go: () => set(Object.assign({}, clearEdit, { bankScreen: 'form' })) }
+    };
+    const askCur = (s.ask && asks[s.ask]) || null;
+
+    return {
+      askOpen: !!askCur, askText: askCur ? askCur.text : '', askYesLabel: askCur ? askCur.yes : '', askYes: askCur ? askCur.go : () => {}, askNo: () => set({ ask: null }), askNoLabel: askCur ? askCur.no : 'ยกเลิก',
+      itemsAi: itemsAi, failKeepLabel: failKeepLabel,
+      overview: overview, splitLine: splitLine,
+      plWarn: !plOpenSet, plWarnText: (plLiveCount ? 'ยังไม่ได้เปิดชุดไหน ' : 'ยังไม่มีชุด ') + 'ผู้เรียนจึงยังไม่เห็นแบบทดสอบวัดระดับ',
+      hasNewId: !!(s.newId && s.sets.some((x) => x.id === s.newId)),
+      viewNew: () => set(Object.assign({}, clearEdit, { screen: 'detail', detailId: s.newId, pending: null })),
+      plHasNewId: !!(s.plNewId && s.plSets.some((x) => x.id === s.plNewId)),
+      plViewNew: () => set(Object.assign({}, clearEdit, { section: 'placement', plScreen: 'detail', plDetailId: s.plNewId, plPending: null })),
+      plOnlyBadLabel: s.plOnlyBad ? 'แสดงทุกข้อ' : 'แสดงเฉพาะข้อที่ต้องแก้',
+      plToggleOnlyBad: () => set({ plOnlyBad: !s.plOnlyBad }),
+      startGen: startGen, batchOn: batchOn, batchSkip: batchSkip,
+      saveAsText: nextName + (selCats.length > 1 ? (' และอีก ' + (selCats.length - 1) + ' หมวด') : ''),
+      catPickedText: 'เลือกแล้ว ' + selCats.length + ' หมวด',
+      catPickMissingLabel: 'เลือกทุกหมวดที่ยังไม่มี' + (typ ? typ.label : 'ชุด') + 'เปิดอยู่',
+      catPickMissing: () => { const nx = D.cats.filter((c) => !lvSets.find((x) => x.group === c.id && x.type === s.type && x.active)).map((c) => c.id); set({ cats: nx, cat: nx.length ? nx[0] : null }); },
+      canNote: isResult || isPlCheck, noteDraft: s.noteDraft || '', setNote: (e) => set({ noteDraft: e.target.value }),
+      bankRows: bankRows, searchRows: searchRows,
+      sortP: () => set({ bankSort: sortKey === 'p' ? 'none' : 'p' }), sortM: () => set({ bankSort: sortKey === 'm' ? 'none' : 'm' }),
+      sortPOn: sortKey === 'p' ? 'true' : 'false', sortMOn: sortKey === 'm' ? 'true' : 'false',
+      sortPLabel: 'พินอิน' + (sortKey === 'p' ? ' ▲' : ''), sortMLabel: 'ความหมาย' + (sortKey === 'm' ? ' ▲' : ''),
+      sortBtnStyle: 'padding: 6px 8px; margin-left: -8px; min-height: 44px; border: none; background: transparent; color: #1D4FA3; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer',
+      bankShownText: 'แสดง ' + bankRows.length + ' จาก ' + bankWords.length + ' คำ', bankHasMore: bankWords.length > bankRows.length,
+      bankMore: () => set({ bankShow: bankShow + 25 }),
+      nextHint: nextHint, hasNextHint: !!nextHint && nextDisabled && s.step !== 5,
+      genHasCount: genHasCount, genCountText: genCountText, genBarStyle: genBarStyle, genCancel: genCancel,
+      undoOpen: !!s.undo, undoText: s.undo ? s.undo.text : '',
+      undoDo: () => { if (s.undo) set(Object.assign({}, s.undo.prev, { undo: null, editKey: null, draft: null, wEditKey: null, wDraft: null })); },
+      undoClose: () => set({ undo: null }),
+      hasLockNote: !!lockNote, lockNote: lockNote, capText: capText,
+      navItems: navItems,
+      isList: isSets && s.screen === 'list',
+      isWizard: isSets && s.screen === 'wizard',
+      isGenerating: isGenerating, genTitle: genTitle, genSub: genSub,
+      isGenFail: isGenFail, failTitle: failTitle, failReason: failReason, failKeep: failKeep,
+      failRetry: failRetry, failBack: failBack, failBackLabel: failBackLabel,
+      isItemsView: isResult || isSetDetail || isPlCheck || isPlDetail,
+      isResult: isResult,
+      isPlCheck: isPlCheck,
+      noItemsLeft: (isResult || isPlCheck) && items.length === 0,
+      noItemsText: noItemsText,
+      hasProblems: isPlCheck && problems.length > 0,
+      problemsTitle: 'ต้องแก้หรือลบ ' + problems.length + ' ข้อก่อนบันทึก',
+      problems: problems,
+      isStep1: s.step === 1, isStep2: s.step === 2, isStep3: s.step === 3, isStep4: s.step === 4, isStep5: s.step === 5,
+      notStep5: s.step !== 5,
+      hasBanner: !!s.banner, banner: s.banner || '',
+      canCopyNext: canCopyNext, copyNextLabel: canCopyNext ? ('สร้างแบบเดียวกันในหมวด ' + nextCat) : '', copyNext: copyNext,
+      isTab1: s.tab === 1, isTab2: s.tab === 2,
+      showEmptyAll: lvSets.length === 0,
+      tabs: tabs, groups: groups,
+      steps: steps, typeGroups: typeGroups, levelCards: levelCards, catCards: catCards,
+      scopeOne: scopeOne, scopeAll: !scopeOne,
+      mixRows: mixRows, mixTotalText: mixTotalText, mixTotalStyle: mixTotal === 100 ? C.totalOk : C.totalBad,
+      fmtRows: fmtRows, total: total, listenN: listenN, readN: readN, listenPct: listenPct, readPct: readPct,
+      barListen: 'height: 12px; background: #1D4FA3; width: ' + listenPct + '%',
+      barRead: 'height: 12px; background: #D9822B; width: ' + readPct + '%',
+      overBank: overBank, overText: overText,
+      summaryRows: summaryRows, nextName: nextName,
+      saveLabel: canSaveOpen ? 'บันทึกไว้ก่อน' : ('บันทึกเป็นชุดที่ ' + nextNo), saveDisabled: saveDisabled, saveStyle: saveDisabled ? C.btnOff : (canSaveOpen ? C.btnBack : C.btnOn),
+      canSaveOpen: canSaveOpen, saveOpen: saveOpen, saveOpenStyle: saveDisabled ? C.btnOff : C.btnOn,
+      canActivateNew: !!(s.newId && s.sets.some((x) => x.id === s.newId && !x.active)),
+      nextDisabled: nextDisabled, nextStyle: nextDisabled ? C.btnOff : C.btnOn,
+      backStyle: s.step === 1 ? C.btnBackOff : C.btnBack,
+      items: (isPlCheck && s.plOnlyBad && plBad > 0) ? items.filter((i) => i.hasProblem) : items, itemsTitle: itemsTitle, itemsSub: itemsSub, backLabel: backLabel,
+      startNew: () => startNew(null),
+      toList: () => (s.type ? set({ ask: 'leaveWizard' }) : set(Object.assign({}, clearEdit, { screen: 'list', pending: null }))),
+      back: () => set({ step: stepOrder[Math.max(0, curIdx - 1)] }),
+      next: () => { if (valid[s.step]) set({ step: stepOrder[Math.min(stepOrder.length - 1, curIdx + 1)] }); },
+      generate: generate,
+      regenerate: () => (dirtyR ? set({ ask: 'regen' }) : generate()),
+      save: save,
+      activateNew: () => { if (s.newId) set({ pending: { kind: 'activate', id: s.newId } }); },
+      closeBanner: () => set({ banner: null }),
+      backFromItems: backFromItems,
+
+      isPlUpload: isPl && s.plScreen === 'upload',
+      hasPlBanner: !!s.plBanner, plBanner: s.plBanner || '',
+      plActivateNew: () => { if (s.plNewId) set({ plPending: { kind: 'activate', id: s.plNewId } }); },
+      plCloseBanner: () => set({ plBanner: null }),
+      plEmpty: plLive.length === 0,
+      plHasRows: plLive.length > 0,
+      plHasSection: s.plSets.length > 0,
+      plRows: plRows,
+      plRetired: plRetired,
+      plHasRetired: plRetired.length > 0,
+      plRetiredOpen: plRetiredOpen,
+      plRetiredExpanded: plRetiredOpen ? 'true' : 'false',
+      plRetiredLabel: 'ชุดที่เลิกใช้แล้ว ' + plRetired.length + ' ชุด',
+      plRetiredArrow: 'display: inline-block; width: 14px; font-size: 20px; line-height: 1; transform: rotate(' + (plRetiredOpen ? 90 : 0) + 'deg)',
+      plToggleRetired: () => set({ plShowRetired: !plRetiredOpen, plPending: null }),
+      plStart: () => set(Object.assign({}, clearEdit, { section: 'placement', noteDraft: '', plOnlyBad: false, plScreen: 'upload', plBanner: null, plPending: null, plFormNote: false, plFileError: null, plAi: true })),
+      plToList: () => set(Object.assign({}, clearEdit, { plScreen: 'list', plFileError: null })),
+      plShowForm: () => set({ plFormNote: true }),
+      plFormNote: !!s.plFormNote,
+      hasPlFileError: !!s.plFileError, plFileName: s.plFileError ? s.plFileError.name : '',
+      plPick: plPick,
+      plPickBad: plPickBad,
+      plAi: !!s.plAi,
+      plToggleAi: (e) => set({ plAi: !!(e && e.target ? e.target.checked : !s.plAi) }),
+      plSave: plSave,
+      plSaveDisabled: plSaveDisabled,
+      plSaveStyle: plSaveDisabled ? C.btnOff : (plCanSaveOpen ? C.btnBack : C.btnOn),
+      plSaveLabel: plCanSaveOpen ? 'บันทึกไว้ก่อน' : ('บันทึกเป็นชุดที่ ' + plNextNo),
+      plCanSaveOpen: plCanSaveOpen, plSaveOpen: plSaveOpen, plSaveOpenStyle: plSaveDisabled ? C.btnOff : C.btnOn,
+      plCanActivateNew: !!(s.plNewId && s.plSets.some((x) => x.id === s.plNewId && !x.active)),
+
+      isBankList: isBank && s.bankScreen === 'list',
+      isBankForm: isBank && s.bankScreen === 'form',
+      isBankResult: isBank && s.bankScreen === 'result',
+      bankHeadSub: 'คำศัพท์ที่ระบบใช้ประกอบข้อสอบ แยกตามหมวด · HSK 1 มี ' + bankTotal + ' คำ',
+      bankStart: () => set(Object.assign({}, clearEdit, { bankScreen: 'form', bankGenCat: s.bankCat, bankBanner: null })),
+      hasBankBanner: !!s.bankBanner, bankBanner: s.bankBanner || '',
+      bankCloseBanner: () => set({ bankBanner: null }),
+      bankCats: bankCats,
+      bankCatTitle: 'หมวด ' + bankCatObj.id + ' · ' + bankCatObj.name,
+      bankCatSub: catCount(bankCatObj.id) + ' คำ' + (aiHere ? (' · สร้างโดย AI ' + aiHere + ' คำ') : ''),
+      bankWords: bankWords,
+      bankQuery: s.bankQuery || '',
+      setBankQuery: (e) => set({ bankQuery: e.target.value }),
+      clearBankQuery: () => set({ bankQuery: '' }),
+      hasBankQuery: !!q, noBankQuery: !q,
+      searchTitle: 'ผลการค้นหา "' + String(s.bankQuery || '').trim() + '"',
+      searchSub: searchWords.length ? ('พบ ' + searchWords.length + ' คำ จาก ' + Object.keys(searchCats).length + ' หมวด') : 'ไม่พบคำในคลัง',
+      searchWords: searchWords,
+      searchHas: searchWords.length > 0, searchNone: !!q && searchWords.length === 0,
+      bankToList: () => set(Object.assign({}, clearEdit, { bankScreen: 'list' })),
+      bankFormCats: bankFormCats,
+      bankGenerate: bankGenerate,
+      bankGenDisabled: bankGenDisabled,
+      bankGenStyle: bankGenDisabled ? C.btnOff : C.btnOn,
+      bankBackToForm: () => (dirtyW ? set({ ask: 'backBank' }) : set(Object.assign({}, clearEdit, { bankScreen: 'form' }))),
+      bankResTitle: 'คำศัพท์ที่ AI สร้าง · หมวด ' + genCatObj.id + ' ' + genCatObj.name,
+      bankResSub: 'AI สร้างมา ' + keptWords.length + ' คำ · บันทึกได้ ' + newCount + ' คำ · ซ้ำกับคลัง ' + dupCount + ' คำ' + (removedWords ? (' · ลบออก ' + removedWords + ' คำ') : ''),
+      bankResHint: 'คำที่ซ้ำกับคลังจะไม่ถูกบันทึก · คำที่บันทึกจะมีป้าย "สร้างโดย AI"',
+      genRows: genRows,
+      bankNoNew: isBank && s.bankScreen === 'result' && newCount === 0,
+      bankSave: bankSave,
+      bankSaveDisabled: bankSaveDisabled,
+      bankSaveStyle: bankSaveDisabled ? C.btnOff : C.btnOn,
+      bankSaveLabel: 'บันทึกคำใหม่ ' + newCount + ' คำเข้าคลัง'
+    };
+  }
+}
+</script>
+</body>
+</html>
