@@ -17,7 +17,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Header, HTTPException
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from . import config
 
@@ -31,8 +31,19 @@ FORMATS: dict[str, dict] = {
     "true_false":    dict(label="ตัวจีนกับคำแปลตรงกันไหม (จริง/เท็จ)",   module="reading",   item_type="true_false",        skill="SKILL-READ",   needs=None),
     "listen_image":  dict(label="ฟังเสียง แล้วเลือกรูป",                 module="listening", item_type="listen_pick_image", skill="SKILL-LISTEN", needs="image"),
 }
-KINDS = {"quiz": "ควิซท้ายหมวด", "practice": "ชุดฝึก", "pretest": "ชุดก่อน-หลังเรียน (ชุดเดียวกัน)", "mock": "ข้อสอบจำลอง", "placement": "ข้อสอบวัดระดับ"}
+KINDS = {"quiz": "ควิซท้ายหมวด", "practice": "ชุดฝึกในหมวด", "pretest": "แบบทดสอบก่อน-หลังเรียน", "mock": "ข้อสอบจำลอง", "placement": "แบบทดสอบวัดระดับ"}   # ชื่อตามร่างตะวัน
+NAME_PREFIX = {"quiz": "ควิซท้ายหมวด", "practice": "ชุดฝึก", "pretest": "แบบทดสอบก่อน-หลังเรียน", "mock": "ข้อสอบจำลอง", "placement": "แบบทดสอบวัดระดับ"}  # ชื่อชุดอัตโนมัติ
 Kind = Literal["quiz", "practice", "pretest", "mock", "placement"]
+# กติกาต่อชนิดชุด — ร่างหน้าผู้ดูแลของตะวันฉบับที่ 26 (ตัดสิน 1 ธ.ค. 2569) + บันทึก 19 พ.ย. (เวลาทำ)
+#   scope one = ชุดอยู่ในหมวดเดียว · all = ดึงจากทุกหมวด หมวดละเท่ากัน · min = จำนวนข้อขั้นต่ำ · exact = ต้องพอดี (ข้อสอบจำลอง ฟัง 20 อ่าน 20 ตาม MK-01)
+RULES: dict[str, dict] = {
+    "quiz":      dict(minutes=15, min=10, scope="one", clock=True),
+    "practice":  dict(minutes=30, min=10, scope="one", clock=False),
+    "pretest":   dict(minutes=35, min=20, scope="all", clock=True),
+    "mock":      dict(minutes=35, min=40, exact=40, listen=20, scope="all", clock=True),
+    "placement": dict(minutes=35, min=10, scope="all", clock=True, pass_pct=60),   # ถูก ≥60% (120/200) → แนะนำ HSK 2
+}
+STATUS_TH = {"draft": "ร่าง", "approved": "เปิดให้ผู้เรียน", "closed": "ปิด", "suspended": "เลิกใช้", "pending": "รอตรวจ", "rejected": "ตีกลับ"}
 
 
 # ── สิทธิ์ ──
@@ -70,7 +81,7 @@ class ComposeIn(BaseModel):
 
 class PrePostIn(BaseModel):
     hsk_level: int = Field(default=1, ge=1, le=2)
-    per_category: int = Field(default=4, ge=1, le=20, description="หยิบกี่ข้อต่อหมวด (อาจารย์: ~10% ของหมวด)")
+    per_category: int = Field(default=4, ge=4, le=20, description="หยิบกี่ข้อต่อหมวด (ขั้นต่ำ 4 = รวม 20 ข้อ · อาจารย์: ~10% ของหมวด)")
     formats: list[str] = Field(default=["listen_word", "read_meaning"])
     name_th: Optional[str] = None
     seed: Optional[int] = None
@@ -78,10 +89,30 @@ class PrePostIn(BaseModel):
 
 
 class ImportItem(BaseModel):
-    stem: str
-    choices: list[str] = Field(min_length=2, max_length=6)
-    answer_index: int = Field(ge=0, description="ตำแหน่งเฉลย เริ่ม 0")
+    stem: str = Field(min_length=1, max_length=200, description="โจทย์ ไม่เกิน 200 ตัวอักษร")
+    choices: list[str] = Field(min_length=4, max_length=4, description="ตัวเลือก 4 ตัว ตัวละไม่เกิน 60 ตัวอักษร ห้ามซ้ำ")
+    answer_index: int = Field(ge=0, le=3, description="ตำแหน่งเฉลย เริ่ม 0")
     audio_path: Optional[str] = None
+
+    @field_validator("stem")
+    @classmethod
+    def _stem(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("ไม่มีโจทย์")
+        return v
+
+    @field_validator("choices")
+    @classmethod
+    def _choices(cls, v: list[str]) -> list[str]:
+        v = [c.strip() for c in v]
+        if any(not c for c in v):
+            raise ValueError("มีตัวเลือกว่าง")
+        if any(len(c) > 60 for c in v):
+            raise ValueError("ตัวเลือกยาวเกิน 60 ตัวอักษร")
+        if len(set(v)) < len(v):
+            raise ValueError("มีตัวเลือกซ้ำกัน")
+        return v
 
 
 class ImportIn(BaseModel):
@@ -90,6 +121,7 @@ class ImportIn(BaseModel):
     name_th: str
     code: Optional[str] = None
     source_note: str = Field(default="AI ร่าง (Gemini) · รอทีมตรวจ", description="บอกที่มาตรง ๆ ตามอาจารย์: 'ให้ AI เจนนะ'")
+    ai_drafted: bool = Field(default=True, description="ติ๊ก 'สร้างโดย AI' → ชุดมีป้าย AI ร่าง (CG-09)")
     time_limit_s: Optional[int] = None
     items: list[ImportItem] = Field(min_length=1)
     dry_run: bool = False
@@ -114,8 +146,30 @@ def _words(cur, level: int) -> list[dict]:
 
 
 def _next_version(cur, code: str) -> int:
-    cur.execute("select coalesce(max(version), 0) + 1 as v from public.exam_forms where code = %s", (code,))
+    """เลขฉบับใหม่ = เลขสูงสุดที่เคยใช้กับรหัสนี้ + 1 — จำไว้ในตาราง exam_form_counters จึงไม่ซ้ำแม้ลบชุดกลางทาง"""
+    cur.execute(
+        """insert into public.exam_form_counters as c (code, last_version)
+           values (%(code)s, (select coalesce(max(version), 0) + 1 from public.exam_forms where code = %(code)s))
+           on conflict (code) do update
+              set last_version = greatest(c.last_version + 1, (select coalesce(max(version), 0) + 1 from public.exam_forms where code = %(code)s))
+           returning last_version as v""",
+        {"code": code},
+    )
     return cur.fetchone()["v"]
+
+
+def _check_counts(kind: str, rows: list[tuple[str, Optional[int], int]], label: str = "ขอ") -> None:
+    """ตรวจจำนวนข้อตามกติกาชนิดชุด · rows = (รูปแบบข้อ, หมวด, จำนวน)"""
+    r = RULES[kind]
+    total = sum(n for _, _, n in rows)
+    if r.get("exact") and total != r["exact"]:
+        raise HTTPException(422, f"{KINDS[kind]} ต้องมี {r['exact']} ข้อพอดี (ฟัง {r['listen']} อ่าน {r['exact'] - r['listen']}) — {label} {total} ข้อ")
+    if r.get("listen") is not None:
+        listen = sum(n for f, _, n in rows if FORMATS.get(f, {}).get("module") == "listening")
+        if listen != r["listen"]:
+            raise HTTPException(422, f"{KINDS[kind]} ต้องเป็นข้อฟัง {r['listen']} ข้อ อ่าน {r['exact'] - r['listen']} ข้อ — {label}ฟัง {listen} อ่าน {total - listen}")
+    if total < r["min"]:
+        raise HTTPException(422, f"{KINDS[kind]} ต้องมีอย่างน้อย {r['min']} ข้อ — {label} {total} ข้อ")
 
 
 def _distractors(rng, target, same_cat, everyone, label, n=3):
@@ -190,6 +244,23 @@ def compose_form(cur, spec: ComposeIn) -> dict:
     for b in spec.blueprint:
         if b.item_format not in FORMATS:
             raise HTTPException(422, f"ไม่รู้จักรูปแบบข้อ '{b.item_format}' — ใช้: {', '.join(FORMATS)}")
+    if spec.kind == "placement":
+        raise HTTPException(422, "ข้อสอบวัดระดับนำเข้าจากไฟล์เท่านั้น (POST /admin/forms/import)")
+    rule = RULES[spec.kind]
+    bp_cats = [b.category for b in spec.blueprint]
+    if rule["scope"] == "one":
+        if None in bp_cats or len(set(bp_cats)) != 1:
+            raise HTTPException(422, f"{KINDS[spec.kind]} ต้องอยู่ในหมวดเดียว — เลือกหลายหมวดให้สร้างหมวดละ 1 ชุด")
+    else:
+        per = {}
+        for b in spec.blueprint:
+            if b.category is None:
+                raise HTTPException(422, f"{KINDS[spec.kind]} ต้องระบุหมวดทุกแถว (ดึงจากทุกหมวด หมวดละเท่ากัน)")
+            per[b.category] = per.get(b.category, 0) + b.item_count
+        if sorted(per) != [1, 2, 3, 4, 5] or len(set(per.values())) != 1:
+            raise HTTPException(422, f"{KINDS[spec.kind]} ต้องดึงจากหมวด 1–5 หมวดละเท่ากัน — ตอนนี้ {per}")
+    _check_counts(spec.kind, [(b.item_format, b.category, b.item_count) for b in spec.blueprint])
+    time_limit_s = spec.time_limit_s or rule["minutes"] * 60
     rng = random.Random(spec.seed)
     skills = _skills(cur)
     everyone = _words(cur, spec.hsk_level)
@@ -200,12 +271,12 @@ def compose_form(cur, spec: ComposeIn) -> dict:
     cats = sorted({b.category for b in spec.blueprint if b.category})
     code = spec.code or (f"HSK{spec.hsk_level}-{spec.kind.upper()}-" + (f"C{cats[0]}" if len(cats) == 1 else "ALL"))
     version = _next_version(cur, code)
-    name = spec.name_th or (f"{KINDS[spec.kind]}" + (f" หมวด {cats[0]}" if len(cats) == 1 else " รวมทุกหมวด") + f" ฉบับ {version}")
+    name = spec.name_th or (f"{NAME_PREFIX[spec.kind]}" + (f" หมวด {cats[0]}" if len(cats) == 1 else " รวมทุกหมวด") + f" ฉบับ {version}")
 
     cur.execute(
         """insert into public.exam_forms (code, version, name_th, kind, hsk_level, time_limit_s, research_use_only, status)
            values (%s, %s, %s, %s, %s, %s, %s, 'draft') returning id""",
-        (code, version, name, spec.kind, spec.hsk_level, spec.time_limit_s, spec.kind == "pretest"),
+        (code, version, name, spec.kind, spec.hsk_level, time_limit_s, spec.kind == "pretest"),
     )
     form_id = cur.fetchone()["id"]
 
@@ -241,6 +312,8 @@ def compose_form(cur, spec: ComposeIn) -> dict:
 
     if not built:
         raise HTTPException(422, "ประกอบไม่ได้สักข้อ: " + " · ".join(shortages))
+    if shortages:   # ได้ไม่ครบ → ตรวจกติกากับจำนวนที่ได้จริง (ไม่ผ่าน = ยกเลิกทั้งชุด)
+        _check_counts(spec.kind, [(it["item_format"], it["category"], 1) for it in built], label="คำในคลังพอทำได้แค่")
 
     preview = []
     for pos, it in enumerate(built, start=1):
@@ -259,18 +332,29 @@ def compose_form(cur, spec: ComposeIn) -> dict:
         preview.append(dict(position=pos, item_id=item_id, item_format=it["item_format"], category=it["category"], stem=it["stem"],
                             audio_path=it["audio_path"], choices=[c["label"] for c in it["choices"]], answer=answer_label))
     cur.execute("update public.exam_forms set item_count = %s where id = %s", (len(built), form_id))
-    return dict(form=dict(id=form_id, code=code, version=version, name_th=name, kind=spec.kind, hsk_level=spec.hsk_level, item_count=len(built), status="draft"),
+    return dict(form=dict(id=form_id, code=code, version=version, name_th=name, kind=spec.kind, hsk_level=spec.hsk_level, item_count=len(built),
+                          time_limit_s=time_limit_s, status="draft"),
                 shortages=shortages, items=preview)
 
 
 def import_form(cur, spec: ImportIn) -> dict:
     """รับข้อสอบที่ AI ร่าง (ไฟล์ JSON) → ชุด draft + ข้อ 'pending' (รอทีมตรวจ CG-09) + ช้อยส์ข้อความ (ตาราง 34)"""
+    rule = RULES[spec.kind]
+    if spec.kind == "mock" and len(spec.items) != rule["exact"]:
+        raise HTTPException(422, f"ข้อสอบจำลองต้องมี {rule['exact']} ข้อพอดี — ไฟล์มี {len(spec.items)} ข้อ")
+    if len(spec.items) < rule["min"]:
+        raise HTTPException(422, f"{KINDS[spec.kind]} ต้องมีอย่างน้อย {rule['min']} ข้อ (แนะนำ 25) — ไฟล์มี {len(spec.items)} ข้อ")
+    stems = [it.stem for it in spec.items]
+    dup = next((i for i, s in enumerate(stems) if s in stems[:i]), None)
+    if dup is not None:
+        raise HTTPException(422, f"ข้อ {dup + 1}: โจทย์ซ้ำกับข้อ {stems.index(stems[dup]) + 1}")
+    time_limit_s = spec.time_limit_s or rule["minutes"] * 60
     code = spec.code or f"HSK{spec.hsk_level}-{spec.kind.upper()}-IMPORT"
     version = _next_version(cur, code)
     cur.execute(
         """insert into public.exam_forms (code, version, name_th, kind, hsk_level, time_limit_s, research_use_only, status)
            values (%s,%s,%s,%s,%s,%s,false,'draft') returning id""",
-        (code, version, spec.name_th, spec.kind, spec.hsk_level, spec.time_limit_s),
+        (code, version, spec.name_th.strip() or f"{KINDS[spec.kind]} ฉบับ {version}", spec.kind, spec.hsk_level, time_limit_s),
     )
     form_id = cur.fetchone()["id"]
     n = 0
@@ -280,7 +364,7 @@ def import_form(cur, spec: ImportIn) -> dict:
         cur.execute(
             """insert into public.items (module, item_type, stem, choices, answer_key, audio_path, hsk_level, status)
                values ('reading', 'imported_mcq', %s, null, %s, %s, %s, 'pending') returning id""",
-            (it.stem, Jsonb({"position": it.answer_index + 1, "source": spec.source_note}), it.audio_path, spec.hsk_level),
+            (it.stem, Jsonb({"position": it.answer_index + 1, "source": spec.source_note, "ai": spec.ai_drafted}), it.audio_path, spec.hsk_level),
         )
         item_id = cur.fetchone()["id"]
         for i, text in enumerate(it.choices, start=1):
@@ -289,7 +373,8 @@ def import_form(cur, spec: ImportIn) -> dict:
         cur.execute("insert into public.form_items (form_id, item_id, position) values (%s,%s,%s)", (form_id, item_id, pos))
         n += 1
     cur.execute("update public.exam_forms set item_count = %s where id = %s", (n, form_id))
-    return dict(form=dict(id=form_id, code=code, version=version, name_th=spec.name_th, kind=spec.kind, hsk_level=spec.hsk_level, item_count=n, status="draft"),
+    return dict(form=dict(id=form_id, code=code, version=version, name_th=spec.name_th, kind=spec.kind, hsk_level=spec.hsk_level, item_count=n,
+                          time_limit_s=time_limit_s, status="draft"),
                 items_pending=n, note="ข้อทั้งหมดสถานะ 'รอตรวจ' — ทีมตรวจแล้วค่อยเปิดใช้ชุด (CG-09)")
 
 
@@ -323,7 +408,7 @@ def catalog():
                  available=not (v["needs"] == "image" and img == 0),
                  note=None if not (v["needs"] == "image" and img == 0) else "ยังไม่มีรูปในคลังคำ (words.image_path ว่างทั้ง 300 คำ)")
             for k, v in FORMATS.items()]
-    return dict(kinds=[dict(id=k, label=v) for k, v in KINDS.items()], categories=cats, formats=fmts, skills=skills)
+    return dict(kinds=[dict(id=k, label=v, **RULES[k]) for k, v in KINDS.items()], categories=cats, formats=fmts, skills=skills, status_th=STATUS_TH)
 
 
 @router.get("/forms", dependencies=[Depends(require_admin)])
@@ -335,7 +420,9 @@ def list_forms():
                       (select string_agg(distinct coalesce(b.category::text, 'รวม'), ',') from public.form_blueprints b where b.form_id = f.id) as categories,
                       (select count(*) from public.sessions s where s.form_id = f.id) as sessions,
                       (select count(*) from public.form_items fi join public.items i on i.id = fi.item_id where fi.form_id = f.id and i.status <> 'approved') as pending_items,
-                      (select count(*) from public.form_items fi join public.items i on i.id = fi.item_id where fi.form_id = f.id and i.item_type = 'imported_mcq') as imported_items
+                      (select count(*) from public.form_items fi join public.items i on i.id = fi.item_id where fi.form_id = f.id and i.item_type = 'imported_mcq') as imported_items,
+                      (select count(*) from public.form_items fi join public.items i on i.id = fi.item_id where fi.form_id = f.id and i.item_type = 'imported_mcq'
+                          and coalesce((i.answer_key->>'ai')::boolean, true)) as ai_items
                  from public.exam_forms f order by f.created_at desc, f.id desc"""
         )
         return dict(forms=cur.fetchall())
@@ -349,7 +436,9 @@ def form_detail(form_id: int):
                       (select string_agg(distinct coalesce(b.category::text, 'รวม'), ',') from public.form_blueprints b where b.form_id = f.id) as categories,
                       (select count(*) from public.sessions s where s.form_id = f.id) as sessions,
                       (select count(*) from public.form_items fi join public.items i on i.id = fi.item_id where fi.form_id = f.id and i.status <> 'approved') as pending_items,
-                      (select count(*) from public.form_items fi join public.items i on i.id = fi.item_id where fi.form_id = f.id and i.item_type = 'imported_mcq') as imported_items
+                      (select count(*) from public.form_items fi join public.items i on i.id = fi.item_id where fi.form_id = f.id and i.item_type = 'imported_mcq') as imported_items,
+                      (select count(*) from public.form_items fi join public.items i on i.id = fi.item_id where fi.form_id = f.id and i.item_type = 'imported_mcq'
+                          and coalesce((i.answer_key->>'ai')::boolean, true)) as ai_items
                  from public.exam_forms f where f.id = %s""",
             (form_id,),
         )
@@ -423,37 +512,99 @@ def review_item(item_id: int, body: ReviewIn):
     return row
 
 
+def _form_row(cur, form_id: int) -> dict:
+    cur.execute(
+        """select f.id, f.code, f.version, f.kind, f.status, f.published_at, f.name_th,
+                  (select count(*) from public.sessions s where s.form_id = f.id) as sessions,
+                  (select count(*) from public.form_items fi where fi.form_id = f.id) as items,
+                  (select count(*) from public.form_items fi join public.items i on i.id = fi.item_id where fi.form_id = f.id and i.status <> 'approved') as pending
+             from public.exam_forms f where f.id = %s""",
+        (form_id,),
+    )
+    f = cur.fetchone()
+    if not f:
+        raise HTTPException(404, f"ไม่พบชุด id={form_id}")
+    return f
+
+
+def _min_ok_or_409(f: dict) -> None:
+    r = RULES[f["kind"]]
+    if r.get("exact") and f["items"] != r["exact"]:
+        raise HTTPException(409, f"{KINDS[f['kind']]} ต้องมี {r['exact']} ข้อพอดี — ชุดนี้มี {f['items']} ข้อ")
+    if f["items"] < r["min"]:
+        raise HTTPException(409, f"{KINDS[f['kind']]} ต้องมีอย่างน้อย {r['min']} ข้อ — ชุดนี้มี {f['items']} ข้อ")
+
+
 @router.post("/forms/{form_id}/publish", dependencies=[Depends(require_admin)])
 def publish(form_id: int):
-    """ติ๊ก "เปิดใช้": ชุดนี้สถานะ approved + แช่แข็ง (published_at) · ฉบับอื่นของรหัสเดียวกันที่เปิดอยู่ถูกพักอัตโนมัติ (ใช้งานได้ทีละ 1 ฉบับ)
-    เปิดไม่ได้ถ้ายังมีข้อ 'รอตรวจ' ในชุด (CG-02)"""
+    """เปิดให้ผู้เรียน: ชุดนี้ approved + แช่แข็ง (published_at) · เปิดได้ทีละ 1 ฉบับต่อรหัสชุด (= ชนิด × หมวด) — ฉบับที่เปิดอยู่ถูก "ปิด" อัตโนมัติ
+    เปิดไม่ได้ถ้ายังมีข้อรอตรวจ (CG-02) · จำนวนข้อไม่ถึงขั้นต่ำของชนิดชุด · หรือชุดเลิกใช้อยู่ (ต้องนำกลับมาใช้ก่อน)"""
     with connect() as conn, conn.cursor() as cur:
-        cur.execute("select id, code, status from public.exam_forms where id = %s", (form_id,))
-        f = cur.fetchone()
-        if not f:
-            raise HTTPException(404, f"ไม่พบชุด id={form_id}")
-        cur.execute("select count(*) as n from public.form_items fi join public.items i on i.id = fi.item_id where fi.form_id = %s and i.status <> 'approved'", (form_id,))
-        pending = cur.fetchone()["n"]
-        if pending:
-            raise HTTPException(409, f"ยังมีข้อที่ไม่ผ่านการตรวจ {pending} ข้อ — ให้ทีมตรวจก่อนเปิดใช้ (CG-02)")
-        cur.execute("update public.exam_forms set status = 'suspended' where code = %s and id <> %s and status = 'approved' returning id", (f["code"], form_id))
-        suspended = [r["id"] for r in cur.fetchall()]
+        f = _form_row(cur, form_id)
+        if f["status"] == "approved":
+            raise HTTPException(409, "ชุดนี้เปิดให้ผู้เรียนอยู่แล้ว")
+        if f["status"] == "suspended":
+            raise HTTPException(409, "ชุดนี้เลิกใช้อยู่ — กด 'นำกลับมาใช้' ก่อน")
+        if f["pending"]:
+            raise HTTPException(409, f"ยังมีข้อที่ไม่ผ่านการตรวจ {f['pending']} ข้อ — ให้ทีมตรวจก่อนเปิดใช้ (CG-02)")
+        _min_ok_or_409(f)
+        cur.execute("update public.exam_forms set status = 'closed' where code = %s and id <> %s and status = 'approved' returning id", (f["code"], form_id))
+        closed = [r["id"] for r in cur.fetchall()]
         cur.execute("update public.exam_forms set status = 'approved', published_at = coalesce(published_at, now()) where id = %s returning id, code, version, status, published_at", (form_id,))
         out = cur.fetchone()
         conn.commit()
-    out["suspended_other_versions"] = suspended
+    out["closed_other_versions"] = closed
     return out
 
 
-@router.post("/forms/{form_id}/unpublish", dependencies=[Depends(require_admin)])
-def unpublish(form_id: int):
-    """พักชุด (ไม่ลบ — ชุดที่มีคนทำแล้วห้ามแก้อยู่ดี PL-09)"""
+@router.post("/forms/{form_id}/close", dependencies=[Depends(require_admin)])
+def close_form(form_id: int):
+    """ปิด: ผู้เรียนไม่เห็นชุดนี้ (ไม่ต้องเปิดชุดอื่นแทน) · ชุดยังแช่แข็ง เปิดใหม่ได้ทันที · ผู้ที่ทำก่อนเรียนด้วยชุดนี้ยังได้ชุดนี้ตอนหลังเรียน (PL-10)"""
     with connect() as conn, conn.cursor() as cur:
+        f = _form_row(cur, form_id)
+        if f["status"] != "approved":
+            raise HTTPException(409, f"ปิดได้เฉพาะชุดที่เปิดให้ผู้เรียนอยู่ — ชุดนี้สถานะ '{STATUS_TH.get(f['status'], f['status'])}'")
+        cur.execute("update public.exam_forms set status = 'closed' where id = %s returning id, code, version, status", (form_id,))
+        out = cur.fetchone()
+        conn.commit()
+    return out
+
+
+@router.post("/forms/{form_id}/unpublish", dependencies=[Depends(require_admin)], include_in_schema=False)
+def unpublish(form_id: int):
+    """ชื่อเดิมของ "ปิด" (เก็บไว้ให้หน้าเก่าที่ยังเรียกอยู่)"""
+    return close_form(form_id)
+
+
+@router.post("/forms/{form_id}/retire", dependencies=[Depends(require_admin)])
+def retire_form(form_id: int):
+    """เลิกใช้: ชุดที่มีผู้เรียนทำแล้วจึงลบไม่ได้ → ย้ายไปกลุ่ม "ชุดที่เลิกใช้แล้ว" เก็บชุดและผลไว้ นำกลับมาใช้ได้ (กติกาตะวัน ①)
+    ต้องปิดก่อน · ชุดก่อน-หลังเรียนที่มีคนทำก่อนเรียนแล้วเลิกใช้ไม่ได้ เพราะผู้เรียนต้องทำชุดเดิมตอนหลังเรียน (PL-10)"""
+    with connect() as conn, conn.cursor() as cur:
+        f = _form_row(cur, form_id)
+        if f["status"] == "approved":
+            raise HTTPException(409, "ชุดนี้เปิดให้ผู้เรียนอยู่ — ปิดก่อนแล้วจึงเลิกใช้")
+        if f["status"] == "suspended":
+            raise HTTPException(409, "ชุดนี้เลิกใช้อยู่แล้ว")
+        if f["kind"] == "pretest" and f["sessions"]:
+            raise HTTPException(409, f"ชุดก่อน-หลังเรียนนี้มีผู้เรียนทำก่อนเรียนแล้ว {f['sessions']} รอบ — เลิกใช้ไม่ได้ เพราะต้องใช้ชุดเดิมตอนหลังเรียน (PL-10)")
         cur.execute("update public.exam_forms set status = 'suspended' where id = %s returning id, code, version, status", (form_id,))
         out = cur.fetchone()
         conn.commit()
-    if not out:
-        raise HTTPException(404, f"ไม่พบชุด id={form_id}")
+    return out
+
+
+@router.post("/forms/{form_id}/restore", dependencies=[Depends(require_admin)])
+def restore_form(form_id: int):
+    """นำกลับมาใช้: ชุดที่เลิกใช้กลับเป็น "ปิด" (ถ้าเคยเปิดแล้ว) หรือ "ร่าง" (ถ้ายังไม่เคยเปิด) — จะให้ผู้เรียนเห็นต้องกดเปิดอีกครั้ง"""
+    with connect() as conn, conn.cursor() as cur:
+        f = _form_row(cur, form_id)
+        if f["status"] != "suspended":
+            raise HTTPException(409, "นำกลับมาใช้ได้เฉพาะชุดที่เลิกใช้อยู่")
+        new = "closed" if f["published_at"] else "draft"
+        cur.execute("update public.exam_forms set status = %s where id = %s returning id, code, version, status", (new, form_id))
+        out = cur.fetchone()
+        conn.commit()
     return out
 
 @router.get("/approvers", dependencies=[Depends(require_admin)])
@@ -472,6 +623,8 @@ class ApproveAllIn(BaseModel):
 def approve_all(form_id: int, body: ApproveAllIn):
     """ทีมตรวจไฟล์ที่ import แล้วกด "อนุมัติทุกข้อในชุด" (ตามร่างหน้าของตะวัน: ตรวจทั้งไฟล์แล้วบันทึกทีเดียว) — ข้อที่ถูกตีกลับ (rejected) ไม่ถูกแตะ"""
     with connect() as conn, conn.cursor() as cur:
+        f = _form_row(cur, form_id)
+        _min_ok_or_409(f)   # วัดระดับ ≥10 ข้อ · จำลอง 40 พอดี (ตัดข้อจนต่ำกว่าขั้นต่ำแล้วอนุมัติไม่ได้)
         try:
             cur.execute(
                 """update public.items i set status = 'approved', approved_by = %s
@@ -495,6 +648,8 @@ def delete_form(form_id: int):
         f = cur.fetchone()
         if not f:
             raise HTTPException(404, f"ไม่พบชุด id={form_id}")
+        if f["status"] == "approved":
+            raise HTTPException(409, "ชุดนี้เปิดให้ผู้เรียนอยู่ — ปิดก่อนแล้วจึงลบ")
         if f["n"]:
             raise HTTPException(409, f"ชุดนี้มีผู้เรียนทำแล้ว {f['n']} รอบ — ลบไม่ได้ ใช้ 'เลิกใช้' แทน")
         cur.execute(
@@ -574,7 +729,50 @@ def regenerate_item(form_id: int, item_id: int):
             (new["stem"], Jsonb(new["choices"]), Jsonb(new["answer_key"]), new["audio_path"], new["category"], item_id),
         )
         conn.commit()
-    return dict(item_id=item_id, item_format=fmt, stem=new["stem"], choices=[c["label"] for c in new["choices"]])
+    previous = dict(stem=it["stem"], choices=it["choices"], answer_key=it["answer_key"], audio_path=it["audio_path"], category=it["category"])
+    return dict(item_id=item_id, item_format=fmt, stem=new["stem"], choices=[c["label"] for c in new["choices"]], previous=previous)
+
+
+class UndoItemIn(BaseModel):
+    stem: str
+    choices: list[dict]
+    answer_key: dict
+    audio_path: Optional[str] = None
+    category: Optional[int] = None
+
+
+@router.post("/forms/{form_id}/items/{item_id}/undo", dependencies=[Depends(require_admin)])
+def undo_item(form_id: int, item_id: int, body: UndoItemIn):
+    """เลิกทำการสุ่มใหม่: ใส่เนื้อข้อเดิม (ที่ regenerate ส่งกลับมาใน previous) คืนให้ข้อนี้ — ชุดร่างเท่านั้น · ตัวเลือกต้องเป็นคำในคลังจริง"""
+    with connect() as conn, conn.cursor() as cur:
+        _draft_form_or_409(cur, form_id)
+        cur.execute("select i.item_type from public.items i join public.form_items fi on fi.item_id = i.id where fi.form_id = %s and i.id = %s", (form_id, item_id))
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(404, f"ข้อ {item_id} ไม่อยู่ในชุด {form_id}")
+        ids = {c.get("word_id") for c in body.choices} | ({body.answer_key["word_id"]} if "word_id" in body.answer_key else set())
+        ids.discard(None)
+        cur.execute("select count(*) as n from public.words where id = any(%s)", (list(ids),))
+        if cur.fetchone()["n"] != len(ids):
+            raise HTTPException(422, "ข้อเดิมอ้างคำที่ไม่มีในคลัง — เลิกทำไม่ได้")
+        cur.execute(
+            "update public.items set stem = %s, choices = %s, answer_key = %s, audio_path = %s, category = %s where id = %s",
+            (body.stem, Jsonb(body.choices), Jsonb(body.answer_key), body.audio_path, body.category, item_id),
+        )
+        conn.commit()
+    return dict(item_id=item_id, restored=True)
+
+
+@router.get("/words", dependencies=[Depends(require_admin)])
+def list_words(level: int = 1):
+    """คลังคำศัพท์ (ดู/ค้นหาในหน้าผู้ดูแล) — คลังคือรายการคำ HSK 3.0 ที่นำเข้าทั้งชุด ไม่มีการเพิ่มคำจากหน้านี้ (เอกสารความต้องการ)"""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            """select id, hanzi, pinyin, meaning_th, category, audio_path, th_reviewed, review_status, hsk_level
+                 from public.words where hsk_level <= %s order by category nulls last, id""",
+            (level,),
+        )
+        return dict(words=cur.fetchall())
 
 
 @router.delete("/forms/{form_id}/items/{item_id}", dependencies=[Depends(require_admin)])

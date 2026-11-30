@@ -37,10 +37,13 @@ uvicorn app.main:app --reload --port 8000
 | `POST /admin/forms/prepost` | ปุ่ม **"เจน pre/post"**: หยิบคำทุกหมวด `per_category` ข้อ → ชุด `pretest` (ชุดเดียวใช้ทั้งก่อน-หลัง · ข้อไม่ซ้ำชุดฝึก PL-09) |
 | `POST /admin/forms/import` | นำเข้าไฟล์ข้อสอบที่ AI ร่าง (วัดระดับ/จำลอง): `{name_th, kind, items:[{stem, choices[], answer_index}]}` → ข้อสถานะ **รอตรวจ** + ช้อยส์ลง `item_choice_texts` |
 | `POST /admin/items/{id}/review` | ทีมตรวจข้อ import: approved / rejected (อนุมัติต้องส่ง `approved_by` ของบัญชี approver — trigger RO-03) |
-| `POST /admin/forms/{id}/publish` | ติ๊ก **"เปิดใช้"**: ชุด approved + แช่แข็ง · ฉบับอื่นรหัสเดียวกันถูกพัก · มีข้อรอตรวจ = เปิดไม่ได้ |
+| `POST /admin/forms/{id}/publish` | **เปิดให้ผู้เรียน**: ชุด approved + แช่แข็ง · ฉบับอื่นรหัสเดียวกันถูก "ปิด" · มีข้อรอตรวจ/จำนวนข้อไม่ถึงขั้นต่ำ = เปิดไม่ได้ |
+| `POST /admin/forms/{id}/close` · `/retire` · `/restore` | **ปิด** (ผู้เรียนไม่เห็น เปิดใหม่ได้) · **เลิกใช้** (ชุดที่มีคนทำแล้ว ลบไม่ได้) · **นำกลับมาใช้** (= ปิด) — `/unpublish` เดิม = close |
+| `POST /admin/forms/{id}/items/{item_id}/regenerate` · `/undo` · `DELETE …/items/{item_id}` | ชุดร่าง: สุ่มข้อใหม่ (ส่งของเดิมกลับใน `previous`) · เลิกทำ · ตัดข้อ |
+| `GET /admin/words` | คลังคำศัพท์ (ดู/ค้นหา) |
 | `GET /admin/forms` · `GET /admin/forms/{id}` | รายการชุด / รายละเอียดชุด (พิมพ์เขียว + ข้อ + เฉลย) |
 | `GET /admin/approvers` | บัญชีที่อนุมัติข้อได้ (role approver) — ใช้เลือกตอนอนุมัติ |
 | `POST /admin/forms/{id}/approve-all` | ทีมตรวจไฟล์ import แล้วอนุมัติทุกข้อในชุดทีเดียว `{approved_by}` (trigger RO-03 ตรวจซ้ำ) |
 | `DELETE /admin/forms/{id}` | ลบชุดที่ยังไม่มีผู้เรียนทำ (ร่าง/พัก) พร้อมข้อกำพร้าของชุดนั้น — ชุดที่มีคนทำแล้วใช้ unpublish แทน |
 หน้าเว็บที่เรียกใช้: `apps/web/src/app/admin/page.tsx` (เส้นทาง `/admin`) · บัญชีผู้ตรวจสาธิต: `supabase/seed/demo_approver.sql` · ย้อน 0007: `supabase/rollback/down_20261130000007_admin_compose.sql`
-ทุก POST รองรับ `"dry_run": true` = ลองดูผลไม่บันทึก · migration ที่ต้องรันก่อน: `20261130000007_admin_compose.sql` (`python scripts/db_migrate.py --apply`)
+compose/prepost/import รองรับ `"dry_run": true` = ลองดูผลไม่บันทึก · กติกาต่อชนิดชุด (ขั้นต่ำ · เวลาทำ · จำลอง 40 พอดี) อยู่ใน `RULES` และส่งให้หน้าเว็บผ่าน `/admin/catalog` · migration ที่ต้องรันก่อน: `20261130000007_admin_compose.sql` + `20261201000008_admin_states.sql` (`python scripts/db_migrate.py --apply`)
