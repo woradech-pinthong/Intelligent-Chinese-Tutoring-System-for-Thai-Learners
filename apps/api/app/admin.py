@@ -344,7 +344,15 @@ def list_forms():
 @router.get("/forms/{form_id}", dependencies=[Depends(require_admin)])
 def form_detail(form_id: int):
     with connect() as conn, conn.cursor() as cur:
-        cur.execute("select * from public.exam_forms where id = %s", (form_id,))
+        cur.execute(
+            """select f.*,
+                      (select string_agg(distinct coalesce(b.category::text, 'รวม'), ',') from public.form_blueprints b where b.form_id = f.id) as categories,
+                      (select count(*) from public.sessions s where s.form_id = f.id) as sessions,
+                      (select count(*) from public.form_items fi join public.items i on i.id = fi.item_id where fi.form_id = f.id and i.status <> 'approved') as pending_items,
+                      (select count(*) from public.form_items fi join public.items i on i.id = fi.item_id where fi.form_id = f.id and i.item_type = 'imported_mcq') as imported_items
+                 from public.exam_forms f where f.id = %s""",
+            (form_id,),
+        )
         form = cur.fetchone()
         if not form:
             raise HTTPException(404, f"ไม่พบชุด id={form_id}")

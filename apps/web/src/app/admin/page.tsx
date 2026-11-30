@@ -58,7 +58,7 @@ async function api<T>(path: string, token: string, init?: RequestInit): Promise<
 
 // แปลงข้อจาก /admin/forms/{id} ให้เป็นรูปเดียว (ทั้งข้อจากคลังคำและข้อ import)
 type DetailItem = {
-  position: number; id: number; item_type: string; category: number | null; stem: string; audio_path: string | null; status: string;
+  position: number; id: number; item_type: string; module: string; category: number | null; stem: string; audio_path: string | null; status: string;
   choices: { word_id?: number; label: string; role?: string }[] | null; answer_key: { word_id?: number; answer?: boolean; position?: number };
   choice_texts: { position: number; text: string; is_correct: boolean }[] | null;
 };
@@ -69,7 +69,8 @@ function fromDetail(it: DetailItem): ItemView {
     if (it.item_type === "true_false") choices = [{ label: "จริง", correct: it.answer_key.answer === true }, { label: "เท็จ", correct: it.answer_key.answer === false }];
     else choices = it.choices.map((c) => ({ label: c.label, correct: c.word_id === it.answer_key.word_id }));
   }
-  const format = it.item_type === "imported_mcq" ? "นำเข้า (AI ร่าง)" : it.item_type === "true_false" ? "true_false" : it.audio_path ? "listen_word" : "read";
+  const format = it.item_type === "imported_mcq" ? "นำเข้า (AI ร่าง)" : it.item_type === "true_false" ? "true_false" : it.item_type === "listen_pick_image" ? "listen_image"
+    : it.module === "listening" ? "listen_word" : it.module === "vocab" ? "meaning_hanzi" : "read_meaning";
   return { position: it.position, id: it.id, format, category: it.category, stem: it.stem, audio_path: it.audio_path, choices, status: it.status };
 }
 
@@ -382,12 +383,12 @@ function FormDetail({ id, fresh, shortages, token, catalog, approvers, onChanged
   useEffect(() => { void load(); }, [load]);
   const act = async (path: string, method = "POST", body?: unknown, after?: () => void) => {
     setBusy(true); setErr(null);
-    try { await api(path, token, { method, body: body ? JSON.stringify(body) : undefined }); await onChanged(); await load(); after?.(); }
+    try { await api(path, token, { method, body: body ? JSON.stringify(body) : undefined }); await onChanged(); if (method !== "DELETE") await load(); after?.(); }
     catch (ex) { setErr((ex as Error).message); }
     finally { setBusy(false); }
   };
   const pending = items.filter((i) => i.status && i.status !== "approved").length;
-  const fmtLabel = (f: string) => catalog.formats.find((x) => x.id === f)?.label ?? (f === "read" ? "อ่านแล้วเลือก" : f);
+  const fmtLabel = (f: string) => catalog.formats.find((x) => x.id === f)?.label ?? f;
   if (!form) return <p className="text-[#555B63]">{err ?? "กำลังโหลด…"}</p>;
   return (
     <div className="flex flex-col gap-4">
