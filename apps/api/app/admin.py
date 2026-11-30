@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 import random
+import re
 from typing import Literal, Optional
 
 import psycopg
@@ -32,6 +33,18 @@ FORMATS: dict[str, dict] = {
     "true_false":    dict(label="ตัวจีนกับคำแปลตรงกันไหม (จริง/เท็จ)",   module="reading",   item_type="true_false",        skill="SKILL-READ",   needs=None),
     "word_order":    dict(label="เรียงคำให้เป็นประโยค",                  module="grammar",   item_type="word_order",        skill="SKILL-ORDER",  needs="sentence"),
     "listen_image":  dict(label="ฟังเสียง แล้วเลือกรูป",                 module="listening", item_type="listen_pick_image", skill="SKILL-LISTEN", needs="image"),
+    # ชุดที่ 2 (1 ธ.ค. 2569) — ให้ชุดฝึกในหมวดออกข้อได้ครบทุกแบบฝึกที่ตรวจคำตอบได้ในแอป
+    "listen_initial": dict(label="ฟังเสียง แล้วเลือกพินอินที่ถูก (แยกเสียงม้วนลิ้น zh ch sh r)", module="listening", item_type="pick_pinyin", skill="SKILL-LISTEN", needs="retro"),
+    "listen_sentence_tf": dict(label="ฟังประโยค แล้วตัดสินว่าข้อความตรงไหม (จริง/เท็จ)", module="listening", item_type="sentence_tf", skill="SKILL-LISTEN", needs="sentence_audio"),
+    "read_sentence": dict(label="อ่านประโยค แล้วเลือกคำแปล",              module="reading",   item_type="sentence_mcq",      skill="SKILL-READ",   needs="sentence"),
+    "fill_blank":    dict(label="เติมคำในช่องว่าง (มีคำแปลไทยกำกับ)",     module="reading",   item_type="fill_blank",        skill="SKILL-READ",   needs="sentence"),
+}
+SENTENCE_FORMATS = {"word_order", "read_sentence", "fill_blank", "listen_sentence_tf"}   # 1 ประโยคใช้ได้ข้อเดียวต่อชุด (ไม่งั้นข้อหนึ่งเฉลยอีกข้อ)
+# แบบฝึกในแอปที่ยังออกข้อจากหลังบ้านไม่ได้ เพราะยังไม่มีเนื้อหาในฐานข้อมูล — โชว์เป็นตัวเลือกปิดพร้อมเหตุผล
+BLOCKED_FORMATS = {
+    "read_image": ("อ่านตัวจีน แล้วเลือกรูป", "reading", "ยังไม่มีรูปในคลังคำ (words.image_path ว่างทุกคำ) — หน้าฝึกผู้เรียนตอนนี้ใช้รูปชั่วคราว"),
+    "dialogue":   ("ฟังบทสนทนา แล้วตอบคำถาม", "listening", "ยังไม่มีคลังบทสนทนาในฐานข้อมูล — หน้าฝึกผู้เรียนตอนนี้ใช้เนื้อหาสมมุติ"),
+    "qa_match":   ("จับคู่คำถาม-คำตอบ", "reading", "ยังไม่มีคลังคู่ถาม-ตอบในฐานข้อมูล — หน้าฝึกผู้เรียนตอนนี้ใช้เนื้อหาสมมุติ"),
 }
 KINDS = {"quiz": "ควิซท้ายหมวด", "practice": "ชุดฝึกในหมวด", "pretest": "แบบทดสอบก่อน-หลังเรียน", "mock": "ข้อสอบจำลอง", "placement": "แบบทดสอบวัดระดับ"}   # ชื่อตามร่างตะวัน
 NAME_PREFIX = {"quiz": "ควิซท้ายหมวด", "practice": "ชุดฝึก", "pretest": "แบบทดสอบก่อน-หลังเรียน", "mock": "ข้อสอบจำลอง", "placement": "แบบทดสอบวัดระดับ"}  # ชื่อชุดอัตโนมัติ
@@ -209,10 +222,66 @@ def _tone_variants(rng, w: dict) -> list[tuple[str, str | None]] | None:
     return picked if len(picked) == 3 else None
 
 
+# ── เสียงม้วนลิ้น (ข้อฟังแยกเสียง zh/ch/sh/r — วินิจฉัยกลุ่ม TL-RETRO) ──
+# ทิศ "ฟัง" ใช้ KC ระดับการรับรู้ TL-RETRO-FLAT-MERGE ทั้งสองทิศ ตามหน้าเกมแยกเสียงของผู้เรียน (apps/web/src/lib/thai-l1-rules.ts)
+#   SH-S / ZH-JZ / CH-CQ บรรยายการ "ออกเสียง" — ข้อฟังไม่ควรบันทึกว่าออกเสียงผิด · l→r ยังไม่มี KC ในคลัง → ไม่ผูก
+RETRO_SWAP = {"zh": "z", "ch": "c", "sh": "s", "z": "zh", "c": "ch", "s": "sh", "r": "l", "l": "r"}
+RETRO_TRAP = {"zh>z": "TL-RETRO-FLAT-MERGE", "z>zh": "TL-RETRO-FLAT-MERGE", "ch>c": "TL-RETRO-FLAT-MERGE", "c>ch": "TL-RETRO-FLAT-MERGE",
+              "sh>s": "TL-RETRO-FLAT-MERGE", "s>sh": "TL-RETRO-FLAT-MERGE", "r>l": "TL-RETRO-R-L"}
+# พยางค์ที่ไม่มีในภาษาจีนกลาง — สลับเสียงต้นแล้วได้พยางค์พวกนี้ = ตัวลวงที่ตัดทิ้งง่ายเกิน ไม่ใช้
+NO_SUCH_SYL = {"zua", "cua", "sua", "zuai", "cuai", "suai", "zuang", "cuang", "suang", "shong", "sei", "cei", "chei", "len", "lui", "lua"}
+
+
+def _plain(s: str) -> str:
+    return "".join(_MARK[ch][0] if ch in _MARK else ch for ch in s).lower()
+
+
+def _retro_swaps(w: dict) -> list[tuple[str, str | None]]:
+    """พินอินที่สลับเสียงต้นม้วนลิ้น↔ไม่ม้วน 1 พยางค์ (วรรณยุกต์เดิม) → [(ป้าย, รหัสที่ดัก)]"""
+    syl = w["pinyin"].split()
+    out = []
+    for i, s in enumerate(syl):
+        low = s.lower()
+        ini = next((p for p in ("zh", "ch", "sh", "z", "c", "s", "r", "l") if low.startswith(p)), None)
+        if not ini:
+            continue
+        rest = s[len(ini):]
+        if not re.search(r"[aeiouü]", _plain(rest)):   # "r" ท้ายคำ (儿化 เช่น hǎo wán r) ไม่ใช่เสียงต้น
+            continue
+        if ini == "l" and _plain(rest)[:1] in ("i", "ü"):   # li lian lü … → ri rian rü ไม่มีจริง
+            continue
+        new = RETRO_SWAP[ini] + rest
+        if _plain(new) in NO_SUCH_SYL:
+            continue
+        if s[:1].isupper():
+            new = new[:1].upper() + new[1:]
+        out.append((" ".join(syl[:i] + [new] + syl[i + 1:]), RETRO_TRAP.get(f"{ini}>{RETRO_SWAP[ini]}")))
+    return out
+
+
+def _retro_ok(w: dict) -> bool:
+    return _tone_ok(w) and bool(_retro_swaps(w))
+
+
+def _retro_variants(rng, w: dict) -> list[tuple[str, str | None]] | None:
+    """ตัวลวง 3 ตัว: เสียงต้นสลับม้วนลิ้นก่อน → เติมด้วยวรรณยุกต์ใกล้ (2↔3 ก่อน) ของคำเดิม → ของพินอินที่สลับแล้ว"""
+    picked, seen = [], {w["pinyin"]}
+    swaps = _retro_swaps(w)
+    pools = [swaps, _tone_variants(rng, w) or []] + [_tone_variants(rng, {"pinyin": lab}) or [] for lab, _ in swaps[:1]]
+    for pool in pools:
+        for lab, trap in pool:
+            if len(picked) == 3:
+                break
+            if lab not in seen:
+                seen.add(lab)
+                picked.append((lab, trap))
+    return picked if swaps and len(picked) == 3 else None
+
+
 def _sentences(cur) -> list[dict]:
-    """ประโยคที่ทีมอนุมัติแล้ว (ใช้ออกข้อเรียงประโยค) + รหัสคำตามลำดับ"""
+    """ประโยคที่ทีมอนุมัติแล้ว (ใช้ออกข้อเรียงคำ/อ่านประโยค/เติมคำ/ฟังประโยค) + รหัสคำตามลำดับ"""
     cur.execute(
-        """select s.id, s.category, s.tokens, s.meaning_th, s.pinyin, sk.code as skill_code,
+        """select s.id, s.category, s.tokens, s.meaning_th, s.pinyin, s.focus_th, s.audio_path, sk.code as skill_code,
                   array(select sw.word_id from public.sentence_words sw where sw.sentence_id = s.id order by sw.position) as word_ids
              from public.sentences s left join public.skills sk on sk.id = s.skill_id
             where s.status = 'approved' order by s.id"""
@@ -233,11 +302,121 @@ def _build_order_item(rng, s: dict) -> dict | None:
                 item_format="word_order", target_id=None, kcs=[s["skill_code"]] if s["skill_code"] else [])
 
 
+# ── ข้อเติมคำ — ตรรกะเดียวกับหน้าเติมคำของผู้เรียน (apps/web/src/app/(app)/practice/fill) ──
+# ช่องที่เจาะ: คำของ KC ประโยค → คำไวยากรณ์ที่ "จุดที่ฝึก" เอ่ยถึง → คำไวยากรณ์ตัวอื่น → คำเนื้อหาที่ไม่ใช่คำแรก/สรรพนาม
+# โจทย์มีคำแปลไทยกำกับ ให้เฉลยมีข้อเดียว (ไม่มีคำแปล "我＿＿喜欢你" เติม 也/很/不 ก็ถูกหมด)
+GRAM_CLASS = {
+    "MW": ["个", "本", "块", "口", "岁", "些", "件", "张"],
+    "ADV": ["也", "都", "很", "不", "没", "太", "还", "正在"],
+    "FINAL": ["吗", "呢", "吧", "了"],
+    "STRUCT": ["的", "得"],
+    "VERB": ["是", "在", "有", "和", "想", "要", "会", "能"],
+    "QW": ["什么", "几", "多少", "谁", "哪", "哪儿", "怎么"],
+}
+CLASS_OF = {w: c for c, ws in GRAM_CLASS.items() for w in ws}
+KC_WORDS = {"TL-GRAM-DE-ORDER": ["的"], "TL-GRAM-MW": GRAM_CLASS["MW"], "TL-GRAM-ADV": GRAM_CLASS["ADV"], "TL-GRAM-LE": ["了"], "TL-GRAM-COMPL": ["得"]}
+# เติมแทนกันได้ในบางบริบท หรือคำแปลไทยซ้อนกัน → ห้ามเป็นตัวลวงของกันและกัน (กันเฉลยกำกวม)
+CONFUSABLE = [{"不", "没"}, {"很", "太", "真", "非常"}, {"和", "跟"}, {"想", "要"}, {"会", "能"}, {"吗", "吧"}, {"在", "正在"}, {"几", "多少"}, {"个", "块"}]
+PRONOUNS = {"我", "你", "您", "他", "她", "它", "我们", "你们", "他们", "她们"}
+
+
+def _senses(w: dict) -> set[str]:
+    return {x.strip() for x in re.split(r"[,/;、()（）]", w.get("meaning_th") or "") if x.strip()}
+
+
+def _pick_blank(rng, s: dict) -> int | None:
+    toks = s["tokens"]
+    kcw = KC_WORDS.get(s.get("skill_code") or "", [])
+    focus = s.get("focus_th") or ""
+    for test in (lambda i, t: t in kcw, lambda i, t: t in CLASS_OF and t in focus, lambda i, t: i > 0 and t in CLASS_OF):
+        hit = next((i for i, t in enumerate(toks) if test(i, t)), None)
+        if hit is not None:
+            return hit
+    rest = [i for i, t in enumerate(toks) if i > 0 and t not in PRONOUNS]
+    return rng.choice(rest) if rest else None
+
+
+def _fill_distractors(rng, s: dict, ans: str, everyone: list, same_cat: list) -> list | None:
+    """ตัวลวง 3 คำจากคลังคำ: คำไวยากรณ์กลุ่มเดียวกับคำตอบก่อน · ไม่ซ้ำคำในประโยค · ไม่ใช่คู่ที่เติมแทนกันได้/คำแปลซ้อน"""
+    by_hz = {w["hanzi"]: w for w in everyone}
+    ans_w = by_hz.get(ans, {"meaning_th": ""})
+    own = set(s["tokens"])
+
+    def bad(w):
+        h = w["hanzi"]
+        return (h in own or h in PRONOUNS or any(ans in g and h in g for g in CONFUSABLE)
+                or (CLASS_OF.get(ans) == "MW" and ans != "个" and h == "个")   # 个 ใช้แทนลักษณนามอื่นได้ในภาษาพูด
+                or bool(_senses(w) & _senses(ans_w)))
+    cls = CLASS_OF.get(ans)
+    if cls:
+        tiers = [[by_hz[h] for h in GRAM_CLASS[cls] if h in by_hz], [by_hz[h] for h in CLASS_OF if h in by_hz and CLASS_OF[h] != cls]]
+    else:
+        tiers = [[w for w in same_cat if w["hanzi"] not in CLASS_OF], [w for w in everyone if w["hanzi"] not in CLASS_OF]]
+    out, seen = [], set()
+    for tier in tiers:
+        for w in rng.sample(tier, len(tier)):
+            if len(out) == 3:
+                break
+            if w["hanzi"] not in seen and not bad(w):
+                seen.add(w["hanzi"])
+                out.append(w)
+    return out if len(out) == 3 else None
+
+
+def _near_sentences(rng, s: dict, sentences: list) -> list:
+    """ประโยคอื่นเรียงจากคล้ายสุด (ใช้คำร่วมกันมาก → หมวดเดียวกัน) — ตัวลวงที่ต้องอ่าน/ฟังจริงถึงแยกออก"""
+    own = set(s["tokens"])
+    return sorted((o for o in sentences if o["id"] != s["id"] and o["meaning_th"] != s["meaning_th"]),
+                  key=lambda o: (-len(own & set(o["tokens"])), o["category"] != s["category"], rng.random()))
+
+
+def _build_sentence_item(rng, fmt: str, s: dict, sentences: list, everyone: list, by_cat: dict) -> dict | None:
+    """ข้อจากประโยคที่ทีมอนุมัติแล้ว 1 ประโยค — answer_key มี sentence_id เสมอ (กันใช้ประโยคซ้ำในชุด) + kcs ที่ผูกชัดเจน"""
+    if fmt == "word_order":
+        return _build_order_item(rng, s)
+    spec = FORMATS[fmt]
+    hz = "".join(s["tokens"])
+    row = dict(module=spec["module"], item_type=spec["item_type"], category=s["category"], audio_path=None, item_format=fmt, target_id=None, kcs=[])
+    if fmt == "read_sentence":
+        ds = _near_sentences(rng, s, sentences)[:3]
+        if len(ds) < 3:
+            return None
+        ch = [{"sentence_id": x["id"], "label": x["meaning_th"]} for x in [s, *ds]]
+        rng.shuffle(ch)
+        row.update(stem=hz, choices=ch, answer_key={"sentence_id": s["id"], "kcs": []})
+    elif fmt == "listen_sentence_tf":
+        if not s.get("audio_path"):
+            return None
+        shown = s
+        if rng.random() < 0.5:
+            shown = next(iter(_near_sentences(rng, s, sentences)), s)
+        row.update(stem=shown["meaning_th"], audio_path=s["audio_path"],
+                   choices=[{"sentence_id": s["id"], "label": hz, "role": "audio"}, {"sentence_id": shown["id"], "label": shown["meaning_th"], "role": "shown"}],
+                   answer_key={"answer": shown["id"] == s["id"], "sentence_id": s["id"], "kcs": []})
+    elif fmt == "fill_blank":
+        b = _pick_blank(rng, s)
+        if b is None:
+            return None
+        ans, ans_id = s["tokens"][b], s["word_ids"][b]
+        ds = _fill_distractors(rng, s, ans, everyone, by_cat.get(s["category"], []))
+        if not ds:
+            return None
+        ch = [{"word_id": ans_id, "label": ans}] + [{"word_id": w["id"], "label": w["hanzi"]} for w in ds]
+        rng.shuffle(ch)
+        kcs = [s["skill_code"]] if s.get("skill_code") and ans in KC_WORDS.get(s["skill_code"], []) else []
+        blanked = "".join("＿＿" if i == b else t for i, t in enumerate(s["tokens"]))
+        row.update(stem=f"{blanked} — {s['meaning_th']}", choices=ch, kcs=kcs,
+                   answer_key={"word_id": ans_id, "sentence_id": s["id"], "blank": b, "kcs": kcs})
+    else:
+        return None
+    return row
+
+
 def _sync_kcs(cur, item_id: int, answer_key: dict) -> None:
     """ป้ายหน่วยความรู้จุดผิดคนไทยของข้อ ให้ตรงกับเนื้อข้อปัจจุบัน (หลังสุ่มใหม่/เลิกทำ)"""
-    codes = set((answer_key or {}).get("traps", {}).values())
+    codes = set((answer_key or {}).get("traps", {}).values()) | set((answer_key or {}).get("kcs", []))
     sid = (answer_key or {}).get("sentence_id")
-    if sid:
+    if sid and "kcs" not in (answer_key or {}):   # ข้อเรียงคำ (รุ่นแรก) ไม่เก็บ kcs → ใช้ KC ของประโยค
         cur.execute("select sk.code from public.sentences s join public.skills sk on sk.id = s.skill_id where s.id = %s", (sid,))
         r = cur.fetchone()
         if r:
@@ -339,6 +518,17 @@ def _build_item(rng, fmt: str, target: dict, same_cat: list, everyone: list) -> 
         traps = {lab: trap for lab, trap in v if trap}
         row.update(stem="ฟังเสียง แล้วเลือกพินอินที่ถูก", audio_path=target["audio_path"], choices=ch,
                    answer_key={"word_id": target["id"], "traps": traps}, kcs=sorted(set(traps.values())))
+    elif fmt == "listen_initial":
+        if not _retro_ok(target):
+            return None
+        v = _retro_variants(rng, target)
+        if not v:
+            return None
+        ch = [{"word_id": target["id"], "label": target["pinyin"]}] + [{"word_id": None, "label": lab} for lab, _ in v]
+        rng.shuffle(ch)
+        traps = {lab: trap for lab, trap in v if trap}
+        row.update(stem="ฟังเสียง แล้วเลือกพินอินที่ถูก (ม้วนลิ้นหรือไม่ม้วน)", audio_path=target["audio_path"], choices=ch,
+                   answer_key={"word_id": target["id"], "traps": traps, "variant": "retro"}, kcs=sorted(set(traps.values())))
     elif fmt == "listen_image":
         pool_img = [w for w in same_cat if w["image_path"]]
         ds = _distractors(rng, target, pool_img, [w for w in everyone if w["image_path"]], lambda w: w["image_path"])
@@ -355,6 +545,9 @@ def _build_item(rng, fmt: str, target: dict, same_cat: list, everyone: list) -> 
 def compose_form(cur, spec: ComposeIn) -> dict:
     """ประกอบชุดตามพิมพ์เขียว → เขียน exam_forms + form_blueprints + items + item_skills + form_items (ใน transaction ของผู้เรียก)"""
     for b in spec.blueprint:
+        if b.item_format in BLOCKED_FORMATS:
+            label, _, note = BLOCKED_FORMATS[b.item_format]
+            raise HTTPException(422, f"{label}: ยังสร้างไม่ได้ — {note}")
         if b.item_format not in FORMATS:
             raise HTTPException(422, f"ไม่รู้จักรูปแบบข้อ '{b.item_format}' — ใช้: {', '.join(FORMATS)}")
     if spec.kind == "placement":
@@ -397,7 +590,7 @@ def compose_form(cur, spec: ComposeIn) -> dict:
 
     used_targets: set[int] = set()
     used_sentences: set[int] = set()
-    sentences = _sentences(cur) if any(b.item_format == "word_order" for b in spec.blueprint) else []
+    sentences = _sentences(cur) if any(b.item_format in SENTENCE_FORMATS for b in spec.blueprint) else []
     built: list[dict] = []
     shortages: list[str] = []
     for b in spec.blueprint:
@@ -406,21 +599,31 @@ def compose_form(cur, spec: ComposeIn) -> dict:
             "insert into public.form_blueprints (form_id, module, item_format, category, skill_id, item_count) values (%s,%s,%s,%s,%s,%s)",
             (form_id, f["module"], b.item_format, b.category, skills.get(f["skill"]), b.item_count),
         )
-        if b.item_format == "word_order":
+    # แถวที่ต้องใช้ประโยคมีเสียงเลือกประโยคก่อน (ประโยคมีเสียงมีจำกัด) · ลำดับข้อในชุดยังตามพิมพ์เขียว (เรียงคืนด้วย bp ตอนท้าย)
+    order_rows = sorted(range(len(spec.blueprint)), key=lambda i: FORMATS[spec.blueprint[i].item_format]["needs"] != "sentence_audio")
+    for bi in order_rows:
+        b = spec.blueprint[bi]
+        f = FORMATS[b.item_format]
+        if b.item_format in SENTENCE_FORMATS:
             pool_s = [s for s in sentences if (s["category"] == b.category or not b.category) and s["id"] not in used_sentences]
+            if f["needs"] == "sentence_audio":
+                pool_s = [s for s in pool_s if s["audio_path"]]
             made = 0
             for s in rng.sample(pool_s, len(pool_s)):
                 if made >= b.item_count:
                     break
-                item = _build_order_item(rng, s)
+                item = _build_sentence_item(rng, b.item_format, s, sentences, everyone, by_cat)
                 if item:
-                    built.append(item)
+                    built.append({**item, "bp": bi})
                     used_sentences.add(s["id"])
                     made += 1
             if made < b.item_count:
-                shortages.append(f"{f['label']} หมวด {b.category or 'รวม'}: ขอ {b.item_count} ได้ {made} (ประโยคที่ทีมอนุมัติแล้วไม่พอ)")
+                why = "ประโยคที่มีไฟล์เสียงไม่พอ" if f["needs"] == "sentence_audio" else "ประโยคที่ทีมอนุมัติแล้วไม่พอ"
+                shortages.append(f"{f['label']} หมวด {b.category or 'รวม'}: ขอ {b.item_count} ได้ {made} ({why} — 1 ประโยคใช้ได้ข้อเดียวต่อชุด)")
             continue
         pool = by_cat.get(b.category, []) if b.category else everyone
+        if f["needs"] == "retro":
+            pool = [w for w in pool if _retro_ok(w)]
         if f["needs"] == "tone":
             pool = [w for w in pool if _tone_ok(w)]
         if f["needs"] == "audio":
@@ -437,11 +640,12 @@ def compose_form(cur, spec: ComposeIn) -> dict:
                 break
             item = _build_item(rng, b.item_format, w, by_cat.get(w["category"], []), everyone)
             if item:
-                built.append(item)
+                built.append({**item, "bp": bi})
                 used_targets.add(w["id"])
                 made += 1
         if made < b.item_count:
             shortages.append(f"{FORMATS[b.item_format]['label']} หมวด {b.category or 'รวม'}: ขอ {b.item_count} ได้ {made} (คำที่ใช้ได้ไม่พอ)")
+    built.sort(key=lambda it: it["bp"])   # stable → ข้อในแถวเดียวกันคงลำดับเดิม
 
     if not built:
         raise HTTPException(422, "ประกอบไม่ได้สักข้อ: " + " · ".join(shortages))
@@ -462,8 +666,9 @@ def compose_form(cur, spec: ComposeIn) -> dict:
         cur.execute("insert into public.form_items (form_id, item_id, position) values (%s,%s,%s)", (form_id, item_id, pos))
         ans = it["answer_key"]
         answer_label = (" ".join(ans["order"]) if "order" in ans
-                        else next((c["label"] for c in it["choices"] if c.get("word_id") == ans.get("word_id")), None) if "word_id" in ans
-                        else ("จริง" if ans.get("answer") else "เท็จ"))
+                        else ("จริง" if ans["answer"] else "เท็จ") if "answer" in ans
+                        else next((c["label"] for c in it["choices"] if c.get("word_id") == ans["word_id"]), None) if "word_id" in ans
+                        else next((c["label"] for c in it["choices"] if c.get("sentence_id") == ans.get("sentence_id")), None))
         preview.append(dict(position=pos, item_id=item_id, item_format=it["item_format"], category=it["category"], stem=it["stem"],
                             audio_path=it["audio_path"], choices=[c["label"] for c in it["choices"]], answer=answer_label))
     cur.execute("update public.exam_forms set item_count = %s where id = %s", (len(built), form_id))
@@ -534,29 +739,37 @@ def catalog():
             """select c.id, c.name_th, count(w.id) filter (where w.meaning_th <> '' and (w.th_reviewed or w.review_status='approved')) as words_ready,
                       count(w.audio_path) as words_with_audio, count(w.image_path) as words_with_image,
                       (select count(*) from public.sentences s where s.category = c.id and s.status = 'approved') as sentences_ready,
-                      (select count(*) from public.sentences s where s.category = c.id and s.status in ('draft','pending')) as sentences_pending
+                      (select count(*) from public.sentences s where s.category = c.id and s.status in ('draft','pending')) as sentences_pending,
+                      (select count(*) from public.sentences s where s.category = c.id and s.status = 'approved' and s.audio_path is not null) as sentences_audio
                  from public.categories c left join public.words w on w.category = c.id group by c.id, c.name_th order by c.id"""
         )
         cats = cur.fetchall()
-        tone_ok = {}
+        tone_ok, retro_ok = {}, {}
         for w in _words(cur, 1):
             if _tone_ok(w):
                 tone_ok[w["category"]] = tone_ok.get(w["category"], 0) + 1
+            if _retro_ok(w):
+                retro_ok[w["category"]] = retro_ok.get(w["category"], 0) + 1
         for c in cats:
             c["tone_ready"] = tone_ok.get(c["id"], 0)
+            c["retro_ready"] = retro_ok.get(c["id"], 0)
         cur.execute("select id, code, name_th, type from public.skills where type in ('skill','vocab') order by id")
         skills = cur.fetchall()
     img = sum(c["words_with_image"] for c in cats)
     sen = sum(c["sentences_ready"] for c in cats)
     pend = sum(c["sentences_pending"] for c in cats)
+    sen_audio = sum(c["sentences_audio"] for c in cats)
 
     def avail(v):
         if v["needs"] == "image" and img == 0:
             return False, "ยังไม่มีรูปในคลังคำ (words.image_path ว่างทั้ง 300 คำ)"
-        if v["needs"] == "sentence" and sen == 0:
+        if v["needs"] in ("sentence", "sentence_audio") and sen == 0:
             return False, f"ยังไม่มีประโยคที่ทีมอนุมัติ (รอตรวจ {pend} ประโยค — ตรวจได้ที่ คลังคำศัพท์ › ประโยค)"
+        if v["needs"] == "sentence_audio" and sen_audio == 0:
+            return False, "ประโยคที่อนุมัติแล้วยังไม่มีไฟล์เสียง (สร้างด้วย scripts/generate_audio.py --sentences)"
         return True, None
-    fmts = [dict(id=k, label=v["label"], module=v["module"], skill=v["skill"], available=avail(v)[0], note=avail(v)[1]) for k, v in FORMATS.items()]
+    fmts = [dict(id=k, label=v["label"], module=v["module"], skill=v["skill"], needs=v["needs"], available=avail(v)[0], note=avail(v)[1]) for k, v in FORMATS.items()]
+    fmts += [dict(id=k, label=lab, module=mod, skill=None, needs="content", available=False, note=note) for k, (lab, mod, note) in BLOCKED_FORMATS.items()]
     return dict(kinds=[dict(id=k, label=v, **RULES[k]) for k, v in KINDS.items()], categories=cats, formats=fmts, skills=skills, status_th=STATUS_TH)
 
 
@@ -819,8 +1032,12 @@ def delete_form(form_id: int):
 def _format_of(item: dict) -> str | None:
     """เดารูปแบบข้อจาก module/item_type (ตาราง items ไม่เก็บรูปแบบข้อ — พิมพ์เขียวเก็บ)"""
     if item["item_type"] == "true_false": return "true_false"
-    if item["item_type"] == "pick_pinyin": return "listen_tone"
+    if item["item_type"] == "pick_pinyin":
+        return "listen_initial" if (item.get("answer_key") or {}).get("variant") == "retro" else "listen_tone"
     if item["item_type"] == "word_order": return "word_order"
+    if item["item_type"] == "sentence_mcq": return "read_sentence"
+    if item["item_type"] == "fill_blank": return "fill_blank"
+    if item["item_type"] == "sentence_tf": return "listen_sentence_tf"
     if item["item_type"] == "listen_pick_image": return "listen_image"
     if item["item_type"] == "mcq":
         return {"listening": "listen_word", "reading": "read_meaning", "vocab": "meaning_hanzi"}.get(item["module"])
@@ -850,15 +1067,25 @@ def regenerate_item(form_id: int, item_id: int):
         if not fmt or it["item_type"] == "imported_mcq":
             raise HTTPException(409, "ข้อ import สุ่มใหม่ไม่ได้ — แก้ในไฟล์แล้วนำเข้าใหม่")
         rng = random.Random()
-        if fmt == "word_order":   # ข้อเรียงประโยค → เลือกประโยคอื่นที่อนุมัติแล้วในหมวดเดียวกัน
+        if fmt in SENTENCE_FORMATS:   # ข้อจากประโยค → ประโยคอื่นที่อนุมัติแล้วในหมวดเดียวกัน (ไม่ซ้ำข้ออื่นในชุด) · หมดแล้ว = ประโยคเดิม สุ่มช่อง/ตัวลวง/ลำดับใหม่
             cur.execute("select (i.answer_key->>'sentence_id')::bigint as sid from public.items i join public.form_items fi on fi.item_id = i.id where fi.form_id = %s and i.id <> %s", (form_id, item_id))
-            used_s = {r["sid"] for r in cur.fetchall() if r["sid"]} | {(it["answer_key"] or {}).get("sentence_id")}
-            pool_s = [s for s in _sentences(cur) if s["category"] == it["category"] and s["id"] not in used_s]
-            if not pool_s:
-                raise HTTPException(422, "ไม่มีประโยคอื่นที่ทีมอนุมัติแล้วในหมวดนี้ให้สุ่มใหม่")
-            new = _build_order_item(rng, rng.choice(pool_s))
+            old_sid = (it["answer_key"] or {}).get("sentence_id")
+            used_s = {r["sid"] for r in cur.fetchall() if r["sid"]} | {old_sid}
+            sents = _sentences(cur)
+            ok_s = [s for s in sents if s["category"] == it["category"] and (FORMATS[fmt]["needs"] != "sentence_audio" or s["audio_path"])]
+            pool_s = [s for s in ok_s if s["id"] not in used_s] or [s for s in ok_s if s["id"] == old_sid]
+            everyone = _words(cur, f["hsk_level"])
+            by_cat_s: dict[int, list] = {}
+            for w in everyone:
+                by_cat_s.setdefault(w["category"], []).append(w)
+            new = None
+            for s in rng.sample(pool_s, len(pool_s)):
+                new = _build_sentence_item(rng, fmt, s, sents, everyone, by_cat_s)
+                if new: break
+            if not new:
+                raise HTTPException(422, "ไม่มีประโยคที่ทีมอนุมัติแล้วในหมวดนี้ให้สุ่มใหม่")
             cur.execute("update public.items set stem = %s, choices = %s, answer_key = %s, audio_path = %s, category = %s where id = %s",
-                        (new["stem"], Jsonb(new["choices"]), Jsonb(new["answer_key"]), None, new["category"], item_id))
+                        (new["stem"], Jsonb(new["choices"]), Jsonb(new["answer_key"]), new["audio_path"], new["category"], item_id))
             _sync_kcs(cur, item_id, new["answer_key"])
             conn.commit()
             previous = dict(stem=it["stem"], choices=it["choices"], answer_key=it["answer_key"], audio_path=it["audio_path"], category=it["category"])
@@ -881,6 +1108,7 @@ def regenerate_item(form_id: int, item_id: int):
         need = FORMATS[fmt]["needs"]
         if need == "audio": pool = [w for w in pool if w["audio_path"]]
         if need == "tone": pool = [w for w in pool if _tone_ok(w)]
+        if need == "retro": pool = [w for w in pool if _retro_ok(w)]
         if need == "image": pool = [w for w in pool if w["image_path"]]
         fresh = [w for w in pool if w["id"] not in used] or [w for w in pool if w["id"] != old_target]
         new = None
@@ -1010,6 +1238,7 @@ def edit_sentence(sid: int, body: SentenceEditIn):
             for pos, x in enumerate(toks, start=1):
                 cur.execute("insert into public.sentence_words (sentence_id, word_id, position) values (%s,%s,%s)", (sid, ids[x], pos))
             fields.append("tokens = %s"); vals.append(Jsonb(toks))
+            fields.append("audio_path = %s"); vals.append(None)   # คำเปลี่ยน → เสียงเดิมไม่ตรงแล้ว ต้องสร้างใหม่
         for k in ("category", "pinyin", "meaning_th", "focus_th"):
             v = getattr(body, k)
             if v is not None:

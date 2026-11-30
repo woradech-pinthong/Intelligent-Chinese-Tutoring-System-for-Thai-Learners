@@ -19,8 +19,8 @@ type Kind = "quiz" | "practice" | "pretest" | "mock" | "placement";
 type KindRule = { id: Kind; label: string; minutes: number; min: number; scope: "one" | "all"; clock: boolean; exact?: number; listen?: number; pass_pct?: number };
 type Catalog = {
   kinds: KindRule[];
-  categories: { id: number; name_th: string; words_ready: number; words_with_audio: number; words_with_image: number; sentences_ready: number; sentences_pending: number; tone_ready: number }[];
-  formats: { id: string; label: string; module: string; skill: string; available: boolean; note: string | null }[];
+  categories: { id: number; name_th: string; words_ready: number; words_with_audio: number; words_with_image: number; sentences_ready: number; sentences_pending: number; sentences_audio: number; tone_ready: number; retro_ready: number }[];
+  formats: { id: string; label: string; module: string; skill: string | null; needs: string | null; available: boolean; note: string | null }[];
 };
 type Status = "draft" | "pending" | "approved" | "closed" | "rejected" | "suspended";
 type FormRow = {
@@ -31,11 +31,12 @@ type FormRow = {
 type BlueprintRow = { id: number; module: string; item_format: string; category: number | null; skill_id: number | null; item_count: number };
 type Approver = { id: string; display_name: string | null; role: string };
 type Choice = { label: string; correct: boolean };
-type ItemView = { position: number; id: number; format: string; category: number | null; stem: string; audio_path: string | null; choices: Choice[]; status: string; imported: boolean; answerText?: string; traps?: Record<string, string> };
+type ItemView = { position: number; id: number; format: string; category: number | null; stem: string; audio_path: string | null; choices: Choice[]; status: string; imported: boolean; answerText?: string; traps?: Record<string, string>; audioText?: string };
 type FormHead = { id: number; code: string; version: number; name_th: string; kind: Kind; item_count: number; status: string };
 type DetailItem = {
   position: number; id: number; item_type: string; module: string; category: number | null; stem: string; audio_path: string | null; status: string;
-  choices: { word_id?: number | null; label: string; role?: string }[] | null; answer_key: { word_id?: number; answer?: boolean; position?: number; order?: string[]; traps?: Record<string, string> };
+  choices: { word_id?: number | null; sentence_id?: number | null; label: string; role?: string }[] | null;
+  answer_key: { word_id?: number; sentence_id?: number; answer?: boolean; position?: number; order?: string[]; traps?: Record<string, string>; variant?: string };
   choice_texts: { position: number; text: string; is_correct: boolean }[] | null;
 };
 type Sentence = {
@@ -47,7 +48,7 @@ type Word = { id: number; hanzi: string; pinyin: string; meaning_th: string | nu
 const STATUS_TH: Record<string, string> = { draft: "ร่าง", pending: "รอตรวจ", approved: "เปิดให้ผู้เรียน", closed: "ปิด", rejected: "ตีกลับ", suspended: "เลิกใช้" };
 const KIND_DESC: Record<Kind, string> = {
   quiz: "ผู้เรียนทำตอนจบหมวด เพื่อเช็กว่าเข้าใจหมวดนั้นหรือยัง · ครั้งแรกได้ชุดนี้ ทำซ้ำได้ข้อสุ่มใหม่ตามสัดส่วนเดิม",
-  practice: "ผู้เรียนทำระหว่างเรียน ตอนกดฝึกฟังหรือฝึกอ่านในหมวด ไม่แสดงนาฬิกา",
+  practice: "ผู้เรียนทำระหว่างเรียน ตอนกดฝึกฟังหรือฝึกอ่านในหมวด ไม่แสดงนาฬิกา · ค่าเริ่มต้นมีครบทุกแบบฝึกที่ตรวจคำตอบได้ในแอป (ฟัง 5 อ่าน 5 เรียงประโยค 2)",
   pretest: "ทำก่อนเริ่มเรียน แล้วทำชุดเดิมอีกครั้งหลังเรียน ใช้เทียบผลก่อนกับหลังเรียน (ชุดเดียว เจนครั้งเดียว)",
   mock: "ข้อสอบจำลองรูปแบบ HSK 1 ผู้เรียนเลือกทำเองจากเมนู ไม่บังคับ · 40 ข้อ ฟัง 20 อ่าน 20",
   placement: "แบบทดสอบวัดระดับ — นำเข้าจากไฟล์ที่ให้ AI ร่าง ทีมตรวจก่อนเปิด",
@@ -57,12 +58,19 @@ const KIND_DESC: Record<Kind, string> = {
 //   (หมวดที่ประโยคอนุมัติยังไม่พอ ใช้จริง/เท็จ 2 แทนเรียงประโยคชั่วคราว) · ก่อน-หลังเรียน หมวดละ 4 · จำลอง หมวดละ ฟัง 4 อ่าน 4 = 40
 const DEFAULT_COUNTS: Record<string, Record<string, number>> = {
   quiz: { listen_word: 2, listen_tone: 2, read_meaning: 2, meaning_hanzi: 2, word_order: 2 },
-  practice: { listen_word: 2, listen_tone: 2, read_meaning: 2, meaning_hanzi: 2, word_order: 2 },
+  // ชุดฝึกในหมวด = ครบทุกแบบฝึกที่ตรวจคำตอบได้ในแอป (12 ข้อ · ข้อจากประโยครวม 5 = ประโยคหมวดละ 5 ใช้ประโยคละข้อ)
+  practice: { listen_word: 2, listen_tone: 1, listen_initial: 1, listen_sentence_tf: 1, read_meaning: 1, meaning_hanzi: 1, true_false: 1, read_sentence: 1, fill_blank: 1, word_order: 2 },
   pretest: { listen_word: 2, read_meaning: 2 },
   mock: { listen_word: 2, listen_tone: 2, read_meaning: 2, meaning_hanzi: 2 },
 };
 const moduleTh = (m: string) => (m === "listening" ? "ฟัง" : m === "grammar" ? "เรียงประโยค (เขียน)" : "อ่าน");
-const TRAP_TH: Record<string, string> = { "TL-TONE-T3AS2": "ดักจุดผิดคนไทย: ได้ยินเสียง 3 เป็นเสียง 2", "TL-TONE-T2AS3": "ดักจุดผิดคนไทย: ได้ยินเสียง 2 เป็นเสียง 3" };
+const TRAP_TH: Record<string, string> = {
+  "TL-TONE-T3AS2": "ดักจุดผิดคนไทย: ได้ยินเสียง 3 เป็นเสียง 2", "TL-TONE-T2AS3": "ดักจุดผิดคนไทย: ได้ยินเสียง 2 เป็นเสียง 3",
+  "TL-RETRO-FLAT-MERGE": "ดักจุดผิดคนไทย: แยกเสียงม้วนลิ้น zh ch sh กับ z c s ไม่ออก", "TL-RETRO-R-L": "ดักจุดผิดคนไทย: ได้ยิน r เป็น l",
+};
+// ข้อที่ใช้ประโยค (1 ประโยคใช้ได้ข้อเดียวต่อชุด) · ข้อที่ต้องมีเสียงประโยค
+const SENTENCE_FMTS = ["word_order", "read_sentence", "fill_blank", "listen_sentence_tf"];
+const FORMAT_OF_TYPE: Record<string, string> = { true_false: "true_false", listen_pick_image: "listen_image", word_order: "word_order", sentence_mcq: "read_sentence", fill_blank: "fill_blank", sentence_tf: "listen_sentence_tf" };
 const timeText = (k: KindRule | undefined, s?: number | null) => {
   const min = s ? Math.round(s / 60) : k?.minutes;
   if (!min) return "ไม่จำกัดเวลา";
@@ -96,16 +104,32 @@ function fromDetail(it: DetailItem): ItemView {
   let choices: Choice[] = [];
   if (it.choice_texts?.length) choices = it.choice_texts.map((c) => ({ label: c.text, correct: c.is_correct }));
   else if (it.choices?.length) {
-    if (it.item_type === "true_false") choices = [{ label: "จริง", correct: it.answer_key.answer === true }, { label: "เท็จ", correct: it.answer_key.answer === false }];
+    if (it.item_type === "true_false" || it.item_type === "sentence_tf") choices = [{ label: "จริง", correct: it.answer_key.answer === true }, { label: "เท็จ", correct: it.answer_key.answer === false }];
+    else if (it.item_type === "sentence_mcq") choices = it.choices.map((c) => ({ label: c.label, correct: c.sentence_id === it.answer_key.sentence_id }));
     else choices = it.choices.map((c) => ({ label: c.label, correct: c.word_id === it.answer_key.word_id }));
   }
   const imported = it.item_type === "imported_mcq";
-  const format = imported ? "imported" : it.item_type === "true_false" ? "true_false" : it.item_type === "listen_pick_image" ? "listen_image"
-    : it.item_type === "pick_pinyin" ? "listen_tone" : it.item_type === "word_order" ? "word_order"
-    : it.module === "listening" ? "listen_word" : it.module === "vocab" ? "meaning_hanzi" : "read_meaning";
+  const format = imported ? "imported" : it.item_type === "pick_pinyin" ? (it.answer_key.variant === "retro" ? "listen_initial" : "listen_tone")
+    : FORMAT_OF_TYPE[it.item_type] ?? (it.module === "listening" ? "listen_word" : it.module === "vocab" ? "meaning_hanzi" : "read_meaning");
   if (it.item_type === "word_order") choices = (it.choices ?? []).map((c) => ({ label: c.label, correct: false }));
   return { position: it.position, id: it.id, format, category: it.category, stem: it.stem, audio_path: it.audio_path, choices, status: it.status, imported,
-    answerText: it.answer_key.order?.join(" "), traps: it.answer_key.traps };
+    answerText: it.answer_key.order?.join(" "), traps: it.answer_key.traps,
+    audioText: it.item_type === "sentence_tf" ? it.choices?.find((c) => c.role === "audio")?.label : undefined };
+}
+
+/** โจทย์ของข้อ — ข้อเรียงคำ/ฟังประโยคเป็นข้อความไทย · เติมคำ = ประโยคเว้นช่อง + คำแปลไทยกำกับ · ฟังประโยคบอกด้วยว่าเสียงที่เปิดคือประโยคไหน */
+function StemView({ it }: { it: ItemView }) {
+  const thai = it.format === "word_order" || it.format === "listen_sentence_tf";
+  const [zh, th] = it.format === "fill_blank" ? [it.stem.split(" — ")[0], it.stem.split(" — ").slice(1).join(" — ")] : [it.stem, ""];
+  return (
+    <>
+      <div className={`mt-0.5 break-words text-lg ${thai ? "" : "font-[family-name:var(--font-sc)]"}`}>
+        {it.format === "word_order" ? `เรียงคำให้เป็นประโยค: “${it.stem}”` : it.format === "listen_sentence_tf" ? `ข้อความ: “${it.stem}” ตรงกับเสียงไหม` : zh}
+      </div>
+      {th && <div className="text-sm text-[#555B63]">คำแปล: {th}</div>}
+      {it.audioText && <div className="text-xs text-[#555B63]">เสียงที่เปิด: <span className="font-[family-name:var(--font-sc)] text-sm">{it.audioText}</span></div>}
+    </>
+  );
 }
 
 // ---------- ชิ้นส่วน UI เล็ก ๆ ----------
@@ -482,15 +506,39 @@ function CreateWizard({ preset, catalog, forms, token, onDirty, onCrumb, onDone,
   const setTotal = scopeAll ? total : perCat;   // จำนวนข้อต่อ 1 ชุด
   const minReady = Math.min(...chosenCats.map((id) => catalog.categories.find((c) => c.id === id)?.words_ready ?? 0), Infinity);
   const catOf = (id: number) => catalog.categories.find((c) => c.id === id);
-  const sentShort = chosenCats.filter((id) => (catOf(id)?.sentences_ready ?? 0) < (counts.word_order ?? 0));
+  // ข้อจากประโยค 1 ประโยคใช้ได้ข้อเดียวต่อชุด → รวมทุกแบบที่ใช้ประโยคต้องไม่เกินจำนวนประโยคที่อนุมัติแล้วของหมวด
+  const sentNeed = SENTENCE_FMTS.reduce((a, id) => a + (formats.some((f) => f.id === id) ? counts[id] ?? 0 : 0), 0);
+  const sentShort = chosenCats.filter((id) => (catOf(id)?.sentences_ready ?? 0) < sentNeed);
+  const audioShort = chosenCats.filter((id) => (catOf(id)?.sentences_audio ?? 0) < (counts.listen_sentence_tf ?? 0));
   const toneShort = chosenCats.filter((id) => (catOf(id)?.tone_ready ?? 0) < (counts.listen_tone ?? 0));
-  // ค่าเริ่มต้นตามชนิดชุด — เรียงประโยคเฉพาะเมื่อทุกหมวดที่เลือกมีประโยคที่อนุมัติพอ ไม่งั้นใช้จริง/เท็จแทนชั่วคราว
-  const defaultsFor = (k: Kind, cs: number[]) => {
-    const d = { ...(DEFAULT_COUNTS[k] ?? {}) };
-    if (d.word_order && (!catalog.formats.some((f) => f.id === "word_order" && f.available) || cs.some((id) => (catOf(id)?.sentences_ready ?? 0) < d.word_order))) {
-      d.true_false = (d.true_false ?? 0) + d.word_order; delete d.word_order;
+  const retroShort = chosenCats.filter((id) => (catOf(id)?.retro_ready ?? 0) < (counts.listen_initial ?? 0));
+  // ค่าเริ่มต้นตามชนิดชุด — แบบที่ยังทำไม่ได้/ประโยคไม่พอ ย้ายจำนวนไปแบบที่ใช้คำแทน (เรียงประโยคเก็บไว้ท้ายสุด ตาม QZ-01)
+  const FALLBACK: Record<string, string> = { read_sentence: "read_meaning", fill_blank: "meaning_hanzi", listen_sentence_tf: "listen_word", word_order: "true_false", listen_initial: "listen_tone" };
+  const fit = (start: Record<string, number>, cs: number[]) => {
+    const d: Record<string, number> = { ...start };
+    const move = (id: string, n: number) => { if (n <= 0) return; const to = FALLBACK[id]; d[id] -= n; if (!d[id]) delete d[id]; d[to] = (d[to] ?? 0) + n; };
+    const ok = (id: string) => catalog.formats.some((f) => f.id === id && f.available);
+    const minOf = (key: "sentences_ready" | "sentences_audio" | "retro_ready") => Math.min(...cs.map((id) => catOf(id)?.[key] ?? 0), Infinity);
+    for (const id of Object.keys(FALLBACK)) if (d[id] && !ok(id)) move(id, d[id]);
+    if (d.listen_sentence_tf && minOf("sentences_audio") < d.listen_sentence_tf) move("listen_sentence_tf", d.listen_sentence_tf - Math.max(0, minOf("sentences_audio")));
+    if (d.listen_initial && minOf("retro_ready") < d.listen_initial) move("listen_initial", d.listen_initial - Math.max(0, minOf("retro_ready")));
+    for (const id of ["read_sentence", "fill_blank", "listen_sentence_tf", "word_order"]) {
+      const over = SENTENCE_FMTS.reduce((a, x) => a + (d[x] ?? 0), 0) - minOf("sentences_ready");
+      if (over > 0 && d[id]) move(id, Math.min(over, d[id]));
     }
     return d;
+  };
+  const defaultsFor = (k: Kind, cs: number[]) => fit(DEFAULT_COUNTS[k] ?? {}, cs);
+  const contentShort = sentShort.length + audioShort.length + retroShort.length > 0;
+  const groups = ["ฟัง", "อ่าน", "เรียงประโยค (เขียน)"].map((g) => ({ g, list: formats.filter((f) => moduleTh(f.module) === g) })).filter((x) => x.list.length);
+  const perCatText = (key: "sentences_ready" | "sentences_audio" | "retro_ready" | "tone_ready") => chosenCats.map((id) => `หมวด ${id}: ${catOf(id)?.[key] ?? 0}`).join(" · ");
+  const HINT: Record<string, () => string> = {
+    listen_tone: () => "ตัวลวงเป็นวรรณยุกต์ใกล้กัน (เน้นคู่ 2↔3) ติดป้ายจุดผิดคนไทยให้อัตโนมัติ",
+    listen_initial: () => `ตัวลวงสลับเสียงม้วนลิ้น zh ch sh ↔ z c s และ r ↔ l ติดป้ายจุดผิดคนไทยให้อัตโนมัติ · คำที่ใช้ได้ ${perCatText("retro_ready")}`,
+    listen_sentence_tf: () => `เปิดเสียงประโยค แล้วโชว์คำแปล (ตรงหรือเป็นของประโยคที่ใช้คำคล้ายกัน) · ประโยคที่มีเสียง ${perCatText("sentences_audio")}`,
+    read_sentence: () => "ตัวลวงเป็นคำแปลของประโยคอื่นที่ใช้คำคล้ายกัน ต้องอ่านทั้งประโยคถึงแยกออก",
+    fill_blank: () => "เจาะคำไวยากรณ์ที่คนไทยมักพลาดก่อน (的 个 也 都 了 …) · มีคำแปลไทยกำกับ ให้เฉลยมีข้อเดียว",
+    word_order: () => "สลับลำดับคำของประโยค ผู้เรียนเรียงกลับให้ถูก",
   };
   const countProblem = (() => {
     if (!rule) return null;
@@ -501,8 +549,10 @@ function CreateWizard({ preset, catalog, forms, token, onDirty, onCrumb, onDone,
       if (setTotal !== rule.exact || listen !== rule.listen) return `${rule.label}ต้องมี ${rule.exact} ข้อพอดี ฟัง ${rule.listen} อ่าน ${read} (หมวดละ ฟัง ${(rule.listen ?? 0) / 5} อ่าน ${read / 5}) — ตอนนี้ ${setTotal} ข้อ ฟัง ${listen} อ่าน ${setTotal - listen}`;
     }
     if (setTotal < rule.min) return `${rule.label}ต้องมีอย่างน้อย ${rule.min} ข้อต่อชุด — ตอนนี้ ${setTotal} ข้อ`;
-    if (sentShort.length) return `ประโยคที่ทีมอนุมัติแล้วไม่พอ: ${sentShort.map((id) => `หมวด ${id} มี ${catOf(id)?.sentences_ready ?? 0}`).join(" · ")} — ลดข้อเรียงประโยค หรือให้ทีมอนุมัติประโยคที่ คลังคำศัพท์ › ประโยค`;
+    if (sentShort.length) return `ข้อที่ใช้ประโยค (เรียงคำ · อ่านประโยค · เติมคำ · ฟังประโยค) รวม ${sentNeed} ข้อต่อหมวด แต่ประโยคที่ทีมอนุมัติแล้วมีไม่พอ: ${sentShort.map((id) => `หมวด ${id} มี ${catOf(id)?.sentences_ready ?? 0}`).join(" · ")} — 1 ประโยคใช้ได้ข้อเดียวต่อชุด ลดข้อพวกนี้ หรือให้ทีมอนุมัติประโยคเพิ่มที่ คลังคำศัพท์ › ประโยค`;
+    if (audioShort.length) return `ประโยคที่มีไฟล์เสียงไม่พอสำหรับข้อฟังประโยค: ${audioShort.map((id) => `หมวด ${id} มี ${catOf(id)?.sentences_audio ?? 0}`).join(" · ")}`;
     if (toneShort.length) return `คำที่ออกข้อแยกวรรณยุกต์ได้ไม่พอ: ${toneShort.map((id) => `หมวด ${id} มี ${catOf(id)?.tone_ready ?? 0}`).join(" · ")}`;
+    if (retroShort.length) return `คำที่ออกข้อแยกเสียงม้วนลิ้นได้ไม่พอ: ${retroShort.map((id) => `หมวด ${id} มี ${catOf(id)?.retro_ready ?? 0}`).join(" · ")}`;
     if (perCat > minReady) return `เกินจำนวนคำที่ใช้ได้ในหมวดที่เล็กสุด (${minReady} คำ) — ลดจำนวนลง`;
     return null;
   })();
@@ -614,16 +664,17 @@ function CreateWizard({ preset, catalog, forms, token, onDirty, onCrumb, onDone,
       {step === 3 && (
         <Card>
           <h2 className="mb-1 text-base font-semibold">ขั้น 3 · กำหนดจำนวนข้อของแต่ละรูปแบบ ({scopeAll ? "ต่อหมวด × 5 หมวด" : "ต่อชุด"})</h2>
-          <p className="mb-3 text-sm text-[#555B63]">ระบบประกอบข้อจากคลังคำที่ทีมตรวจแล้ว — เลือกคำเป้าหมาย + ตัวลวง 3 คำในหมวดเดียวกัน · ข้อทุกข้อลงตารางข้อสอบ อ้างรหัสคำ · {rule?.exact ? `ต้องได้ ${rule.exact} ข้อพอดี` : `ขั้นต่ำ ${rule?.min} ข้อต่อชุด`}</p>
+          <p className="mb-3 text-sm text-[#555B63]">ระบบประกอบข้อจากคลังคำและประโยคที่ทีมตรวจแล้ว — ตัวลวงมาจากหมวดเดียวกันก่อน · ข้อทุกข้อลงตารางข้อสอบ อ้างรหัสคำ/รหัสประโยค · {rule?.exact ? `ต้องได้ ${rule.exact} ข้อพอดี` : `ขั้นต่ำ ${rule?.min} ข้อต่อชุด`}</p>
+          {sentNeed > 0 && <p className="mb-2 rounded-lg bg-[#F4F4F0] px-3 py-2 text-xs text-[#555B63]">ข้อที่ใช้ประโยครวม {sentNeed} ข้อต่อหมวด · ประโยคที่ทีมอนุมัติแล้ว {perCatText("sentences_ready")} — 1 ประโยคใช้ได้ข้อเดียวต่อชุด (ไม่งั้นข้อหนึ่งเฉลยอีกข้อ)</p>}
+          {groups.map(({ g, list }) => (
+          <section key={g} aria-label={`ทักษะ${g}`}>
+          <h3 className="mt-3 text-sm font-semibold text-ocean-700">ทักษะ{g} · {list.reduce((a, f) => a + (counts[f.id] ?? 0), 0)} ข้อ{scopeAll ? "ต่อหมวด" : ""}</h3>
           <ul className="divide-y divide-[#EEEEEA]">
-            {formats.map((f) => (
+            {list.map((f) => (
               <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div>
+                <div className="min-w-0 flex-1">
                   <div className="font-medium">{f.label}</div>
-                  <div className="text-xs text-[#555B63]">ทักษะ{moduleTh(f.module)}
-                    {f.id === "listen_tone" && " · ตัวลวงเป็นวรรณยุกต์ใกล้กัน ติดป้ายจุดผิดคนไทยให้อัตโนมัติ"}
-                    {f.id === "word_order" && ` · ประโยคที่อนุมัติแล้ว ${chosenCats.map((id) => `หมวด ${id}: ${catOf(id)?.sentences_ready ?? 0}`).join(" · ")}`}
-                  </div>
+                  {HINT[f.id] && <div className="text-xs text-[#555B63]">{HINT[f.id]()}</div>}
                 </div>
                 <div className="flex items-center gap-2">
                   <Btn label={`ลด ${f.label}`} onClick={() => setCounts((p) => ({ ...p, [f.id]: Math.max(0, (p[f.id] ?? 0) - 1) }))}>−</Btn>
@@ -633,12 +684,15 @@ function CreateWizard({ preset, catalog, forms, token, onDirty, onCrumb, onDone,
               </li>
             ))}
           </ul>
-          {catalog.formats.filter((f) => !f.available).map((f) => <p key={f.id} className="mt-2 text-xs text-[#6B7178]">— {f.label}: ยังเลือกไม่ได้ ({f.note})</p>)}
+          </section>
+          ))}
+          {catalog.formats.some((f) => !f.available) && <h3 className="mt-4 text-sm font-semibold text-[#6B7178]">แบบฝึกในแอปที่ยังออกข้อจากหลังบ้านไม่ได้</h3>}
+          {catalog.formats.filter((f) => !f.available).map((f) => <p key={f.id} className="mt-1 text-xs text-[#6B7178]">— {f.label}: {f.note}</p>)}
           {kind === "mock" && <p className="mt-2 text-xs text-[#6B7178]">— เรียงคำให้เป็นประโยค: ไม่ใช้ในข้อสอบจำลอง (HSK 1 มีแต่ฟังกับอ่าน)</p>}
           <div className="mt-4 flex flex-col gap-2 text-sm">
             <div><Badge tone="blue">{scopeAll ? `${perCat} ข้อ/หมวด × 5 หมวด = ${total} ข้อ` : `${perCat} ข้อต่อชุด${chosenCats.length > 1 ? ` × ${chosenCats.length} ชุด` : ""}`}</Badge></div>
             {countProblem && <Notice tone="warn">{countProblem}
-              {sentShort.length > 0 && <button type="button" className="ml-2 font-semibold underline" onClick={() => setCounts((p) => ({ ...p, true_false: (p.true_false ?? 0) + (p.word_order ?? 0), word_order: 0 }))}>ใช้จริง/เท็จแทน</button>}
+              {contentShort && <button type="button" className="ml-2 font-semibold underline" onClick={() => setCounts((p) => fit(p, chosenCats))}>ย้ายข้อส่วนเกินไปแบบที่ใช้คำแทน</button>}
             </Notice>}
           </div>
         </Card>
@@ -766,13 +820,13 @@ function FormDetail({ id, fresh, shortages, token, catalog, forms, approvers, as
                 <div className="text-sm text-[#6B7178]">{it.position}.</div>
                 <div className="min-w-0">
                   <div className="text-xs text-[#555B63]">{fmtLabel(it.format)}{it.category ? ` · หมวด ${it.category}` : ""}{it.status !== "approved" ? ` · ${STATUS_TH[it.status] ?? it.status}` : ""}</div>
-                  <div className={`mt-0.5 break-words text-lg ${it.format === "word_order" ? "" : "font-[family-name:var(--font-sc)]"}`}>{it.format === "word_order" ? `เรียงคำให้เป็นประโยค: “${it.stem}”` : it.stem}</div>
+                  <StemView it={it} />
                   {it.audio_path && <audio controls preload="none" src={audioUrl(it.audio_path)} className="mt-1 h-8 w-56 max-w-full" />}
                 </div>
                 <div className="flex flex-col gap-2 self-center">
                   <ul className="flex flex-wrap gap-2 text-sm">
                     {it.choices.map((c, i) => (
-                      <li key={i} className={`rounded-lg border px-2.5 py-1 ${c.correct ? "border-correct bg-[#E3F4EB] font-semibold text-[#146C43]" : it.traps?.[c.label] ? "border-[#E4C77A] bg-star-soft" : "border-[#DEDED8]"} ${it.format === "word_order" ? "font-[family-name:var(--font-sc)]" : ""}`}>
+                      <li key={i} className={`rounded-lg border px-2.5 py-1 ${c.correct ? "border-correct bg-[#E3F4EB] font-semibold text-[#146C43]" : it.traps?.[c.label] ? "border-[#E4C77A] bg-star-soft" : "border-[#DEDED8]"} ${it.format === "word_order" || it.format === "fill_blank" ? "font-[family-name:var(--font-sc)]" : ""}`}>
                         {c.label}{c.correct ? " ✓" : ""}
                         {it.traps?.[c.label] && <span className="block text-[11px] font-normal text-star-ink">{TRAP_TH[it.traps[c.label]] ?? it.traps[c.label]}</span>}
                       </li>

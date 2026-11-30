@@ -7,13 +7,19 @@
 4. อัปเดต words.audio_path
 
 รัน:  python scripts/generate_audio.py
+      python scripts/generate_audio.py --sentences   → เสียงประโยคที่ทีมอนุมัติแล้ว (ข้อ "ฟังประโยค" ในหลังบ้าน)
+                                                     → path sentences/{id}.mp3 · อัปเดต sentences.audio_path
 ปลอดภัยรันซ้ำ: ข้ามคำที่มี mp3 local แล้ว + upsert ทับบน storage
+  (ประโยค: ไฟล์ local ตั้งชื่อตามข้อความ → แก้ประโยคแล้วรันใหม่ได้เสียงใหม่ · หลังบ้านล้าง audio_path ให้เองเมื่อแก้คำ)
+หมายเหตุ CG-01: เสียง TTS เป็นของที่เครื่องสร้าง — ทีมควรสุ่มฟังก่อนเปิดให้ผู้เรียน
 
 ดู docs/08_สเปค-พัฒนา/ARCHITECTURE.md §6
 """
 
 import asyncio
+import hashlib
 import json
+import sys
 import urllib.request
 import urllib.error
 from pathlib import Path
@@ -72,16 +78,19 @@ def upload(path_in_bucket: str, data: bytes):
     urllib.request.urlopen(req, timeout=60)
 
 
-async def gen_one(sem, wid, hanzi):
-    local = AUDIO_DIR / f"{wid}.mp3"
+async def gen_one(sem, wid, hanzi, kind="words"):
+    if kind == "sentences":   # ชื่อไฟล์ local ผูกกับข้อความ → ประโยคถูกแก้ = สร้างเสียงใหม่ ไม่ใช้ไฟล์เก่า
+        local = AUDIO_DIR.parent / "sentences" / f"{wid}-{hashlib.sha1(hanzi.encode()).hexdigest()[:8]}.mp3"
+    else:
+        local = AUDIO_DIR / f"{wid}.mp3"
     async with sem:
         try:
             if not (local.exists() and local.stat().st_size > 500):
                 c = edge_tts.Communicate(hanzi, VOICE, rate=RATE)
                 await c.save(str(local))
             data = local.read_bytes()
-            await asyncio.to_thread(upload, f"words/{wid}.mp3", data)
-            return (wid, f"words/{wid}.mp3")
+            await asyncio.to_thread(upload, f"{kind}/{wid}.mp3", data)
+            return (wid, f"{kind}/{wid}.mp3")
         except Exception as e:
             print(f"  [fail] {hanzi} (id={wid}): {e}")
             return None
@@ -91,21 +100,28 @@ async def main():
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     ensure_bucket()
 
+    kind = "sentences" if "--sentences" in sys.argv else "words"
+    (AUDIO_DIR.parent / "sentences").mkdir(parents=True, exist_ok=True)
     with psycopg.connect(DB_URL) as conn:
         with conn.cursor() as cur:
-            cur.execute("select id, hanzi from public.words order by id")
-            words = cur.fetchall()
-    print(f"คำทั้งหมด: {len(words)} — เริ่มสร้าง+อัปเสียง (concurrency={CONCURRENCY}) ...")
+            if kind == "sentences":   # เฉพาะประโยคที่ทีมอนุมัติแล้ว · อ่านทั้งประโยค + เครื่องหมายท้าย (คำถามได้น้ำเสียงคำถาม)
+                cur.execute("select id, tokens from public.sentences where status = 'approved' order by id")
+                q = ("吗", "呢", "什么", "几", "多少", "谁", "哪", "怎么")
+                words = [(sid, "".join(t) + ("？" if any(x in "".join(t) for x in q) else "。")) for sid, t in cur.fetchall()]
+            else:
+                cur.execute("select id, hanzi from public.words order by id")
+                words = cur.fetchall()
+    print(f"{'ประโยค' if kind == 'sentences' else 'คำ'}ทั้งหมด: {len(words)} — เริ่มสร้าง+อัปเสียง (concurrency={CONCURRENCY}) ...")
 
     sem = asyncio.Semaphore(CONCURRENCY)
-    results = await asyncio.gather(*[gen_one(sem, wid, hz) for wid, hz in words])
+    results = await asyncio.gather(*[gen_one(sem, wid, hz, kind) for wid, hz in words])
     ok = [r for r in results if r]
     print(f"สำเร็จ {len(ok)}/{len(words)}")
 
     if ok:
         with psycopg.connect(DB_URL) as conn:
             with conn.cursor() as cur:
-                cur.executemany("update public.words set audio_path = %s where id = %s",
+                cur.executemany(f"update public.{kind} set audio_path = %s where id = %s",
                                 [(p, wid) for wid, p in ok])
             conn.commit()
         print(f"[ok] อัปเดต audio_path แล้ว {len(ok)} แถว")
