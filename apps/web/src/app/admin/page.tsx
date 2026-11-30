@@ -41,7 +41,7 @@ type DetailItem = {
 };
 type Sentence = {
   id: number; category: number | null; tokens: string[]; pinyin: string; meaning_th: string; focus_th: string | null; status: string; approved_at: string | null;
-  source_attribution: string | null; skill_code: string | null; skill_name: string | null; approved_by_name: string | null; used_in_items: number;
+  source_attribution: string | null; skill_code: string | null; skill_name: string | null; approved_by_name: string | null; used_in_items: number; audio_path: string | null;
 };
 type Word = { id: number; hanzi: string; pinyin: string; meaning_th: string | null; category: number | null; audio_path: string | null; th_reviewed: boolean; review_status: string | null };
 
@@ -1243,6 +1243,12 @@ function SentenceBank({ token, catalog, approvers, ask, onChanged, onCount }: { 
                       <div className="mt-1 flex flex-wrap gap-1.5">{s.tokens.map((x, i) => <span key={i} className="rounded-md border border-[#DEDED8] bg-white px-2 py-0.5 font-[family-name:var(--font-sc)] text-lg">{x}</span>)}</div>
                       <div className="mt-1 text-sm text-[#555B63]">{s.pinyin}</div>
                       <div className="text-sm">{s.meaning_th}{s.focus_th ? <span className="text-[#555B63]"> · {s.focus_th}</span> : null}</div>
+                      {s.audio_path ? (
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#555B63]">
+                          <audio controls preload="none" src={audioUrl(s.audio_path)} aria-label={`เสียงประโยค ${s.tokens.join("")}`} className="h-8 w-56 max-w-full" />
+                          <span>เสียงจากเครื่อง (TTS) — ฟังก่อนเปิดชุดให้ผู้เรียน</span>
+                        </div>
+                      ) : approved ? <div className="mt-1 text-xs text-[#6B7178]">ยังไม่มีไฟล์เสียง — ข้อฟังประโยคยังใช้ประโยคนี้ไม่ได้</div> : null}
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#555B63]">
                         <label htmlFor={`sc${s.id}`}>หมวด</label>
                         <select id={`sc${s.id}`} value={s.category ?? ""} disabled={approved || b} onChange={(e) => void run(s.id, `/admin/sentences/${s.id}`, "PATCH", { category: Number(e.target.value) })} className="min-h-9 rounded-md border border-[#DEDED8] bg-white px-1 disabled:opacity-70">

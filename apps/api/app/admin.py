@@ -1199,9 +1199,9 @@ def remove_item(form_id: int, item_id: int):
 def list_sentences():
     with connect() as conn, conn.cursor() as cur:
         cur.execute(
-            """select s.id, s.category, s.tokens, s.pinyin, s.meaning_th, s.focus_th, s.status, s.approved_at, s.source_attribution,
+            """select s.id, s.category, s.tokens, s.pinyin, s.meaning_th, s.focus_th, s.status, s.approved_at, s.source_attribution, s.audio_path,
                       sk.code as skill_code, sk.name_th as skill_name, u.display_name as approved_by_name,
-                      (select count(*) from public.items i where i.item_type = 'word_order' and (i.answer_key->>'sentence_id')::bigint = s.id) as used_in_items
+                      (select count(*) from public.items i where (i.answer_key->>'sentence_id')::bigint = s.id) as used_in_items
                  from public.sentences s left join public.skills sk on sk.id = s.skill_id left join public.users u on u.id = s.approved_by
                 order by (s.status = 'approved'), s.category nulls first, s.id"""
         )
