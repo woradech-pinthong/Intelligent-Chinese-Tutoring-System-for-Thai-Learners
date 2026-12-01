@@ -265,7 +265,24 @@ function LearnWordInner({ cat, extra }: { cat: number; extra: boolean }) {
         <span className="block h-2.5 rounded-full bg-honey transition-all duration-300" style={{ width: `${((idx + 1) / deck.length) * 100}%` }} />
       </span>
       <div className="flex items-center justify-between px-5 pt-1.5">
-        <span className="text-[13px] text-ink-3">{inPlan ? "ขั้นคำใหม่ของแผนวันนี้" : `ไม่อยู่ในแผน · คำที่ ${firstNum} ถึง ${firstNum + deck.length - 1}`}</span>
+        {/* ย้อนดูคำก่อนหน้า — เพิ่มจากร่างตะวัน (บอล 2 ธ.ค.: เรียนคำใหม่ต้องย้อนกลับได้) · ย้อนแล้วไม่นับซ้ำ ไม่กระทบกำหนดทวน */}
+        {idx > 0 ? (
+          <button
+            type="button"
+            onClick={() => {
+              setCheck(null);
+              setIdx((i) => Math.max(0, i - 1));
+            }}
+            className="flex min-h-11 items-center gap-1 whitespace-nowrap text-sm font-semibold text-bamboo"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+            คำก่อนหน้า
+          </button>
+        ) : (
+          <span className="text-[13px] text-ink-3">{inPlan ? "ขั้นคำใหม่ของแผนวันนี้" : `ไม่อยู่ในแผน · คำที่ ${firstNum} ถึง ${firstNum + deck.length - 1}`}</span>
+        )}
         <button type="button" onClick={openCheck} className="flex min-h-11 items-center whitespace-nowrap text-sm font-semibold text-bamboo">
           รู้คำนี้แล้ว ›
         </button>
