@@ -43,7 +43,7 @@ const NAV: { href: string; label: string; icon: React.ReactNode }[] = [
 
 // จอชั้นในที่วาดใหม่ตามร่างแล้ว — มีแถบบน (ย้อนกลับ) กับแถบล่าง (ปุ่มหลัก) ของตัวเอง จึงไม่วางหัว 星航 กับเมนูล่างซ้อน
 // เพิ่มเส้นทางเข้ารายการนี้เมื่อวาดจอนั้นใหม่เสร็จ (จอที่ยังไม่ได้วาดใหม่ยังต้องพึ่งเมนูล่างในการออก)
-const OWN_CHROME = ["/learn/category", "/learn/word", "/review", "/practice/set", "/quiz", "/cards/list", "/cards/search", "/cards/word"];
+const OWN_CHROME = ["/learn/category", "/learn/word", "/review", "/practice/set", "/quiz", "/cards/list", "/cards/search", "/cards/word", "/progress", "/settings", "/help"];
 
 const DAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
 const MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
@@ -59,7 +59,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  if (OWN_CHROME.some((p) => path.startsWith(p))) {
+  // /progress/detail = หน้าสถิติเดิมของทีม ยังใช้หัวกับเมนูล่างของโครงหลัก
+  if (path !== "/progress/detail" && OWN_CHROME.some((p) => path.startsWith(p))) {
     return <div className="learner mx-auto flex min-h-screen max-w-md flex-col bg-paper text-ink">{children}</div>;
   }
 

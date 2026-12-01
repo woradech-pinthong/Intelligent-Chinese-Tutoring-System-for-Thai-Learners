@@ -13,7 +13,7 @@ import Link from "next/link";
 import { supabase, audioUrl, type Word } from "@/lib/supabase";
 import { CATEGORIES } from "@/data/categories";
 import { loadCards, review, Rating } from "@/lib/fsrs";
-import { WORDS_PER_DAY, learnedToday, recordLearnedToday, audioRate, toggleAudioRate, playAtUserRate } from "@/lib/daily";
+import { WORDS_PER_DAY, learnedToday, recordLearnedToday, audioRate, toggleAudioRate, playAtUserRate, autoPlayOn } from "@/lib/daily";
 import { splitSyllables, toneOf } from "@/lib/pinyin-tone";
 import { shuffle } from "@/lib/random";
 import { Center, ErrorState } from "@/components/Feedback";
@@ -102,7 +102,7 @@ function LearnWordInner({ cat, extra }: { cat: number; extra: boolean }) {
 
   // เล่นเสียงเองเมื่อเปลี่ยนคำ (หูมาก่อนตา — PA-05)
   useEffect(() => {
-    if (word && !check) play();
+    if (word && !check && autoPlayOn()) play();
   }, [word, play, check]);
 
   // ประโยคตัวอย่างของคำนี้ — เลือกประโยคที่มีคำนี้เป็นคำหนึ่งในประโยค (หมวดเดียวกันก่อน)

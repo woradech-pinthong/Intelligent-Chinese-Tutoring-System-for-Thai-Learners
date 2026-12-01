@@ -80,3 +80,25 @@ export function playAtUserRate(url: string): void {
   a.playbackRate = audioRate();
   a.play().catch(() => {});
 }
+
+// ---------- เล่นเสียงเองเมื่อเปิดคำใหม่ (จอตั้งค่าในร่างหน้าบ้านของตะวัน) — ค่าเริ่มต้น = เปิด ----------
+
+const AUTOPLAY_KEY = "xh_autoplay_off";
+
+export function autoPlayOn(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    return window.localStorage.getItem(AUTOPLAY_KEY) !== "1";
+  } catch {
+    return true;
+  }
+}
+
+export function setAutoPlay(on: boolean): void {
+  try {
+    if (on) window.localStorage.removeItem(AUTOPLAY_KEY);
+    else window.localStorage.setItem(AUTOPLAY_KEY, "1");
+  } catch {
+    /* เขียนไม่ได้ก็ข้าม — ใช้ค่าเริ่มต้น */
+  }
+}
