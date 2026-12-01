@@ -147,7 +147,20 @@ export const READINESS: SkillScores = { vocab: 78, listening: 61, reading: 82, s
 // ---------- เก็บผล pre-test ไว้ในเครื่อง (ไม่มี backend) ----------
 const PRETEST_KEY = "xh_pretest_v1";
 
-export type PretestResult = { ts: number; skills: SkillScores; correct: number; total: number };
+export type PretestResult = {
+  ts: number;
+  skills: SkillScores;
+  correct: number;
+  total: number;
+  /** 2 = ชุด 20 ข้อ ฟัง+อ่าน (lib/pretest.ts) · ไม่มี = ชุดตัวอย่าง 8 ข้อเดิม */
+  v?: number;
+  /** จุดที่ควรเน้น: [ข้อที่พลาด, ข้อทั้งหมด] */
+  focus?: { tone: [number, number]; retro: [number, number] };
+  /** หมวดที่ทำส่วนอ่านถูกหมด → ข้ามได้ (FE-03) */
+  skipCats?: number[];
+  /** เวลาที่ใช้ทำ (ms) */
+  ms?: number;
+};
 
 export function loadPretest(): PretestResult | null {
   if (typeof window === "undefined") return null;

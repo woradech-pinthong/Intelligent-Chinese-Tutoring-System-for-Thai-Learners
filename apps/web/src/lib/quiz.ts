@@ -1,3 +1,4 @@
+import { loadPretest } from "@/data/mockData";
 import { loadCards } from "@/lib/fsrs";
 
 // คลังผลควิซท้ายหมวด (m3-2) — เก็บ localStorage ก่อน พอมี Auth (m7-1) ค่อยย้ายขึ้น Supabase
@@ -71,7 +72,9 @@ export function attemptsOf(cat: number): QuizAttempt[] {
  * เปิดหลังเรียนคำแรกของหมวดนั้น · แทน QZ-12 เดิม (ต้องผ่านควิซหมวดก่อนหน้า) ซึ่งยกเลิกแล้ว
  * ส่ง id ของคำในหมวดเข้ามา — เปิดเมื่อมีอย่างน้อย 1 คำที่เริ่มเรียนแล้ว (มีการ์ดทวนในเครื่อง)
  */
-export function quizUnlocked(catWordIds: number[]): boolean {
+export function quizUnlocked(catWordIds: number[], cat?: number): boolean {
+  // หมวดที่ทำส่วนอ่านของข้อสอบก่อนเรียนถูกหมด = ข้ามได้ ควิซเปิดทันที (FE-03)
+  if (cat !== undefined && (loadPretest()?.skipCats ?? []).includes(cat)) return true;
   const learned = loadCards();
   return catWordIds.some((id) => learned[id] !== undefined);
 }

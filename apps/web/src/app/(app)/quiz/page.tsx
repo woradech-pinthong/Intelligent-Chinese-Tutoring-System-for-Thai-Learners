@@ -98,7 +98,7 @@ function QuizInner({ cat }: { cat: number | null }) {
         const ss = !s.error && s.data ? (s.data as Sentence[]).filter((x) => Array.isArray(x.tokens) && x.tokens.length > 1) : [];
         setWords(ws);
         setSentences(ss);
-        setLocked(!quizUnlocked(ws.map((x) => x.id)));
+        setLocked(!quizUnlocked(ws.map((x) => x.id), cat ?? undefined));
         setQuestions(buildQuizSet(ws, ss, cat));
       }
       setLoading(false);

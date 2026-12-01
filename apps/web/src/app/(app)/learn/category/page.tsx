@@ -19,6 +19,7 @@ import { Center } from "@/components/Feedback";
 import { BookCover } from "@/components/BookCover";
 import { ArrowRightIcon, ChevronIcon, FootBar, LockIcon, TopBar } from "@/components/Screen";
 import { foundationGate, loadFoundation } from "@/lib/foundation";
+import { loadPretest } from "@/data/mockData";
 
 const ICON = {
   words: (
@@ -41,13 +42,15 @@ function CategoryInner({ cat }: { cat: number | null }) {
   const j = useJourney();
   const [todayCount, setTodayCount] = useState(0);
   const [foundLocked, setFoundLocked] = useState(false);
+  const [skippable, setSkippable] = useState(false); // ส่วนอ่านของข้อสอบก่อนเรียนถูกหมด → ข้ามได้ ควิซเปิดทันที (FE-03)
 
   useEffect(() => {
     queueMicrotask(() => {
       setTodayCount(learnedTodayCount());
       setFoundLocked(foundationGate(loadFoundation(), false) === "required");
+      setSkippable(cat !== null && (loadPretest()?.skipCats ?? []).includes(cat));
     });
-  }, []);
+  }, [cat]);
 
   const meta = CATEGORIES.find((c) => c.id === cat);
   if (!cat || !meta) {
@@ -116,7 +119,7 @@ function CategoryInner({ cat }: { cat: number | null }) {
 
   // ---- สารบัญ ----
   const practiceOpen = started;
-  const quizOpen = started;
+  const quizOpen = started || skippable;
   const quizLockNote = "เปิดหลังเรียนคำแรก";
 
   // ---- ปุ่มหลัก (ปุ่มเดียว) ----
@@ -202,7 +205,9 @@ function CategoryInner({ cat }: { cat: number | null }) {
                   ? quizLockNote
                   : book.quizBest !== null
                     ? `${book.passed ? "ผ่าน" : "ทำได้"} ${book.quizBest} / ${QUIZ_TOTAL}${book.passed ? "" : ` · ผ่านที่ ${QUIZ_PASS} ข้อ`}`
-                    : `${QUIZ_TOTAL} ข้อ · เปิดแล้ว`
+                    : skippable && !started
+                      ? "ข้ามได้ · ทำควิซได้เลย"
+                      : `${QUIZ_TOTAL} ข้อ · เปิดแล้ว`
               }
             />
             </div>
