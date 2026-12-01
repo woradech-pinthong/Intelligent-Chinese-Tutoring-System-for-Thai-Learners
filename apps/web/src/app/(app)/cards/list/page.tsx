@@ -1,8 +1,10 @@
 "use client";
 
 // รายการคำในหมวด — ตามร่างหน้าบ้านของตะวัน (จอ Cards-List · Cards-List-Off · 1 ธ.ค. 2569)
-// แสดงเฉพาะคำที่เรียนแล้ว (คำที่ยังไม่เรียนบอกเป็นจำนวนท้ายรายการ) · สวิตช์พินอินมุมขวาบน (กติกาจัดจอข้อ 6: ปิดพินอินได้ในรายการคำ)
-// แท็บ: ทั้งหมด · ใกล้ลืม (ถึงกำหนดทวนแล้ว) — แท็บ "ยังไม่แม่น" ของร่างรอข้อมูลความแม่นรายคำ
+// สวิตช์พินอินมุมขวาบน (กติกาจัดจอข้อ 6: ปิดพินอินได้ในรายการคำ)
+// แท็บ: เรียนแล้ว · ใกล้ลืม (ถึงกำหนดทวนแล้ว) · ทุกคำ — แท็บ "ยังไม่แม่น" ของร่างรอข้อมูลความแม่นรายคำ
+// "ทุกคำ" เพิ่มจากร่าง (บอล 2 ธ.ค.: ผู้เรียนต้องมีที่ดูคำทั้งหมดของหมวด รวมคำที่ยังไม่เรียน) — คำที่ยังไม่เรียนติดป้าย "ยังไม่เรียน"
+// ยังไม่เคยเรียนคำในหมวดนี้เลย → เปิดมาที่แท็บทุกคำ (ไม่เจอรายการว่าง)
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -15,13 +17,13 @@ import { Pinyin } from "@/components/Pinyin";
 import { BOOKS } from "@/components/BookCover";
 import { TopBar } from "@/components/Screen";
 
-function ListInner({ cat }: { cat: number }) {
+function ListInner({ cat, want }: { cat: number; want: "every" | null }) {
   const [words, setWords] = useState<Word[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [cards, setCards] = useState<Record<number, { due: Date }>>({});
   const [pinyinOn, setPinyinOn] = useState(true);
-  const [tab, setTab] = useState<"all" | "due">("all");
+  const [picked, setPicked] = useState<"learned" | "due" | "every" | null>(want);
 
   useEffect(() => {
     (async () => {
@@ -42,7 +44,8 @@ function ListInner({ cat }: { cat: number }) {
   const learned = useMemo(() => words.filter((w) => cards[w.id]), [words, cards]);
   const [now] = useState(() => Date.now());
   const due = useMemo(() => learned.filter((w) => new Date(cards[w.id].due).getTime() <= now), [learned, cards, now]);
-  const shown = tab === "all" ? learned : due;
+  const tab = picked ?? (learned.length ? "learned" : "every");
+  const shown = tab === "learned" ? learned : tab === "due" ? due : words;
 
   if (!meta) return <Center>ไม่พบหมวดนี้</Center>;
   if (loading) return <Center>กำลังเปิดรายการคำ...</Center>;
@@ -81,8 +84,9 @@ function ListInner({ cat }: { cat: number }) {
         <div role="tablist" className="flex gap-2">
           {(
             [
-              { id: "all", label: "ทั้งหมด" },
+              { id: "learned", label: `เรียนแล้ว ${learned.length}` },
               { id: "due", label: `ใกล้ลืม${due.length ? ` ${due.length}` : ""}` },
+              { id: "every", label: `ทุกคำ ${words.length}` },
             ] as const
           ).map((t) => (
             <button
@@ -90,7 +94,7 @@ function ListInner({ cat }: { cat: number }) {
               type="button"
               role="tab"
               aria-selected={tab === t.id}
-              onClick={() => setTab(t.id)}
+              onClick={() => setPicked(t.id)}
               className={`min-h-11 rounded-full px-4 text-sm ${tab === t.id ? "bg-bamboo font-semibold text-on-bamboo" : "border-[1.5px] border-line bg-card text-ink-2"}`}
             >
               {t.label}
@@ -100,7 +104,7 @@ function ListInner({ cat }: { cat: number }) {
 
         {shown.length === 0 ? (
           <div className="rounded-[18px] bg-sand-soft px-4 py-3.5 text-[15px] leading-[22px] text-ink-2">
-            {tab === "due" ? "ตอนนี้ไม่มีคำที่ถึงกำหนดทวน" : "ยังไม่มีคำในหมวดนี้ เรียนคำแรกแล้วคำจะมาอยู่ที่นี่"}
+            {tab === "due" ? "ตอนนี้ไม่มีคำที่ถึงกำหนดทวน" : "ยังไม่มีคำที่เรียนแล้วในหมวดนี้ แตะ “ทุกคำ” เพื่อดูคำทั้งหมวด"}
           </div>
         ) : (
           <div className="flex flex-col overflow-hidden rounded-[22px] border-[1.5px] border-line bg-card">
@@ -113,6 +117,7 @@ function ListInner({ cat }: { cat: number }) {
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="text-[15px] font-semibold leading-[22px]">{w.meaning_th}</span>
                     {pinyinOn && <Pinyin text={w.pinyin} className="text-sm font-medium" />}
+                    {tab === "every" && !cards[w.id] && <span className="text-[12px] leading-4 text-ink-3">ยังไม่เรียน</span>}
                   </span>
                 </Link>
                 {w.audio_path && (
@@ -133,9 +138,17 @@ function ListInner({ cat }: { cat: number }) {
           </div>
         )}
         {words.length - learned.length > 0 && (
-          <Link href={`/learn/category?cat=${cat}`} className="px-1.5 text-sm text-ink-3 underline decoration-line-strong underline-offset-4">
-            ยังไม่ได้เรียนอีก {words.length - learned.length} คำ · ไปที่เล่มนี้
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1.5 text-sm text-ink-3">
+            <span>ยังไม่ได้เรียนอีก {words.length - learned.length} คำ</span>
+            {tab !== "every" && (
+              <button type="button" onClick={() => setPicked("every")} className="min-h-9 font-semibold text-bamboo">
+                ดูทุกคำ
+              </button>
+            )}
+            <Link href={`/learn/category?cat=${cat}`} className="flex min-h-9 items-center font-semibold text-bamboo">
+              ไปเรียนที่เล่มนี้
+            </Link>
+          </div>
         )}
       </div>
     </>
@@ -152,5 +165,5 @@ export default function CardsListPage() {
 function FromQuery() {
   const sp = useSearchParams();
   const cat = Number(sp.get("cat")) || 1;
-  return <ListInner key={cat} cat={cat} />;
+  return <ListInner key={sp.toString()} cat={cat} want={sp.get("tab") === "every" ? "every" : null} />;
 }

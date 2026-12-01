@@ -37,13 +37,16 @@ export default function CardsPage() {
         <div className="flex items-end gap-2">
           <Mascot className="h-[72px] w-[72px] shrink-0" shadow />
           <div className="mb-2 flex-1 rounded-[20px] rounded-bl-md border-[1.5px] border-line bg-card px-4 py-3.5 text-[15px] leading-[22px] text-ink-2">
-            ยังไม่มีคำในบัตร เรียนคำแรกแล้วคำจะมาอยู่ที่นี่
+            ยังไม่มีคำที่เรียนแล้ว แตะหมวดด้านล่างเพื่อดูคำทั้งหมดล่วงหน้าได้
           </div>
         </div>
       )}
 
       <section className="flex flex-col gap-2">
-        <div className="px-1.5 text-[13px] font-semibold leading-5 text-ink-3">คำแยกตามหมวด</div>
+        <div className="flex items-baseline justify-between px-1.5 text-[13px] leading-5 text-ink-3">
+          <span className="font-semibold">คำแยกตามหมวด</span>
+          <span>แตะหมวดเพื่อดูทุกคำ</span>
+        </div>
         <div className="flex flex-col overflow-hidden rounded-[22px] border-[1.5px] border-line bg-card">
           {j.islands.map((b) => (
             <Link key={b.cat.id} href={`/cards/list?cat=${b.cat.id}`} className="flex min-h-[76px] items-center gap-3.5 border-t border-dashed border-line px-4 py-3 first:border-t-0">
@@ -64,7 +67,7 @@ export default function CardsPage() {
                     <span className="block h-2 rounded bg-honey" style={{ width: `${b.total ? (b.learned / b.total) * 100 : 0}%` }} />
                   </span>
                   <span className="shrink-0 text-[13px] text-ink-3">
-                    {b.learned} / {b.total} คำ
+                    {b.total ? `${b.learned} / ${b.total} คำ` : "…"}
                   </span>
                 </span>
               </span>
