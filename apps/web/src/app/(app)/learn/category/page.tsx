@@ -18,7 +18,7 @@ import { WORDS_PER_DAY, learnedTodayCount } from "@/lib/daily";
 import { Center } from "@/components/Feedback";
 import { BookCover } from "@/components/BookCover";
 import { ArrowRightIcon, ChevronIcon, FootBar, LockIcon, TopBar } from "@/components/Screen";
-import { foundationGate, loadFoundation } from "@/lib/foundation";
+import { foundationGate, loadFoundation, releaseToCategory } from "@/lib/foundation";
 import { loadPretest } from "@/data/mockData";
 
 const ICON = {
@@ -73,13 +73,25 @@ function CategoryInner({ cat }: { cat: number | null }) {
         <div className="flex flex-1 flex-col items-center gap-4 px-6 pt-10 text-center">
           <BookCover book={cat} size="lg" className="opacity-45" />
           <h1 className="font-[family-name:var(--font-display)] text-[22px] font-medium leading-8">เล่มนี้ยังล็อก</h1>
-          <p className="text-[15px] leading-[23px] text-ink-2">เปิดเมื่อผ่านปูพื้นฐานเสียง ฝึกหูให้แยกคู่เสียงได้ 80% ทั้ง 2 กลุ่มก่อน</p>
+          <p className="text-[15px] leading-[23px] text-ink-2">แนะนำให้ผ่านปูพื้นฐานเสียงก่อน ฝึกหูให้แยกคู่เสียงได้ 80% ทั้ง 2 กลุ่ม</p>
+          <p className="text-sm leading-[21px] text-ink-3">ถ้าข้าม แผนแต่ละวันจะมีฝึกหู 5 ข้อ จนกว่าจะถึงเกณฑ์</p>
         </div>
         <FootBar>
           <Link href="/foundation" className="btn-main flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl text-lg">
             ไปปูพื้นฐานเสียง
             <ArrowRightIcon />
           </Link>
+          {/* ข้ามได้ (บอลเคาะ 2 ธ.ค.) — ฝึกหูจะแทรกในแผนวันละ 5 ข้อจนถึงเกณฑ์ */}
+          <button
+            type="button"
+            onClick={() => {
+              releaseToCategory();
+              setFoundLocked(false);
+            }}
+            className="btn-second flex min-h-[52px] w-full items-center justify-center rounded-2xl text-base"
+          >
+            ข้ามไปเรียนเล่มนี้ก่อน
+          </button>
         </FootBar>
       </>
     );

@@ -506,6 +506,9 @@ function FoundationHome({ j, found, nowTs }: { j: ReturnType<typeof useJourney>;
               <span className="text-[13px] text-ink-3">เปิดเมื่อผ่านปูพื้นฐานเสียง{first.total ? ` · ${first.total} คำ` : ""}</span>
             </span>
           </div>
+          <Link href={`/learn/category?cat=${first.cat.id}`} className="flex min-h-11 items-center self-start px-1 text-sm font-semibold text-bamboo underline underline-offset-4">
+            อยากข้ามไปเรียนหมวด {first.cat.id} ก่อน
+          </Link>
         </section>
       )}
     </div>

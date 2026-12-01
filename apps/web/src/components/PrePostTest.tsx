@@ -23,7 +23,7 @@ import { GroupLabel } from "@/components/EarGoal";
 import { ArrowRightIcon, FootBar, TopBar } from "@/components/Screen";
 import { toneOf } from "@/lib/pinyin-tone";
 import { WORDS_PER_DAY } from "@/lib/daily";
-import { dayKey } from "@/lib/foundation";
+import { dayKey, releaseToCategory } from "@/lib/foundation";
 import { bestScore, QUIZ_PASS } from "@/lib/quiz";
 import {
   LEVELS,
@@ -861,6 +861,22 @@ function Test({ kind, wantDay1 }: { kind: TestKind; wantDay1: boolean }) {
           <Link href="/pretest?done=1" className="btn-second flex min-h-[52px] w-full items-center justify-center rounded-2xl text-base">
             วันนี้พอแค่นี้
           </Link>
+        )}
+        {/* ผลฟังต่ำกว่า 40%: ข้ามไปหมวด 1 ได้ (บอลเคาะ 2 ธ.ค. — ไม่ล็อกตาย) แต่ฝึกหูจะแทรกในแผนวันละ 5 ข้อจนถึงเกณฑ์ */}
+        {mode === "must" && (
+          <div className="flex flex-col items-center gap-0.5 pt-1 text-center">
+            <button
+              type="button"
+              onClick={() => {
+                releaseToCategory();
+                router.push("/learn/category?cat=1");
+              }}
+              className="flex min-h-11 items-center text-[15px] font-semibold text-bamboo underline underline-offset-4"
+            >
+              ข้ามไปเรียนหมวด 1 ก่อน
+            </button>
+            <span className="text-[13px] leading-[19px] text-ink-3">ข้ามได้ แต่แผนแต่ละวันจะมีฝึกหู 5 ข้อ จนกว่าจะแยกเสียงได้ถึงเกณฑ์</span>
+          </div>
         )}
       </div>
     </div>
