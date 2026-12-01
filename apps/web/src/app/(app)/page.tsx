@@ -14,6 +14,8 @@ import { BookCover } from "@/components/BookCover";
 import { loadPretest } from "@/data/mockData";
 import { WORDS_PER_DAY, learnedTodayCount } from "@/lib/daily";
 import { loadRounds, practiceHref, type Round } from "@/lib/progress";
+import { EarGoals } from "@/components/EarGoal";
+import { EAR_MINI, EAR_SET, earDoneToday, foundationGate, loadFoundation, nextStage, type FoundationState } from "@/lib/foundation";
 
 type Step = { title: React.ReactNode; note?: string; href: string; done: boolean };
 
@@ -38,12 +40,16 @@ export default function Home() {
   const [pretestDone, setPretestDone] = useState<boolean | null>(null);
   const [todayCount, setTodayCount] = useState(0);
   const [rounds, setRounds] = useState<Round[]>([]);
+  const [found, setFound] = useState<FoundationState | null>(null);
+  const [nowTs, setNowTs] = useState(0);
 
   useEffect(() => {
     queueMicrotask(() => {
       setPretestDone(loadPretest() !== null);
       setTodayCount(learnedTodayCount());
       setRounds(loadRounds());
+      setFound(loadFoundation());
+      setNowTs(Date.now());
     });
   }, []);
 
@@ -51,8 +57,12 @@ export default function Home() {
   if (pretestDone === false) return <DayOne />;
 
   const cur = j.current; // เล่มที่กำลังอ่าน = หมวดแรกที่ยังไม่ผ่านควิซ
-  const ready = !j.loading && j.due !== null && pretestDone !== null;
-  const steps = ready ? buildSteps(j, cur, todayCount, rounds) : [];
+  const ready = !j.loading && j.due !== null && pretestDone !== null && found !== null;
+
+  // ผลฟังของข้อสอบก่อนเรียนต่ำกว่า 40% → ช่วงปูพื้นฐานเสียง หมวด 1–5 ยังล็อก (สมุดกฎ FE-02 · ร่าง Home-Foundation)
+  if (ready && found && foundationGate(found, j.learnedWords > 0) === "required") return <FoundationHome j={j} found={found} nowTs={nowTs} />;
+
+  const steps = ready ? buildSteps(j, cur, todayCount, rounds, found, nowTs) : [];
   const next = steps.find((s) => !s.done) ?? null;
   const allDone = ready && steps.length > 0 && !next;
   const remaining = j.islands.filter((i) => !i.passed).reduce((s, i) => s + (i.total - i.learned), 0);
@@ -244,7 +254,14 @@ export default function Home() {
 }
 
 // ---------- แผนวันนี้ 3 ขั้น (สมุดกฎ FE-05) ----------
-function buildSteps(j: ReturnType<typeof useJourney>, cur: Island | null, todayCount: number, rounds: Round[]): Step[] {
+function buildSteps(
+  j: ReturnType<typeof useJourney>,
+  cur: Island | null,
+  todayCount: number,
+  rounds: Round[],
+  found: FoundationState | null,
+  nowTs: number,
+): Step[] {
   const steps: Step[] = [];
   const due = j.due ?? 0;
 
@@ -255,6 +272,16 @@ function buildSteps(j: ReturnType<typeof useJourney>, cur: Island | null, todayC
       note: due > 0 ? "ทวนตอนที่กำลังจะลืม จำได้นานที่สุด" : "วันนี้ไม่มีคำค้างทวน",
       href: "/review",
       done: due === 0,
+    });
+  }
+
+  // ฝึกหูแทรกวันละ 5 ข้อ — คนที่ไปเรียนหมวด 1 ก่อนทั้งที่หูยังไม่ถึงเกณฑ์ (สมุดกฎ PA-08 · ร่าง Foundation-Stuck)
+  if (found?.released && !found.passedAt) {
+    steps.push({
+      title: `ฝึกหูแยกคู่เสียง ${EAR_MINI} ข้อ`,
+      note: "ประมาณ 1 นาที · ทำทุกวันจนถึงเกณฑ์",
+      href: `/foundation/ear?n=${EAR_MINI}`,
+      done: earDoneToday(found, nowTs) >= EAR_MINI,
     });
   }
 
@@ -346,6 +373,111 @@ function RowLink({ href, title, note, icon }: { href: string; title: string; not
       </span>
       <Chevron />
     </Link>
+  );
+}
+
+// ---------- หน้าวันนี้ช่วงปูพื้นฐานเสียง (ร่าง Home-Foundation) ----------
+function FoundationHome({ j, found, nowTs }: { j: ReturnType<typeof useJourney>; found: FoundationState; nowTs: number }) {
+  const lesson = nextStage(found);
+  const earDone = earDoneToday(found, nowTs) >= EAR_SET;
+  const day = found.days.length + (earDoneToday(found, nowTs) > 0 ? 0 : 1);
+  const steps: Step[] = [
+    ...(lesson ? [{ title: `บทเรียนด่าน ${lesson.id} · ${lesson.title}`, note: "ไม่มีสอบ อ่านจบได้ในวันแรก", href: `/foundation/lesson?stage=${lesson.id}`, done: false }] : []),
+    { title: `ฝึกหูแยกคู่เสียง ${EAR_SET} ข้อ`, note: "5 นาที", href: "/foundation/ear", done: earDone },
+  ];
+  const next = steps.find((s) => !s.done) ?? null;
+  const first = j.islands[0];
+  return (
+    <div className="flex flex-col gap-6 px-5 pb-6 pt-2">
+      <div className="flex items-end gap-2">
+        <Mascot className="h-[84px] w-[84px] shrink-0" mood={next ? "greet" : "celebrate"} shadow />
+        <div className="mb-2.5 flex flex-1 flex-col gap-1 rounded-[20px] rounded-bl-md border-[1.5px] border-line bg-card px-4 py-3.5">
+          <h1 className="font-[family-name:var(--font-display)] text-[23px] font-medium leading-8">ปูพื้นฐานเสียง วันที่ {day}</h1>
+          <span className="text-sm leading-[21px] text-ink-3">{next ? "ช่วงนี้วันละประมาณ 10 นาทีก็พอ" : "วันนี้ครบแล้ว พรุ่งนี้มาฝึกหูต่อ"}</span>
+        </div>
+      </div>
+
+      <section aria-label="แผนวันนี้" className="flex flex-col gap-1.5 rounded-[22px] border-[1.5px] border-line bg-card p-5">
+        <div className="flex min-h-11 items-center justify-between">
+          <h2 className="font-[family-name:var(--font-display)] text-[19px] font-medium leading-7">แผนวันนี้</h2>
+          <span className="rounded-full bg-sand px-3 py-1 text-[13px] font-semibold leading-5 text-ink-2">{next ? "ประมาณ 10 นาที" : "ครบแล้ว"}</span>
+        </div>
+        <ol>
+          {steps.map((s, i) => (
+            <li key={i} className={`flex min-h-14 items-center gap-3 ${i > 0 ? "border-t border-dashed border-line" : ""}`}>
+              <span
+                className={`flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-display)] text-sm font-medium ${
+                  s.done || s === next ? "bg-bamboo text-on-bamboo" : "bg-sand text-ink-2"
+                }`}
+              >
+                {s.done ? <Check /> : i + 1}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-base font-semibold leading-6">{s.title}</span>
+                <span className="text-[13px] leading-[19px] text-ink-3">{s.note}</span>
+              </span>
+              {s === next && <span className="whitespace-nowrap rounded-full bg-bamboo-soft px-2.5 py-[3px] text-[13px] font-semibold leading-[18px] text-bamboo">เริ่มที่นี่</span>}
+            </li>
+          ))}
+        </ol>
+        {next && (
+          <Link href={next.href} className="btn-main mt-2.5 flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl text-lg">
+            เริ่มวันนี้
+            <ArrowRight />
+          </Link>
+        )}
+      </section>
+
+      <section aria-label="ความคืบหน้าของหู">
+        <div className="mb-1.5 flex min-h-11 items-center justify-between">
+          <h2 className="font-[family-name:var(--font-display)] text-[19px] font-medium leading-7">หูของคุณตอนนี้</h2>
+          <Link href="/journey" className="flex min-h-11 items-center text-sm font-semibold text-bamboo">
+            ดูเส้นทาง ›
+          </Link>
+        </div>
+        <Link href="/foundation" className="flex items-stretch gap-4 rounded-[22px] border-[1.5px] border-line bg-card p-4">
+          <BookCover book={0} size="md" reading className="self-center" />
+          <span className="flex min-w-0 flex-1 flex-col gap-2">
+            <EarGoals state={found} short />
+            <span className="text-[13px] leading-[18px] text-ink-3">ถึง 80% ทั้ง 2 กลุ่ม จะเปิดหมวด 1</span>
+          </span>
+        </Link>
+      </section>
+
+      <section aria-label="ชั้นหนังสือ">
+        <div className="mb-1.5 flex min-h-11 items-center justify-between">
+          <h2 className="font-[family-name:var(--font-display)] text-[19px] font-medium leading-7">ชั้นหนังสือ</h2>
+          <span className="text-[13px] text-ink-3">ผ่านแล้วจะเปิดหมวด 1</span>
+        </div>
+        <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1.5 pt-1 [scrollbar-width:none]">
+          <Link href="/foundation" aria-label={`ปูพื้นฐานเสียง วันที่ ${day}`} className="flex shrink-0 flex-col items-center gap-2">
+            <BookCover book={0} reading outlined />
+            <span className="text-[13px] font-semibold leading-[18px] text-bamboo">วันที่ {day}</span>
+          </Link>
+          {j.islands.map((b) => (
+            <span key={b.cat.id} aria-label={`หมวด ${b.cat.id} ล็อก`} className="flex shrink-0 flex-col items-center gap-2">
+              <BookCover book={b.cat.id} className="opacity-45" />
+              <span className="text-[13px] leading-[18px] text-ink-3">ล็อก</span>
+            </span>
+          ))}
+        </div>
+      </section>
+
+      {first && (
+        <section aria-label="เล่มถัดไป" className="flex flex-col gap-2">
+          <div className="px-1 text-[13px] font-semibold text-ink-3">เล่มถัดไป</div>
+          <div className="flex items-center gap-3.5 rounded-[22px] border-[1.5px] border-line bg-card p-4">
+            <BookCover book={first.cat.id} className="opacity-45" />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-base font-semibold leading-6">
+                หมวด {first.cat.id} · {first.cat.name}
+              </span>
+              <span className="text-[13px] text-ink-3">เปิดเมื่อผ่านปูพื้นฐานเสียง{first.total ? ` · ${first.total} คำ` : ""}</span>
+            </span>
+          </div>
+        </section>
+      )}
+    </div>
   );
 }
 

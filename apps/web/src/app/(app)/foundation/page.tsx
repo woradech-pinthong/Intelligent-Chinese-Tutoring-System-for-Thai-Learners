@@ -1,183 +1,272 @@
 "use client";
 
-// 🔤 พื้นฐานเสียง (Foundation)
-// กรอบที่อาจารย์ย้ำ: Foundation คือ "หนึ่งใน content" ไม่ใช่ระดับที่แยกออกจากระบบ
-//   → ใครทำ pre-test ได้ต่ำมากค่อยแนะให้เริ่มตรงนี้ · ใครพื้นดีข้ามไปเลือกหมวดได้เลย ไม่ล็อก
-//
-// ⚠️ เดโม: เนื้อหาในหน้านี้ยังเป็นโครง (mockData.FOUNDATION_STEPS) แบบฝึกจริงรอโมดูล 0
+// 🔤 ปูพื้นฐานเสียง (เล่ม 0) — ตามร่างหน้าบ้านของตะวัน: Foundation-Start · Foundation · Foundation-Stuck · Foundation-Done
+// หน้ารวมของเล่ม: ปก + ด่านที่ต้องทำต่อ + สารบัญ (บทเรียน 3 ด่าน ไม่มีสอบ · ฝึกหู 1 ด่านที่วัดผล)
+// สถานะ: ยังไม่เริ่ม → กำลังเรียน → (ฝึกครบ 3 วันยังไม่ถึงเกณฑ์ → เลือกไปหมวด 1 ก่อนได้) → ผ่านแล้ว กลับมาฝึกได้ทุกเมื่อ
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Icon } from "@/components/Icon";
-import { Pinyin } from "@/components/Pinyin";
-import { ProgressBar } from "@/components/ProgressBar";
-import { MascotSays } from "@/components/Mascot";
-import { CATEGORIES } from "@/data/categories";
-import { FOUNDATION_STEPS } from "@/data/mockData";
-import { speakZh, onVoicesReady } from "@/lib/speak";
+import { useRouter } from "next/navigation";
+import { TopBar, FootBar, ArrowRightIcon, ChevronIcon } from "@/components/Screen";
+import { BookCover } from "@/components/BookCover";
+import { Mascot } from "@/components/Mascot";
+import { EarGoals, GroupLabel } from "@/components/EarGoal";
+import { useJourney } from "@/lib/journey";
+import {
+  EAR_GROUPS,
+  EAR_SET,
+  STAGES,
+  firstDayPct,
+  foundationGate,
+  groupPct,
+  groupReached,
+  isStuck,
+  lessonsDone,
+  loadFoundation,
+  nextStage,
+  releaseToCategory,
+  started,
+  type FoundationState,
+} from "@/lib/foundation";
 
-// วรรณยุกต์ 4 เสียง — จุดที่คนไทยพลาดบ่อยสุดคือเสียง 2 กับ 3 (คลัง Thai-L1)
-const TONES = [
-  { pinyin: "mā", zh: "妈", th: "แม่", note: "เสียงสูงราบ ลากยาวเสมอกัน" },
-  { pinyin: "má", zh: "麻", th: "ป่าน", note: "เสียงขึ้น — คล้ายเสียงถามของไทย" },
-  { pinyin: "mǎ", zh: "马", th: "ม้า", note: "ลงแล้วขึ้น — ยาวที่สุดในสี่เสียง" },
-  { pinyin: "mà", zh: "骂", th: "ด่า", note: "ตกลงห้วน ๆ สั้น หนักแน่น" },
-];
-
-// คู่เสียงที่คนไทยแยกยาก (เสียงม้วนลิ้น vs ไม่ม้วน)
-const PAIRS = [
-  { a: "zhī", b: "zī", aZh: "知", bZh: "资" },
-  { a: "chī", b: "cī", aZh: "吃", bZh: "疵" },
-  { a: "shī", b: "sī", aZh: "师", bZh: "思" },
-];
+const Tick = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+);
 
 export default function Foundation() {
-  const [voiceReady, setVoiceReady] = useState(true);
-  const [done, setDone] = useState<Set<number>>(new Set());
+  const j = useJourney();
+  const router = useRouter();
+  const [state, setState] = useState<FoundationState | null>(null);
 
-  useEffect(() => onVoicesReady(setVoiceReady), []);
+  useEffect(() => {
+    queueMicrotask(() => setState(loadFoundation()));
+  }, []);
 
-  function say(zh: string) {
-    if (!speakZh(zh)) setVoiceReady(false);
-  }
+  if (!state) return <div className="flex-1" aria-busy="true" />;
 
-  function toggle(i: number) {
-    setDone((prev) => {
-      const next = new Set(prev);
-      if (next.has(i)) next.delete(i);
-      else next.add(i);
-      return next;
-    });
-  }
+  if (state.passedAt) return <Passed state={state} />;
+  if (isStuck(state))
+    return (
+      <Stuck
+        state={state}
+        onGo={() => {
+          releaseToCategory();
+          router.push("/learn/category?cat=1");
+        }}
+      />
+    );
+
+  const gate = foundationGate(state, j.learnedWords > 0);
+  const next = nextStage(state);
+  const isNew = !started(state);
+  const earHref = "/foundation/ear";
+  const lessonHref = (id: number) => `/foundation/lesson?stage=${id}`;
+  const primary = next
+    ? { href: lessonHref(next.id), label: isNew ? `เริ่มด่าน ${next.id} · ประมาณ ${next.time}` : `เรียนต่อ ด่าน ${next.id}` }
+    : { href: earHref, label: `ฝึกหู ${EAR_SET} ข้อ · ประมาณ 5 นาที` };
 
   return (
-    <div className="flex flex-col gap-5 p-5">
-      <header>
-        <Link href="/journey" className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600">
-          <Icon name="arrowLeft" className="h-3.5 w-3.5" /> เส้นทาง
-        </Link>
-        <div className="mt-2 flex items-center gap-3">
-          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-ocean-50 text-ocean-700">
-            <Icon name="speaker" className="h-6 w-6" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h1 className="font-[family-name:var(--font-display)] text-lg font-bold text-ink">พื้นฐานเสียง</h1>
-            <p className="text-xs text-slate-500">พินอิน · วรรณยุกต์ · ฝึกหูแยกเสียง</p>
+    <>
+      <TopBar title="ปูพื้นฐานเสียง" backHref="/" />
+      <div className="flex flex-1 flex-col gap-5 px-5 pb-6 pt-1">
+        <div className="flex items-center gap-4">
+          <BookCover book={0} size="lg" reading />
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <span className="text-[13px] leading-[18px] text-ink-3">{isNew ? "เล่มแรก · ยังไม่เริ่ม" : "เล่มที่กำลังอ่าน"}</span>
+            <h1 className="font-[family-name:var(--font-display)] text-[23px] font-medium leading-8">ปูพื้นฐานเสียง</h1>
+            <span className="text-sm text-ink-3">
+              {gate === "required" ? "ทำครบ 4 ด่าน แล้วจะเปิดหมวด 1" : state.released ? "ฝึกหูต่อวันละนิดจนถึงเกณฑ์" : "ฝึกได้ทุกเมื่อ ไม่บังคับ"}
+            </span>
           </div>
         </div>
-        <div className="mt-3 flex items-center gap-2">
-          <ProgressBar value={done.size} max={FOUNDATION_STEPS.length} label="ความคืบหน้าพื้นฐานเสียง" />
-          <span className="shrink-0 text-xs tabular-nums text-slate-400">{done.size}/{FOUNDATION_STEPS.length} ด่าน</span>
+
+        <div className="flex items-center gap-3 rounded-[18px] bg-sand-soft px-4 py-3.5">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2E5E4E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+            <path d="M6 4v16M6 5h11l-2.5 3.5L17 12H6" />
+          </svg>
+          <div className="flex min-w-0 flex-col">
+            <span className="text-base font-semibold leading-6">
+              {next ? `${isNew ? "เริ่มที่" : "ต่อ"}ด่าน ${next.id} · ${next.title}` : "ต่อด่าน 4 · ฝึกหูแยกคู่เสียง"}
+            </span>
+            <span className="text-[13px] leading-[18px] text-ink-3">
+              {next ? (isNew ? `ประมาณ ${next.time}` : `กำลังเรียน · ${next.parts > 1 ? `${next.parts} ตอน` : next.time}`) : `${EAR_SET} ข้อ · ฝึก ไม่ใช่สอบ`}
+            </span>
+          </div>
         </div>
-      </header>
 
-      <MascotSays>
-        ตรงนี้ไม่ใช่ระดับแยกนะ — เป็นเรื่องหนึ่งที่เรียนได้เหมือนหมวดอื่น ถ้าอ่านพินอินออกอยู่แล้วข้ามไปเลยก็ได้ ⭐
-      </MascotSays>
+        <section className="flex flex-col gap-2">
+          <div className="px-1 text-[13px] font-semibold text-ink-3">บทเรียน · ไม่มีสอบ จบได้ในวันแรก</div>
+          <div className="overflow-hidden rounded-[22px] border-[1.5px] border-line bg-card">
+            {STAGES.map((st, i) => {
+              const done = (state.parts[st.id] ?? 0) >= st.parts;
+              const now = next?.id === st.id;
+              const doing = (state.parts[st.id] ?? 0) > 0 && !done;
+              return (
+                <Link
+                  key={st.id}
+                  href={lessonHref(st.id)}
+                  className={`flex min-h-16 items-center gap-3.5 px-4 py-2.5 ${i > 0 ? "border-t border-line" : ""} ${now ? "bg-bamboo-soft/50" : ""}`}
+                >
+                  <span
+                    className={`flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-display)] text-sm font-medium ${
+                      done || now ? "bg-bamboo text-on-bamboo" : "bg-sand text-ink-2"
+                    }`}
+                  >
+                    {done ? <Tick /> : st.id}
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-base font-semibold leading-6">{st.title}</span>
+                    <span className="text-[13px] text-ink-3">
+                      {done ? "จบแล้ว" : now && isNew ? `เริ่มที่นี่ · ${st.time}` : doing || now ? `กำลังเรียน · ${st.time}` : `ยังไม่เริ่ม${st.parts > 1 ? ` · ${st.parts} ตอน` : ""}`}
+                    </span>
+                  </span>
+                  {now ? (
+                    <span className="whitespace-nowrap rounded-full bg-bamboo-soft px-2.5 py-[3px] text-[13px] font-semibold leading-[18px] text-bamboo">
+                      {isNew ? "เริ่มที่นี่" : "ต่อที่นี่"}
+                    </span>
+                  ) : done ? (
+                    <ChevronIcon />
+                  ) : null}
+                </Link>
+              );
+            })}
+          </div>
+        </section>
 
-      {/* ---------- 4 ด่านของพื้นฐานเสียง ---------- */}
-      <section>
-        <h2 className="mb-2 text-sm font-semibold text-slate-500">ด่านในเรื่องนี้</h2>
-        <div className="flex flex-col gap-2.5">
-          {FOUNDATION_STEPS.map((s, i) => {
-            const isDone = done.has(i);
-            return (
-              <button
-                key={s.title}
-                onClick={() => toggle(i)}
-                className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition active:scale-[0.99] ${
-                  isDone ? "border-emerald-200 bg-emerald-50/50" : "border-slate-100 bg-white hover:border-ocean-300"
+        <section className="flex flex-col gap-2">
+          <div className="px-1 text-[13px] font-semibold text-ink-3">ฝึกหู · ด่านเดียวที่วัดผล</div>
+          <Link href={earHref} className="flex flex-col gap-2.5 rounded-[22px] border-[1.5px] border-line bg-card p-[18px]">
+            <div className="flex items-center gap-3.5">
+              <span
+                className={`flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-display)] text-sm font-medium ${
+                  !next ? "bg-bamboo text-on-bamboo" : "bg-sand text-ink-2"
                 }`}
               >
-                <div
-                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
-                    isDone ? "bg-correct text-white" : "bg-ocean-50 text-ocean-700"
-                  }`}
-                >
-                  <Icon name={isDone ? "check" : s.icon} className="h-5 w-5" strokeWidth={isDone ? 2.6 : 1.75} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-sm font-semibold text-slate-700">{i + 1}. {s.title}</div>
-                  <div className="mt-0.5 text-xs leading-snug text-slate-500">{s.desc}</div>
-                  {s.sample && (
-                    <div className="mt-1.5 inline-block rounded-md bg-ocean-50 px-2 py-1 font-[family-name:var(--font-mono,inherit)] text-xs text-ocean-700">
-                      {s.sample}
-                    </div>
-                  )}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-        <p className="mt-2 text-center text-[11px] text-slate-400">แตะการ์ดเพื่อทำเครื่องหมายว่าผ่านแล้ว (เดโม)</p>
-      </section>
-
-      {/* ---------- ลองฟัง 4 เสียง ---------- */}
-      <section>
-        <h2 className="mb-2 text-sm font-semibold text-slate-500">ลองฟัง 4 เสียง</h2>
-        <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white">
-          {TONES.map((t, i) => (
-            <button
-              key={t.pinyin}
-              onClick={() => say(t.zh)}
-              className={`flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-ocean-50/60 ${
-                i > 0 ? "border-t border-slate-50" : ""
-              }`}
-            >
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ocean-50 text-xs font-bold text-ocean-700">
-                {i + 1}
+                4
               </span>
-              <span className="font-[family-name:var(--font-sc)] text-2xl text-slate-900">{t.zh}</span>
-              <span className="min-w-0 flex-1">
-                <Pinyin text={t.pinyin} className="text-lg font-semibold" />
-                <span className="block text-[11px] leading-snug text-slate-500">{t.th} · {t.note}</span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-base font-semibold leading-6">ฝึกหูแยกคู่เสียง</span>
+                <span className="text-[13px] text-ink-3">ต้องแยกได้ 80% ทั้ง 2 กลุ่ม</span>
               </span>
-              <Icon name="speaker" className="h-5 w-5 shrink-0 text-ocean-400" />
-            </button>
-          ))}
-        </div>
-        <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-          สีของพินอินบอกวรรณยุกต์ — ตั้งใจให้เสียง 2 (ส้ม) กับเสียง 3 (เขียว) ต่างกันชัด เพราะเป็นคู่ที่คนไทยสลับบ่อยที่สุด
-        </p>
-      </section>
-
-      {/* ---------- คู่เสียงที่คนไทยแยกยาก ---------- */}
-      <section>
-        <h2 className="mb-2 text-sm font-semibold text-slate-500">คู่เสียงที่คนไทยแยกยาก</h2>
-        <div className="grid gap-2.5">
-          {PAIRS.map((p) => (
-            <div key={p.a} className="flex items-center gap-2 rounded-2xl border border-slate-100 bg-white p-3">
-              <button
-                onClick={() => say(p.aZh)}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-ocean-50 py-2.5 transition hover:bg-ocean-100 active:scale-95"
-              >
-                <Pinyin text={p.a} className="text-lg font-semibold" />
-                <Icon name="speaker" className="h-4 w-4 text-ocean-500" />
-              </button>
-              <span className="shrink-0 text-xs text-slate-400">เทียบ</span>
-              <button
-                onClick={() => say(p.bZh)}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-ocean-50 py-2.5 transition hover:bg-ocean-100 active:scale-95"
-              >
-                <Pinyin text={p.b} className="text-lg font-semibold" />
-                <Icon name="speaker" className="h-4 w-4 text-ocean-500" />
-              </button>
+              <ChevronIcon />
             </div>
-          ))}
-        </div>
-        {!voiceReady && (
-          <p className="mt-2 rounded-xl bg-coral-soft px-3 py-2 text-xs leading-relaxed text-coral">
-            เครื่องนี้ยังไม่มีเสียงภาษาจีนติดตั้ง เลยยังฟังตัวอย่างไม่ได้ — ของจริงจะใช้ไฟล์เสียงที่อัดไว้เอง ไม่ต้องพึ่งเครื่องผู้ใช้
-          </p>
-        )}
-      </section>
+            {state.days.length > 0 ? (
+              <EarGoals state={state} mark="text" />
+            ) : (
+              EAR_GROUPS.map((g) => (
+                <div key={g} className="flex items-baseline justify-between gap-2.5 border-t border-dashed border-line pt-2.5 text-[15px] leading-[22px]">
+                  <GroupLabel group={g} />
+                  <span className="text-sm text-ink-3">ยังไม่เริ่ม</span>
+                </div>
+              ))
+            )}
+          </Link>
+        </section>
+      </div>
+      <FootBar>
+        <Link href={primary.href} className="btn-main flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl text-lg">
+          {primary.label}
+          <ArrowRightIcon />
+        </Link>
+      </FootBar>
+    </>
+  );
+}
 
-      <Link
-        href={`/learn/category?cat=${CATEGORIES[0].id}`}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-ocean-900 px-5 py-4 font-semibold text-white shadow transition hover:bg-ocean-800 active:scale-[0.98]"
-      >
-        ไปต่อที่หมวด 1 · {CATEGORIES[0].name} <Icon name="arrowRight" className="h-4 w-4" />
-      </Link>
-    </div>
+// ---------- ฝึกหูครบ 3 วัน ยังไม่ถึงเกณฑ์ (Foundation-Stuck · สมุดกฎ PA-08) ----------
+function Stuck({ state, onGo }: { state: FoundationState; onGo: () => void }) {
+  const left = EAR_GROUPS.filter((g) => !groupReached(state, g));
+  const worst = [...left].sort((a, b) => (groupPct(state, a) ?? 0) - (groupPct(state, b) ?? 0))[0];
+  const first = worst ? firstDayPct(state, worst) : null;
+  const nowPct = worst ? groupPct(state, worst) : null;
+  return (
+    <>
+      <TopBar title="ปูพื้นฐานเสียง" backHref="/" />
+      <div className="flex flex-1 flex-col gap-4 px-5 pb-6 pt-1">
+        <div className="flex items-end gap-2">
+          <Mascot className="h-[84px] w-[84px] shrink-0" mood="encourage" shadow />
+          <div className="mb-2.5 flex flex-1 flex-col gap-1 rounded-[20px] rounded-bl-md border-[1.5px] border-line bg-card px-4 py-3">
+            <h1 className="font-[family-name:var(--font-display)] text-[22px] font-medium leading-[30px]">ฝึกหูมา {state.days.length} วันแล้ว</h1>
+            <span className="text-sm text-ink-3">{left.length === 1 ? "เหลืออีกกลุ่มเดียวที่ยังไม่ถึงเกณฑ์" : "ยังไม่ถึงเกณฑ์ทั้ง 2 กลุ่ม ไม่เป็นไร"}</span>
+          </div>
+        </div>
+        <div className="flex flex-col gap-2.5 rounded-[22px] border-[1.5px] border-line bg-card p-[18px]">
+          <EarGoals state={state} mark="text" />
+          {first !== null && nowPct !== null && (
+            <span className="text-[13px] text-ink-3">
+              วันแรก {first}% → วันนี้ {nowPct}%
+            </span>
+          )}
+        </div>
+        <div className="flex flex-col gap-0.5 rounded-[18px] bg-sand-soft px-4 py-3.5 text-[15px] leading-[22px]">
+          <span className="font-semibold">กลุ่มที่ยังแยกไม่ค่อยชัด</span>
+          <span className="text-ink-3">
+            {left.map((g) => (g === "tone" ? "วรรณยุกต์เสียง 2 กับเสียง 3" : "เสียงม้วนลิ้น zh ch sh กับเสียงลิ้นแบน z c s")).join(" · ")}
+          </span>
+        </div>
+        <div className="flex flex-col gap-0.5 rounded-[18px] bg-sand-soft px-4 py-3.5 text-[15px] leading-[22px]">
+          <span className="font-semibold">ไปเรียนหมวด 1 ก่อนก็ได้</span>
+          <span className="text-ink-3">ฝึกหูจะแทรกในหน้าวันนี้วันละ 5 ข้อ จนถึงเกณฑ์</span>
+        </div>
+      </div>
+      <FootBar>
+        <button type="button" onClick={onGo} className="btn-main flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl text-lg">
+          ไปเรียนหมวด 1
+          <ArrowRightIcon />
+        </button>
+        <Link href="/foundation/ear" className="btn-second flex min-h-[52px] w-full items-center justify-center rounded-2xl text-base">
+          ฝึกหูอีกชุด
+        </Link>
+      </FootBar>
+    </>
+  );
+}
+
+// ---------- ผ่านแล้ว กลับมาฝึก (Foundation-Done) ----------
+function Passed({ state }: { state: FoundationState }) {
+  return (
+    <>
+      <TopBar title="ปูพื้นฐานเสียง" backHref="/journey" />
+      <div className="flex flex-1 flex-col gap-5 px-5 pb-8 pt-1">
+        <div className="flex items-center gap-4">
+          <BookCover book={0} size="lg" passed />
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <span className="self-start rounded-full bg-bamboo-soft px-2.5 py-[3px] text-[13px] font-semibold leading-[18px] text-bamboo">ผ่านแล้ว</span>
+            <h1 className="font-[family-name:var(--font-display)] text-[23px] font-medium leading-8">ปูพื้นฐานเสียง</h1>
+            <span className="text-sm text-ink-3">อยากฝึกเพิ่ม มาที่นี่ได้ทุกเมื่อ</span>
+          </div>
+        </div>
+        <div className="flex flex-col gap-2.5 rounded-[22px] border-[1.5px] border-line bg-card p-[18px]">
+          <div className="font-[family-name:var(--font-display)] text-lg font-medium leading-[26px]">หูของคุณตอนนี้</div>
+          <EarGoals state={state} />
+          <span className="text-[13px] text-ink-3">ขีด = เกณฑ์ 80%</span>
+          <Link href="/foundation/ear" className="btn-main mt-1 flex min-h-14 w-full items-center justify-center rounded-2xl px-3 text-center text-[17px]">
+            ฝึกหูอีกชุด · {EAR_SET} ข้อ ประมาณ 5 นาที
+          </Link>
+        </div>
+        <section className="flex flex-col gap-2">
+          <div className="px-1 text-[13px] font-semibold text-ink-3">อ่านบทเรียนซ้ำ</div>
+          <div className="overflow-hidden rounded-[22px] border-[1.5px] border-line bg-card">
+            {STAGES.map((st, i) => (
+              <Link key={st.id} href={`/foundation/lesson?stage=${st.id}`} className={`flex min-h-16 items-center gap-3.5 px-4 py-2.5 ${i > 0 ? "border-t border-line" : ""}`}>
+                <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-bamboo text-on-bamboo">
+                  <Tick />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-base font-semibold leading-6">
+                    ด่าน {st.id} · {st.title}
+                  </span>
+                  <span className="text-[13px] text-ink-3">{(state.parts[st.id] ?? 0) >= st.parts ? "จบแล้ว" : "เปิดอ่านได้"}</span>
+                </span>
+                <ChevronIcon />
+              </Link>
+            ))}
+          </div>
+        </section>
+        {!lessonsDone(state) && <span className="px-1 text-[13px] text-ink-3">บทเรียนไม่มีสอบ เปิดอ่านเมื่อไหร่ก็ได้</span>}
+      </div>
+    </>
   );
 }

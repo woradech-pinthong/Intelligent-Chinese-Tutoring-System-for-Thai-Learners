@@ -18,6 +18,7 @@ import { WORDS_PER_DAY, learnedTodayCount } from "@/lib/daily";
 import { Center } from "@/components/Feedback";
 import { BookCover } from "@/components/BookCover";
 import { ArrowRightIcon, ChevronIcon, FootBar, LockIcon, TopBar } from "@/components/Screen";
+import { foundationGate, loadFoundation } from "@/lib/foundation";
 
 const ICON = {
   words: (
@@ -39,10 +40,12 @@ const ICON = {
 function CategoryInner({ cat }: { cat: number | null }) {
   const j = useJourney();
   const [todayCount, setTodayCount] = useState(0);
+  const [foundLocked, setFoundLocked] = useState(false);
 
   useEffect(() => {
     queueMicrotask(() => {
       setTodayCount(learnedTodayCount());
+      setFoundLocked(foundationGate(loadFoundation(), false) === "required");
     });
   }, []);
 
@@ -58,6 +61,26 @@ function CategoryInner({ cat }: { cat: number | null }) {
     );
   }
   if (j.loading) return <Center>กำลังเปิดเล่ม...</Center>;
+
+  // ผลฟังของข้อสอบก่อนเรียนต่ำกว่า 40% และยังไม่ผ่านปูพื้นฐานเสียง → เล่มนี้ยังล็อก บอกเหตุผล + ทางไปต่อ (FE-02 · กติกาจัดจอข้อ 7)
+  if (foundLocked && j.learnedWords === 0) {
+    return (
+      <>
+        <TopBar title={`หมวด ${cat}`} backHref="/" />
+        <div className="flex flex-1 flex-col items-center gap-4 px-6 pt-10 text-center">
+          <BookCover book={cat} size="lg" className="opacity-45" />
+          <h1 className="font-[family-name:var(--font-display)] text-[22px] font-medium leading-8">เล่มนี้ยังล็อก</h1>
+          <p className="text-[15px] leading-[23px] text-ink-2">เปิดเมื่อผ่านปูพื้นฐานเสียง ฝึกหูให้แยกคู่เสียงได้ 80% ทั้ง 2 กลุ่มก่อน</p>
+        </div>
+        <FootBar>
+          <Link href="/foundation" className="btn-main flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl text-lg">
+            ไปปูพื้นฐานเสียง
+            <ArrowRightIcon />
+          </Link>
+        </FootBar>
+      </>
+    );
+  }
 
   const book = j.islands.find((i) => i.cat.id === cat)!;
   const cur = j.current; // เล่มที่กำลังอ่าน

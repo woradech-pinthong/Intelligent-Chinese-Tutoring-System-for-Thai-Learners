@@ -11,6 +11,7 @@ import { useJourney } from "@/lib/journey";
 import { loadPretest } from "@/data/mockData";
 import { QUIZ_TOTAL } from "@/lib/quiz";
 import { BOOKS } from "@/components/BookCover";
+import { foundationGate, groupPct, loadFoundation, started, type FoundationState } from "@/lib/foundation";
 
 type Stop = { key: string; href?: string; mini?: number; title: string; note: string; state: "done" | "now" | "todo" };
 
@@ -24,9 +25,28 @@ const Doc = () => (
 export default function JourneyPage() {
   const j = useJourney();
   const [pretestDone, setPretestDone] = useState<boolean | null>(null);
+  const [found, setFound] = useState<FoundationState | null>(null);
   useEffect(() => {
-    queueMicrotask(() => setPretestDone(loadPretest() !== null));
+    queueMicrotask(() => {
+      setPretestDone(loadPretest() !== null);
+      setFound(loadFoundation());
+    });
   }, []);
+
+  // ปูพื้นฐานเสียง: ต้องทำก่อนเมื่อผลฟังต่ำกว่า 40% (FE-02) — ระหว่างนั้นหมวด 1–5 ยังล็อก
+  const gate = found ? foundationGate(found, j.learnedWords > 0) : "none";
+  const locked = gate === "required";
+  const foundNote = !found
+    ? "พินอิน วรรณยุกต์ ฝึกหูแยกเสียง"
+    : found.passedAt
+      ? "ผ่านแล้ว · กลับไปฝึกได้ทุกเมื่อ"
+      : found.days.length
+        ? `ฝึกหูมา ${found.days.length} วัน · วรรณยุกต์ ${groupPct(found, "tone") ?? 0}% · ม้วนลิ้น ${groupPct(found, "retro") ?? 0}% · เกณฑ์ 80%`
+        : locked
+          ? "ต้องทำก่อน · ทำครบ 4 ด่านแล้วจะเปิดหมวด 1"
+          : gate === "recommended"
+            ? `แนะนำให้ทำก่อน ข้ามได้${started(found) ? " · อ่านค้างไว้" : ""}`
+            : "พินอิน วรรณยุกต์ ฝึกหูแยกเสียง · ไม่บังคับ ฝึกได้ทุกเมื่อ";
 
   const passed = j.islands.filter((i) => i.passed).length;
   const stops: Stop[] = [
@@ -37,9 +57,11 @@ export default function JourneyPage() {
       note: pretestDone ? "ทำแล้ว · ดูผลของคุณ" : "ยังไม่ได้ทำ · ใช้จัดแผนให้ตรงกับคุณ",
       state: pretestDone ? "done" : "now",
     },
-    { key: "found", href: "/foundation", mini: 0, title: "ปูพื้นฐานเสียง", note: "พินอิน วรรณยุกต์ ฝึกหูแยกเสียง · กลับไปฝึกได้ทุกเมื่อ", state: "todo" },
+    { key: "found", href: "/foundation", mini: 0, title: "ปูพื้นฐานเสียง", note: foundNote, state: found?.passedAt ? "done" : locked ? "now" : "todo" },
     ...j.islands.map((b): Stop => {
-      const now = pretestDone !== false && b.status === "current";
+      const now = pretestDone !== false && !locked && b.status === "current";
+      if (locked)
+        return { key: `c${b.cat.id}`, mini: b.cat.id, title: `หมวด ${b.cat.id} · ${b.cat.name}`, note: "ยังล็อก · เปิดเมื่อผ่านปูพื้นฐานเสียง", state: "todo" };
       return {
         key: `c${b.cat.id}`,
         href: `/learn/category?cat=${b.cat.id}`,
