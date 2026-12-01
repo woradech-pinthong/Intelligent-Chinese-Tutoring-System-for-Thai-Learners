@@ -1,327 +1,375 @@
 "use client";
 
-// เกมจับคู่คำศัพท์ (m2-9) — อีกท่าของการฝึกดึงความจำ สนุกกว่าข้อเลือกตอบ
-// กติกาเนื้อหา: หยิบเฉพาะคำที่เรียนแล้ว (PA-14) — เกมมีไว้ทวน ไม่ใช่เจอคำแปลกหน้า
-// สองโหมด: คำจีน↔คำแปล · เสียง↔ตัวจีน (โหมดฝึก เสียงช้าได้ตาม m2-7)
+// 🎴 เกมจับคู่เสียงกับความหมาย — ตามร่างหน้าบ้านของตะวัน (จอ Game-Match · Game-Done) · สมุดกฎ FE-16 / FE-18
+// 4 คู่: ซ้ายเป็นการ์ดเสียง (แตะแล้วเล่นเสียง) ขวาเป็นความหมาย · จับคู่ได้แล้วตัวจีนกับพินอินโผล่ให้ดู
+// ดาว: ไม่พลาด 3 · พลาด 1–2 ครั้ง 2 · พลาด 3 ครั้งขึ้นไป 1 · สถิติ = เวลาที่จับครบเร็วที่สุด · กดจบเกมก่อนครบ = ไม่คิดดาวและสถิติ
+// กติกาเนื้อหาเดิม: หยิบเฉพาะคำที่เรียนแล้ว (PA-14) ที่มีไฟล์เสียง · ?cat= จำกัดหมวด · ?plan=1 = มาจากขั้นที่ 3 ของแผนวันนี้
+// ยังไม่ทำ: เอาคำตอบในเกมไปขยับกำหนดทวนของคำ (ร่างเขียนว่า "นับเข้าการทวน") — ตอนนี้จดรายข้อไว้เฉย ๆ ไม่แตะกำหนดทวน
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { supabase, audioUrl, type Word } from "@/lib/supabase";
-import { catName } from "@/data/categories";
-import { Center, ErrorState } from "@/components/Feedback";
-import { Icon } from "@/components/Icon";
 import { Pinyin } from "@/components/Pinyin";
 import { Mascot } from "@/components/Mascot";
+import { Combo, GameFoot, GameTop, Stars, Tile } from "@/components/GameBits";
+import { ChevronIcon, TopBar } from "@/components/Screen";
 import { loadCards } from "@/lib/fsrs";
 import { shuffle } from "@/lib/random";
 import { saveRound } from "@/lib/progress";
 import { playAtUserRate } from "@/lib/daily";
+import { logAttempt } from "@/lib/attempts-outbox";
+import { MATCH_PAIRS, clock, saveMatchResult } from "@/lib/games";
 
-const PAIRS = 6;
+const now = () => Date.now(); // อยู่นอก component — lint react-hooks/purity
+const gloss = (th: string) => th.split(/[,/(]/)[0].trim();
 
-type GameMode = "meaning" | "sound";
-type Tile = { key: string; wordId: number; side: "a" | "b"; word: Word };
+type Done = { complete: boolean; ms: number; stars: number; isNew: boolean; prevLastMs?: number; prevBestMs?: number };
 
-function MatchInner({ cat }: { cat: number | null }) {
-  const [words, setWords] = useState<Word[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+const Check = () => (
+  <span className="absolute -right-1.5 -top-1.5 flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-paper bg-bamboo text-on-bamboo">
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  </span>
+);
 
-  const [mode, setMode] = useState<GameMode | null>(null);
-  const [round, setRound] = useState(0); // เปลี่ยนค่า = สุ่มกระดานใหม่
-  const [picked, setPicked] = useState<Tile | null>(null);
-  const [matched, setMatched] = useState<Set<number>>(new Set());
-  const [wrongPair, setWrongPair] = useState<[string, string] | null>(null);
+function MatchInner({ cat, plan }: { cat: number | null; plan: boolean }) {
+  const [words, setWords] = useState<Word[] | null>(null);
+  const [error, setError] = useState(false);
+  const [round, setRound] = useState(0);
+  const [sel, setSel] = useState<number | null>(null); // การ์ดเสียงที่เลือกอยู่ (word id)
+  const [matched, setMatched] = useState<number[]>([]);
+  const [wrong, setWrong] = useState<number | null>(null); // ความหมายที่เพิ่งจับผิด (กระพริบ)
   const [mistakes, setMistakes] = useState(0);
-  const [seconds, setSeconds] = useState(0);
-  const [done, setDone] = useState(false);
-  const savedRef = useRef(false);
+  const [missed, setMissed] = useState<number[]>([]);
+  const [combo, setCombo] = useState(0);
+  const [maxCombo, setMaxCombo] = useState(0);
+  const [startAt, setStartAt] = useState<number | null>(null);
+  const [tick, setTick] = useState(0);
+  const [done, setDone] = useState<Done | null>(null);
   const [learnedIds] = useState(() => new Set(Object.keys(loadCards()).map(Number)));
+  const comboRef = useRef(0);
+  const pickAtRef = useRef(0);
 
   useEffect(() => {
+    let alive = true;
     (async () => {
-      let q = supabase
-        .from("words")
-        .select("id, hanzi, pinyin, meaning_th, meaning_en, th_reviewed, audio_path, hsk_level, category")
-        .eq("hsk_level", 1);
+      let q = supabase.from("words").select("id, hanzi, pinyin, meaning_th, meaning_en, th_reviewed, audio_path, hsk_level, category").eq("hsk_level", 1);
       if (cat) q = q.eq("category", cat);
       const { data, error } = await q.order("id");
-      if (error) setError(error.message);
+      if (!alive) return;
+      if (error || !data) setError(true);
       else setWords(data as Word[]);
-      setLoading(false);
     })();
+    return () => {
+      alive = false;
+    };
   }, [cat]);
 
-  // PA-14: เกมทวนเฉพาะคำที่เรียนแล้ว · โหมดเสียงต้องมีไฟล์เสียงด้วย
-  const pools = useMemo(() => {
-    const learned = words.filter((w) => learnedIds.has(w.id) && w.meaning_th && w.meaning_th.trim());
-    return { meaning: learned, sound: learned.filter((w) => w.audio_path) };
-  }, [words, learnedIds]);
-
-  // สุ่มกระดาน: คู่คำไม่ซ้ำความหมาย (กันการ์ดสองใบเฉลยเดียวกัน)
+  // กระดาน: 4 คำที่เรียนแล้ว มีไฟล์เสียง ความหมายสั้นไม่ซ้ำกัน · 2 คอลัมน์สลับลำดับคนละแบบ
   const board = useMemo(() => {
-    if (!mode) return null;
-    const pool = pools[mode];
+    if (!words) return null;
     const chosen: Word[] = [];
-    const usedMeaning = new Set<string>();
-    for (const w of shuffle(pool)) {
-      if (chosen.length >= PAIRS) break;
-      if (usedMeaning.has(w.meaning_th)) continue;
-      usedMeaning.add(w.meaning_th);
+    const used = new Set<string>();
+    for (const w of shuffle(words.filter((x) => learnedIds.has(x.id) && x.audio_path && x.meaning_th?.trim()))) {
+      const g = gloss(w.meaning_th);
+      if (used.has(g)) continue;
+      used.add(g);
       chosen.push(w);
+      if (chosen.length >= MATCH_PAIRS) break;
     }
-    if (chosen.length < 4) return null; // คำเรียนแล้วยังน้อยเกินกว่าจะสนุก
-    const tiles: Tile[] = shuffle(
-      chosen.flatMap((word) => [
-        { key: `a-${word.id}`, wordId: word.id, side: "a" as const, word },
-        { key: `b-${word.id}`, wordId: word.id, side: "b" as const, word },
-      ])
-    );
-    return { tiles, pairs: chosen.length };
-  }, [mode, pools, round]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (chosen.length < MATCH_PAIRS) return null;
+    return { sounds: shuffle(chosen), meanings: shuffle(chosen) };
+  }, [words, learnedIds, round]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // จับเวลาเฉพาะตอนเล่นอยู่
   useEffect(() => {
-    if (!mode || done || !board) return;
-    const t = window.setInterval(() => setSeconds((s) => s + 1), 1000);
+    if (startAt === null || done) return;
+    const t = window.setInterval(() => setTick(now()), 500);
     return () => window.clearInterval(t);
-  }, [mode, done, board]);
+  }, [startAt, done]);
 
-  function resetRound(nextMode: GameMode | null = mode) {
-    setMode(nextMode);
+  function restart() {
     setRound((r) => r + 1);
-    setPicked(null);
-    setMatched(new Set());
-    setWrongPair(null);
+    setSel(null);
+    setMatched([]);
+    setWrong(null);
     setMistakes(0);
-    setSeconds(0);
-    setDone(false);
-    savedRef.current = false;
+    setMissed([]);
+    setCombo(0);
+    setMaxCombo(0);
+    comboRef.current = 0;
+    setStartAt(null);
+    setDone(null);
   }
 
-  function tap(tile: Tile) {
-    if (!board || done || matched.has(tile.wordId) || wrongPair) return;
-    // โหมดเสียง: แตะการ์ดลำโพง = เล่นเสียงเสมอ (ฝึกหูไปในตัว)
-    if (mode === "sound" && tile.side === "a" && tile.word.audio_path) {
-      playAtUserRate(audioUrl(tile.word.audio_path));
+  function tapSound(w: Word) {
+    if (done || matched.includes(w.id)) return;
+    if (startAt === null) {
+      setStartAt(now());
+      setTick(now());
     }
-    if (!picked) {
-      setPicked(tile);
-      return;
-    }
-    if (picked.key === tile.key) {
-      setPicked(null); // แตะใบเดิมซ้ำ = ยกเลิก
-      return;
-    }
-    if (picked.wordId === tile.wordId && picked.side !== tile.side) {
-      const next = new Set(matched);
-      next.add(tile.wordId);
-      setMatched(next);
-      setPicked(null);
-      if (next.size === board.pairs) {
-        setDone(true);
-        if (!savedRef.current) {
-          // total = จำนวนครั้งที่จับ (คู่ที่ถูก + ครั้งที่พลาด) → ความแม่นสะท้อนของจริง
-          saveRound({ ts: Date.now(), mode: "match", total: board.pairs + mistakes, correct: board.pairs });
-          savedRef.current = true;
-        }
-      }
-    } else {
+    if (w.audio_path) playAtUserRate(audioUrl(w.audio_path));
+    pickAtRef.current = now();
+    setSel(w.id);
+  }
+
+  function tapMeaning(w: Word) {
+    if (!board || done || matched.includes(w.id) || sel === null) return;
+    const ok = sel === w.id;
+    logAttempt({
+      generator: "match",
+      variant: "sound_meaning",
+      event_type: "graded",
+      word_id: sel,
+      skill_code: "SKILL-LISTEN",
+      answer: { picked_id: w.id },
+      is_correct: ok,
+      time_spent_ms: now() - pickAtRef.current,
+      context: "practice",
+    });
+    if (!ok) {
       setMistakes((m) => m + 1);
-      setWrongPair([picked.key, tile.key]);
-      setPicked(null);
-      window.setTimeout(() => setWrongPair(null), 550);
+      setMissed((m) => (m.includes(sel) ? m : [...m, sel]));
+      comboRef.current = 0;
+      setCombo(0);
+      setWrong(w.id);
+      window.setTimeout(() => setWrong(null), 500);
+      return;
+    }
+    const next = [...matched, w.id];
+    comboRef.current += 1;
+    setCombo(comboRef.current);
+    setMaxCombo((m) => Math.max(m, comboRef.current));
+    setMatched(next);
+    setSel(null);
+    if (next.length === MATCH_PAIRS) {
+      const ms = now() - (startAt ?? now());
+      saveRound({ ts: now(), mode: "match", total: MATCH_PAIRS + mistakes, correct: MATCH_PAIRS });
+      setDone({ complete: true, ms, ...saveMatchResult(ms, mistakes) });
     }
   }
 
-  if (loading) return <Center>กำลังโหลดคลังคำ...</Center>;
-  if (error) return <ErrorState detail={error} />;
-
-  const backHref = cat ? `/learn/category?cat=${cat}` : "/practice";
-
-  // ---------- เลือกโหมด ----------
-  if (!mode) {
-    const enough = pools.meaning.length >= 4;
-    return (
-      <div className="flex flex-col gap-5 p-5">
-        <header>
-          <Link href={backHref} className="mb-1 inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600">
-            <Icon name="arrowLeft" className="h-3.5 w-3.5" /> กลับ
-          </Link>
-          <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">
-            เกมจับคู่{cat ? ` · ${catName(cat) ?? `หมวด ${cat}`}` : ""}
-          </h1>
-          <p className="mt-1 text-sm text-slate-400">เปิดการ์ดจับคู่ให้ครบ — ทวนคำที่เรียนแล้วแบบไม่รู้ตัวว่ากำลังทวน</p>
-        </header>
-
-        {!enough && (
-          <div className="rounded-2xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-700">
-            ต้องเรียนคำ{cat ? "ในหมวดนี้" : ""}อย่างน้อย 4 คำก่อนถึงจะเล่นได้ — ไปเปิดบัตรคำสักหน่อยแล้วค่อยกลับมานะ
-          </div>
-        )}
-        {!enough && (
-          <Link
-            href={cat ? `/learn/word?cat=${cat}` : "/flashcards"}
-            className="rounded-xl bg-ocean-700 px-4 py-3.5 text-center font-semibold text-white shadow transition hover:bg-ocean-900"
-          >
-            ไปเรียนคำศัพท์ก่อน
-          </Link>
-        )}
-
-        {enough && (
-          <>
-            <button
-              onClick={() => resetRound("meaning")}
-              className="flex items-center gap-3 rounded-2xl border border-ocean-200 bg-ocean-50/50 p-4 text-left transition hover:border-ocean-400 active:scale-[0.99]"
-            >
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ocean-700 text-white">
-                <Icon name="cards" className="h-5 w-5" />
-              </div>
-              <div className="flex-1">
-                <div className="font-medium text-slate-700">คำจีน ↔ คำแปล</div>
-                <div className="text-xs text-slate-400">จับคู่ตัวอักษรจีนกับความหมายไทย · {pools.meaning.length} คำที่เรียนแล้ว</div>
-              </div>
-              <Icon name="arrowRight" className="h-4 w-4 shrink-0 text-slate-300" />
-            </button>
-            <button
-              onClick={() => (pools.sound.length >= 4 ? resetRound("sound") : undefined)}
-              disabled={pools.sound.length < 4}
-              className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-4 text-left transition hover:border-ocean-300 hover:shadow-sm active:scale-[0.99] disabled:opacity-50"
-            >
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ocean-50 text-ocean-700">
-                <Icon name="headphone" className="h-5 w-5" />
-              </div>
-              <div className="flex-1">
-                <div className="font-medium text-slate-700">เสียง ↔ ตัวจีน</div>
-                <div className="text-xs text-slate-400">แตะฟังเสียง แล้วหาตัวอักษรที่ตรงกัน · ฝึกหูไปในตัว</div>
-              </div>
-              <Icon name="arrowRight" className="h-4 w-4 shrink-0 text-slate-300" />
-            </button>
-          </>
-        )}
-      </div>
-    );
+  function endEarly() {
+    if (matched.length + mistakes > 0) saveRound({ ts: now(), mode: "match", total: matched.length + mistakes, correct: matched.length });
+    setDone({ complete: false, ms: startAt ? now() - startAt : 0, stars: 0, isNew: false });
   }
+
+  const exitHref = plan ? "/games?plan=1" : cat ? `/learn/category?cat=${cat}` : "/games";
+  const title = "จับคู่เสียงกับความหมาย";
+
+  if (error)
+    return (
+      <>
+        <TopBar title={title} backHref={exitHref} />
+        <p className="mt-10 px-6 text-center text-ink-2">โหลดเกมไม่ได้ ลองเปิดใหม่อีกครั้ง</p>
+      </>
+    );
+  if (!words) return <div className="flex-1" aria-busy="true" />;
 
   if (!board)
     return (
-      <Center>
-        คำที่เรียนแล้วยังไม่พอเล่นโหมดนี้ —{" "}
-        <button onClick={() => setMode(null)} className="ml-1 text-ocean-500 underline">
-          เลือกโหมดอื่น
-        </button>
-      </Center>
+      <>
+        <TopBar title={title} backHref={exitHref} />
+        <div className="flex flex-1 flex-col items-center gap-4 px-6 pt-8 text-center">
+          <Mascot className="h-24 w-24" mood="encourage" />
+          <h1 className="font-[family-name:var(--font-display)] text-[22px] font-medium leading-8">เกมนี้เปิดหลังเรียนครบ 4 คำ</h1>
+          <p className="text-[15px] leading-[23px] text-ink-2">เกมเล่นจากคำที่เรียนแล้ว{cat ? "ในหมวดนี้" : ""} เรียนคำใหม่อีกนิดแล้วกลับมาเล่นได้เลย</p>
+        </div>
+        <div className="sticky bottom-0 z-20 border-t-[1.5px] border-line bg-card px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-3">
+          <Link href={cat ? `/learn/word?cat=${cat}` : "/"} className="btn-main flex min-h-14 w-full items-center justify-center rounded-2xl text-lg">
+            {cat ? "ไปเรียนคำใหม่" : "กลับหน้าวันนี้"}
+          </Link>
+        </div>
+      </>
     );
 
-  // ---------- จบกระดาน ----------
   if (done) {
-    const perfect = mistakes === 0;
+    const missedWords = board.sounds.filter((w) => missed.includes(w.id));
     return (
-      <div className="flex flex-col items-center gap-5 p-5">
-        <Mascot className="mt-8 h-20 w-20" />
-        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">
-          {perfect ? "จับคู่ครบ ไม่พลาดเลย!" : "จับคู่ครบแล้ว!"}
-        </h1>
-        <div className="w-full rounded-3xl bg-gradient-to-br from-ocean-900 via-ocean-800 to-ocean-600 p-6 text-center text-white shadow-lg">
-          <div className="font-[family-name:var(--font-display)] text-5xl font-extrabold">
-            {board.pairs}
-            <span className="text-2xl font-normal text-ocean-100"> คู่</span>
+      <>
+        <TopBar title={title} backHref={exitHref} close backLabel="ปิด" />
+        <div className="flex flex-1 flex-col gap-[18px] px-5 pb-6">
+          <div className="flex flex-col items-center gap-1.5 text-center">
+            <div className="flex h-[120px] w-[120px] items-center justify-center rounded-full bg-sand-soft">
+              <Mascot className="h-[88px] w-[88px]" mood={done.complete ? "celebrate" : "encourage"} sparkle={done.stars === 3} />
+            </div>
+            <h1 className="mt-1.5 font-[family-name:var(--font-display)] text-[26px] font-medium leading-9">
+              {done.complete ? `จับคู่ครบ ${MATCH_PAIRS} คู่` : `จับคู่ได้ ${matched.length} จาก ${MATCH_PAIRS} คู่`}
+            </h1>
+            {done.complete && <Stars n={done.stars} />}
+            <span className="text-[15px] leading-[23px] text-ink-3">
+              {!done.complete
+                ? "จบก่อนครบ รอบนี้ไม่คิดดาวและสถิติ"
+                : mistakes === 0
+                  ? "ไม่พลาดเลย ได้ 3 ดาว"
+                  : `พลาด ${mistakes} ครั้ง · ไม่พลาดเลยได้ 3 ดาว`}
+            </span>
           </div>
-          <div className="mt-1 text-sm text-ocean-100">
-            ใช้เวลา {seconds} วินาที · พลาด {mistakes} ครั้ง
-          </div>
+          {done.complete && (
+            <div className="grid grid-cols-3 gap-2.5">
+              <Tile label={done.isNew ? "สถิติใหม่" : "รอบนี้"} value={clock(done.ms)} strong={done.isNew} />
+              <Tile label={done.isNew ? "ครั้งก่อน" : "เร็วที่สุด"} value={done.isNew ? (done.prevLastMs !== undefined ? clock(done.prevLastMs) : "–") : clock(done.prevBestMs ?? done.ms)} />
+              <Tile label="ติดกันสูงสุด" value={`${maxCombo} คู่`} />
+            </div>
+          )}
+          {missedWords.length > 0 && (
+            <section className="flex flex-col gap-2">
+              <div className="px-1 text-[13px] font-semibold text-ink-3">คู่ที่พลาด</div>
+              <div className="overflow-hidden rounded-[22px] border-[1.5px] border-line bg-card">
+                {missedWords.map((w, i) => (
+                  <Link key={w.id} href={`/cards/word?id=${w.id}`} className={`flex min-h-16 items-center gap-3.5 px-4 py-2.5 ${i > 0 ? "border-t border-line" : ""}`}>
+                    <span lang="zh" className="font-[family-name:var(--font-sc)] text-[22px] font-bold">
+                      {w.hanzi}
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate font-semibold">{gloss(w.meaning_th)}</span>
+                      <Pinyin text={w.pinyin.toLowerCase()} className="text-[13px] leading-[18px]" />
+                    </span>
+                    <span className="whitespace-nowrap text-[13px] text-ink-3">ดูคำนี้</span>
+                    <ChevronIcon />
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+          <span className="px-1.5 text-[13px] text-ink-3">ไม่นับคะแนนควิซ · คำตอบในเกมถูกจดไว้ดูความคืบหน้า</span>
         </div>
-        <div className="flex w-full gap-3">
-          <button
-            onClick={() => resetRound()}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-ocean-700 px-4 py-3 font-semibold text-white shadow transition hover:bg-ocean-900 active:scale-95"
-          >
-            <Icon name="refresh" className="h-5 w-5" /> เล่นอีกรอบ
-          </button>
-          <button
-            onClick={() => resetRound(mode === "meaning" ? "sound" : "meaning")}
-            className="flex-1 rounded-xl bg-slate-100 px-4 py-3 font-medium text-slate-600 transition hover:bg-slate-200 active:scale-95"
-          >
-            สลับโหมด
-          </button>
+        <div className="sticky bottom-0 z-20 flex flex-col gap-3 border-t-[1.5px] border-line bg-card px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-3">
+          {plan ? (
+            <>
+              <Link href="/" className="btn-main flex min-h-14 w-full items-center justify-center rounded-2xl text-lg">
+                จบวันนี้
+              </Link>
+              <button type="button" onClick={restart} className="btn-second flex min-h-[52px] w-full items-center justify-center rounded-2xl text-base">
+                เล่นอีกครั้ง{done.complete && done.stars < 3 ? " · ลุ้น 3 ดาว" : ""}
+              </button>
+            </>
+          ) : (
+            <button type="button" onClick={restart} className="btn-main flex min-h-14 w-full items-center justify-center rounded-2xl text-lg">
+              เล่นอีกครั้ง{done.complete && done.stars < 3 ? " · ลุ้น 3 ดาว" : ""}
+            </button>
+          )}
+          <Link href="/games" className="-mt-1.5 flex min-h-10 items-center justify-center text-[15px] font-semibold text-bamboo">
+            เลือกเกมอื่น
+          </Link>
         </div>
-        <Link href={backHref} className="text-sm text-slate-400 underline-offset-2 hover:underline">
-          กลับเมนู
-        </Link>
-      </div>
+      </>
     );
   }
 
-  // ---------- กระดานเล่น ----------
+  const card = "relative flex min-h-[86px] flex-col items-center justify-center gap-0.5 rounded-[18px] px-2 text-center";
   return (
-    <div className="flex flex-col gap-4 p-5">
-      <div className="flex items-center justify-between text-sm text-slate-500">
-        <button onClick={() => setMode(null)} className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-600">
-          <Icon name="arrowLeft" className="h-3.5 w-3.5" /> ออก
-        </button>
-        <span className="tabular-nums">
-          จับได้ {matched.size}/{board.pairs} คู่ · {seconds} วิ
+    <>
+      <GameTop
+        title={title}
+        exitHref={exitHref}
+        sub={plan ? "ขั้นที่ 3 จาก 3 · ซ่อมจุดที่พลาด" : "เล่นจากคำที่เรียนแล้ว"}
+        right={<span className="rounded-full bg-sand px-3 py-1 font-[family-name:var(--font-display)] text-[15px] font-medium">{clock(startAt === null ? 0 : tick - startAt)}</span>}
+      />
+      <div className="flex flex-1 flex-col gap-4 px-5 pb-4 pt-2">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-col gap-1.5">
+            <span className="font-[family-name:var(--font-display)] text-[17px] font-medium leading-6">
+              จับคู่แล้ว {matched.length} / {MATCH_PAIRS}
+            </span>
+            <span aria-hidden="true" className="flex gap-1.5">
+              {Array.from({ length: MATCH_PAIRS }, (_, i) => (
+                <i key={i} className={`block h-2 w-7 rounded ${i < matched.length ? "bg-honey" : "bg-sand"}`} />
+              ))}
+            </span>
+          </div>
+          <Combo n={combo} />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-3">
+            {board.sounds.map((w, i) => {
+              const got = matched.includes(w.id);
+              const on = sel === w.id;
+              return (
+                <button
+                  key={w.id}
+                  type="button"
+                  disabled={got}
+                  onClick={() => tapSound(w)}
+                  aria-label={got ? `${w.hanzi} จับคู่แล้ว` : on ? `เสียงที่ ${i + 1} กำลังเลือกอยู่ แตะเพื่อฟังอีกครั้ง` : `เสียงที่ ${i + 1}`}
+                  className={`${card} ${
+                    got
+                      ? "border-2 border-bamboo bg-bamboo-soft"
+                      : on
+                        ? "border-2 border-bamboo bg-card shadow-[0_3px_0_var(--color-bamboo-line)]"
+                        : "border-[1.5px] border-line bg-card shadow-[0_3px_0_var(--color-line)] active:translate-y-0.5"
+                  }`}
+                >
+                  {got ? (
+                    <>
+                      <Check />
+                      <span lang="zh" className="font-[family-name:var(--font-sc)] text-[22px] font-bold leading-7">
+                        {w.hanzi}
+                      </span>
+                      <Pinyin text={w.pinyin.toLowerCase()} className="text-[13px] leading-[18px]" />
+                    </>
+                  ) : (
+                    <>
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2E5E4E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="#2E5E4E" />
+                        <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+                      </svg>
+                      {on && <span className="text-[13px] leading-[18px] text-bamboo">เลือกอยู่</span>}
+                    </>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex flex-col gap-3">
+            {board.meanings.map((w) => {
+              const got = matched.includes(w.id);
+              const bad = wrong === w.id;
+              const g = gloss(w.meaning_th);
+              return (
+                <button
+                  key={w.id}
+                  type="button"
+                  disabled={got}
+                  onClick={() => tapMeaning(w)}
+                  className={`${card} font-semibold ${g.length > 12 ? "text-sm leading-5" : "text-base"} ${
+                    got
+                      ? "border-2 border-bamboo bg-bamboo-soft text-bamboo"
+                      : bad
+                        ? "border-2 border-dashed border-line-strong bg-card text-ink-2"
+                        : "border-[1.5px] border-line bg-card shadow-[0_3px_0_var(--color-line)] active:translate-y-0.5"
+                  }`}
+                >
+                  {got && <Check />}
+                  {g}
+                  {bad && <span className="text-[12px] font-normal leading-4">ยังไม่ใช่ ลองใหม่</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <span className="text-center text-sm leading-[21px] text-ink-3">
+          แตะการ์ดเสียง แล้วแตะความหมายที่ตรงกัน
+          <br />
+          จับคู่ได้แล้วตัวจีนกับพินอินจะโผล่ให้ดู
         </span>
       </div>
-
-      <div className="grid grid-cols-3 gap-2.5">
-        {board.tiles.map((tile) => {
-          const isMatched = matched.has(tile.wordId);
-          const isPicked = picked?.key === tile.key;
-          const isWrong = wrongPair?.includes(tile.key) ?? false;
-          const showSpeaker = mode === "sound" && tile.side === "a";
-          return (
-            <button
-              key={tile.key}
-              onClick={() => tap(tile)}
-              disabled={isMatched}
-              aria-label={showSpeaker ? "การ์ดเสียง แตะเพื่อฟัง" : undefined}
-              className={`flex aspect-square items-center justify-center rounded-2xl border p-2 text-center transition active:scale-95 ${
-                isMatched
-                  ? "border-emerald-200 bg-emerald-50 opacity-50"
-                  : isWrong
-                    ? "border-coral bg-coral/10 animate-pulse"
-                    : isPicked
-                      ? "border-ocean-500 bg-ocean-50 ring-2 ring-ocean-300"
-                      : "border-slate-200 bg-white shadow-sm hover:border-ocean-300"
-              }`}
-            >
-              {showSpeaker ? (
-                <Icon name="speaker" className="h-8 w-8 text-ocean-700" />
-              ) : tile.side === "a" ? (
-                <span className="font-[family-name:var(--font-sc)] text-2xl font-semibold text-slate-900">{tile.word.hanzi}</span>
-              ) : mode === "sound" ? (
-                <span className="flex flex-col items-center">
-                  <span className="font-[family-name:var(--font-sc)] text-2xl font-semibold text-slate-900">{tile.word.hanzi}</span>
-                  <Pinyin text={tile.word.pinyin} className="text-[11px]" />
-                </span>
-              ) : (
-                <span className="text-sm leading-snug text-slate-700">{tile.word.meaning_th}</span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      <p className="text-center text-xs text-slate-400">
-        {mode === "sound" ? "แตะการ์ดลำโพงเพื่อฟัง แล้วหาตัวอักษรที่ตรงกัน" : "แตะสองใบที่เป็นคู่กัน — ผิดไม่เป็นไร ลองใหม่ได้"}
-      </p>
-    </div>
+      <GameFoot note="ไม่นับคะแนนควิซ" onEnd={endEarly} />
+    </>
   );
 }
 
-// อ่าน ?cat= ผ่าน useSearchParams — key ตาม query ให้รีเซ็ตเสมอ
-export default function Match() {
+function MatchKeyed() {
+  const sp = useSearchParams();
+  return <MatchInner key={sp.toString()} cat={Number(sp.get("cat")) || null} plan={sp.get("plan") === "1"} />;
+}
+
+export default function MatchPage() {
   return (
-    <Suspense fallback={<Center>กำลังโหลด...</Center>}>
-      <MatchFromQuery />
+    <Suspense>
+      <MatchKeyed />
     </Suspense>
   );
-}
-
-function MatchFromQuery() {
-  const sp = useSearchParams();
-  const cat = Number(sp.get("cat")) || null;
-  return <MatchInner key={sp.toString()} cat={cat} />;
 }

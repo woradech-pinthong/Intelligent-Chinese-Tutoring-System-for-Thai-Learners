@@ -13,7 +13,7 @@ import { Mascot } from "@/components/Mascot";
 import { BookCover } from "@/components/BookCover";
 import { loadPretest } from "@/data/mockData";
 import { WORDS_PER_DAY, learnedTodayCount } from "@/lib/daily";
-import { loadRounds, practiceHref, type Round } from "@/lib/progress";
+import { loadRounds, type Round } from "@/lib/progress";
 import { EarGoals } from "@/components/EarGoal";
 import { EAR_MINI, EAR_SET, earDoneToday, foundationGate, loadFoundation, nextStage, type FoundationState } from "@/lib/foundation";
 
@@ -220,7 +220,7 @@ export default function Home() {
 
       {/* เกม / ฝึกเพิ่ม */}
       <RowLink
-        href="/match"
+        href="/games"
         title="เกม"
         note="เล่นจากคำที่เรียนแล้ว"
         icon={
@@ -310,16 +310,12 @@ function buildSteps(
   // ขั้น 3 ซ่อมจุดที่พลาด — ระบบเลือกแบบฝึกจากทักษะที่แม่นน้อยสุด (ยังไม่มีข้อมูล = เกมจับคู่)
   if (j.learnedWords > 0 || todayCount > 0) {
     const practicedToday = rounds.some((r) => sameDay(r.ts, Date.now()));
-    steps.push(
-      j.weakest
-        ? {
-            title: `ซ่อม${j.weakest.label}`,
-            note: `ตอนนี้แม่น ${j.weakest.pct}%`,
-            href: practiceHref(j.weakest.mode),
-            done: practicedToday,
-          }
-        : { title: "ซ่อมจุดที่พลาด", note: "เล่นเกมจับคู่จากคำที่เรียนแล้ว", href: "/match", done: practicedToday },
-    );
+    steps.push({
+      title: "ซ่อมจุดที่พลาด",
+      note: j.weakest ? `เล่นเกมสั้น ๆ · ตอนนี้${j.weakest.label}แม่น ${j.weakest.pct}%` : "เล่นเกมสั้น ๆ ระบบเลือกให้ เลือกเองได้",
+      href: "/games?plan=1",
+      done: practicedToday,
+    });
   }
   return steps;
 }
@@ -419,6 +415,16 @@ function FoundationHome({ j, found, nowTs }: { j: ReturnType<typeof useJourney>;
               {s === next && <span className="whitespace-nowrap rounded-full bg-bamboo-soft px-2.5 py-[3px] text-[13px] font-semibold leading-[18px] text-bamboo">เริ่มที่นี่</span>}
             </li>
           ))}
+          <li className="border-t border-dashed border-line">
+            <Link href="/games/speed" className="flex min-h-14 items-center gap-3">
+              <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-sand font-[family-name:var(--font-display)] text-sm font-medium text-ink-2">{steps.length + 1}</span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-base font-semibold leading-6">เกมแยกเสียงเร็ว</span>
+                <span className="text-[13px] leading-[19px] text-ink-3">2 นาที · ไม่บังคับ</span>
+              </span>
+              <Chevron />
+            </Link>
+          </li>
         </ol>
         {next && (
           <Link href={next.href} className="btn-main mt-2.5 flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl text-lg">

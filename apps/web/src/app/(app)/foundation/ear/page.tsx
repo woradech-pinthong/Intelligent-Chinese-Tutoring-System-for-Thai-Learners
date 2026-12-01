@@ -351,9 +351,15 @@ function Result({
               {stuck ? "ดูทางไปต่อ" : "กลับหน้าวันนี้"}
               <ArrowRightIcon />
             </Link>
-            <button type="button" onClick={again} className="btn-second flex min-h-[52px] w-full items-center justify-center rounded-2xl text-base">
-              ฝึกหูอีกชุด
-            </button>
+            {passed ? (
+              <button type="button" onClick={again} className="btn-second flex min-h-[52px] w-full items-center justify-center rounded-2xl text-base">
+                ฝึกหูอีกชุด
+              </button>
+            ) : (
+              <Link href="/games/speed" className="btn-second flex min-h-[52px] w-full items-center justify-center rounded-2xl text-base">
+                เล่นเกมแยกเสียงเร็ว · 2 นาที
+              </Link>
+            )}
           </>
         )}
       </div>

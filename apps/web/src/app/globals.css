@@ -223,3 +223,9 @@ body:has(.learner) {
 @media (prefers-reduced-motion: reduce) {
   .twinkle { animation: none; }
 }
+
+/* +1 ลอยขึ้นแล้วจาง (เกมแยกเสียงเร็ว) */
+@keyframes fadeUp {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-16px); }
+}

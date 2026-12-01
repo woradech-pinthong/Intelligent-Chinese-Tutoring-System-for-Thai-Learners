@@ -187,7 +187,8 @@ const RETRO: Record<string, string> = { z: "zh", c: "ch", s: "sh" };
 // เสียงท้ายที่ต่อกับ zh ch sh z c s ได้ครบทุกตัว — กันตัวลวงที่ไม่มีพยางค์จริง
 const SAFE_FINALS = new Set(["a", "e", "i", "u", "ai", "ao", "an", "ang", "en", "eng", "ou", "uo", "ui", "uan", "un"]);
 
-function candidates(words: Word[]): Record<EarGroup, EarItem[]> {
+/** ข้อฝึกหูทั้งหมดที่สร้างได้จากคลังคำ แยก 2 กลุ่ม (เกมแยกเสียงเร็วใช้กองวรรณยุกต์ด้วย) */
+export function earCandidates(words: Word[]): Record<EarGroup, EarItem[]> {
   const out: Record<EarGroup, EarItem[]> = { tone: [], retro: [] };
   const seen = new Set<string>();
   for (const w of words) {
@@ -231,7 +232,7 @@ function pick(pool: EarItem[], n: number): EarItem[] {
 
 /** สร้างชุดฝึกหู n ข้อ — ครึ่งละกลุ่ม (ชุด 5 ข้อ: กลุ่มที่อ่อนกว่าได้ 3 ข้อ) สลับลำดับ ไม่ให้คำเดิมติดกัน */
 export function buildEarSet(words: Word[], n: number, s: FoundationState): EarItem[] {
-  const c = candidates(words);
+  const c = earCandidates(words);
   const weakFirst = [...EAR_GROUPS].sort((a, b) => (groupPct(s, a) ?? 0) - (groupPct(s, b) ?? 0));
   const items = [...pick(c[weakFirst[0]], Math.ceil(n / 2)), ...pick(c[weakFirst[1]], Math.floor(n / 2))];
   const set = shuffle(items);
