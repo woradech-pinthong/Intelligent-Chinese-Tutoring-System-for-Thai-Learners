@@ -140,7 +140,7 @@ function FlashcardsInner({ cat, reviewMode, all }: { cat: number | null; reviewM
     return (
       <div className="flex flex-col items-center gap-5 p-5">
         <Mascot className="mt-10 h-20 w-20" />
-        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">
+        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">
           {todayCount >= WORDS_PER_DAY ? "วันนี้ครบเป้า 10 คำแล้ว!" : "คำในหมวดนี้เรียนครบแล้ว!"}
         </h1>
         <p className="text-center text-sm text-slate-500">
@@ -183,7 +183,7 @@ function FlashcardsInner({ cat, reviewMode, all }: { cat: number | null; reviewM
     return (
       <div className="flex flex-col items-center gap-5 p-5">
         <Mascot className="mt-8 h-20 w-20" />
-        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">
+        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">
           {dailyMode ? (goalDone ? "ครบเป้าวันนี้ 10 คำแล้ว!" : "จบชุดวันนี้แล้ว!") : "จบชุดบัตรคำแล้ว!"}
         </h1>
         <p className="text-center text-sm text-slate-500">

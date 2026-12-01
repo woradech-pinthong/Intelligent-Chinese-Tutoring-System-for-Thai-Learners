@@ -32,7 +32,7 @@ export function Pinyin({ text, className, hideable = false }: PinyinProps) {
 function ToneColored({ text, className }: { text: string; className?: string }) {
   const syllables = splitSyllables(text);
   return (
-    <span className={className}>
+    <span className={`font-pinyin ${className ?? ""}`}>
       {syllables.map((s, i) => (
         <span key={i} className={TONE_CLASS[toneOf(s)]}>
           {s}

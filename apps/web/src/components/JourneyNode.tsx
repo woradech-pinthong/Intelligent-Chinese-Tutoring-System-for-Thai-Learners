@@ -12,7 +12,7 @@ export type NodeStatus = "done" | "current" | "upcoming" | "locked";
 
 const MARKER: Record<NodeStatus, string> = {
   done: "border-correct bg-correct text-white",
-  current: "border-star bg-star text-ocean-900 shadow-lg shadow-star/40",
+  current: "border-star bg-star text-ink shadow-lg shadow-star/40",
   upcoming: "border-ocean-200 bg-white text-ocean-400",
   locked: "border-slate-200 bg-slate-100 text-slate-400",
 };
@@ -26,7 +26,7 @@ const CARD: Record<NodeStatus, string> = {
 
 const TITLE: Record<NodeStatus, string> = {
   done: "text-slate-700",
-  current: "text-ocean-900",
+  current: "text-ink",
   upcoming: "text-slate-700",
   locked: "text-slate-400",
 };
@@ -67,7 +67,7 @@ export function JourneyNode({
               status === "done"
                 ? "bg-emerald-50 text-correct"
                 : status === "current"
-                  ? "bg-star text-ocean-900"
+                  ? "bg-star text-ink"
                   : "bg-slate-100 text-slate-500"
             }`}
           >

@@ -1,49 +1,80 @@
-// มาสคอต 小星 (Xiǎo Xīng) — "ดาวดวงเล็กที่คอยนำทาง"
-// บุคลิก: ใจดี ใจเย็น ให้กำลังใจ — ไม่เด็กเกินไป ไม่เป็นหุ่นยนต์
-// กติกาการใช้: โผล่เท่าที่จำเป็น (ทักทาย · สถานะว่าง · ให้ฟีดแบ็ก · แนะนำ) ไม่ต้องมีทุกหน้า
+// มาสคอต 小星 (เสี่ยวซิง) — ดาวดวงเดียวกับโลโก้ 星航 เป็นตัวละครนำทาง
+// วาดตามแผ่น "แนวทางหน้าตา" ในร่างหน้าบ้านผู้เรียนของตะวัน (1 ธ.ค. 2569)
+// กติกาการใช้: แนะนำตัวที่จอแรก แล้วโผล่เฉพาะตอนสำคัญ · ไม่โผล่ระหว่างทำข้อสอบ · มีตัวเดียว ไม่เพิ่มตัวอื่น
+//   greet     = ทักทาย (จอแรก เข้าสู่ระบบ หน้าวันนี้ หน้าหมวด แผนของคุณ ประโยคตัวอย่าง)
+//   encourage = ให้กำลังใจ (เฉลยข้อที่พลาด จอแจ้งผิด ยังไม่ผ่านเกณฑ์)
+//   celebrate = ฉลอง (จบวัน ผ่านควิซ ผ่านด่าน ฝึกครบชุด ผลหลังเรียน)
 
-export function Mascot({ className = "h-14 w-14" }: { className?: string }) {
+export type MascotMood = "greet" | "encourage" | "celebrate";
+
+const INK = "#3E2A1E";
+const BODY = "50,14 63.5,35.4 88,41.6 71.9,61.1 73.5,86.4 50,77 26.5,86.4 28.1,61.1 12,41.6 36.5,35.4";
+
+export function Mascot({
+  className = "h-14 w-14",
+  mood = "greet",
+  shadow = false,
+  sparkle = false,
+}: {
+  className?: string;
+  mood?: MascotMood;
+  /** เงาใต้ตัว (ใช้ตอนยืนทักทายข้างกรอบคำพูด) */
+  shadow?: boolean;
+  /** ประกายดาวเล็กมุมขวาบน */
+  sparkle?: boolean;
+}) {
   return (
-    <svg viewBox="0 0 64 64" className={className} role="img" aria-label="小星 ดาวนำทาง">
-      {/* แสงเรือง — ทำให้ดูอบอุ่น ไม่ลอยโดด */}
-      <circle cx="32" cy="32" r="27" fill="#f4b740" opacity="0.16" />
-      {/* ตัวดาว 4 แฉก */}
-      <path
-        d="M32 5 39.8 24.2 59 32 39.8 39.8 32 59 24.2 39.8 5 32 24.2 24.2Z"
-        fill="#f4b740"
-        stroke="#d1911c"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-      {/* แก้ม */}
-      <ellipse cx="24.6" cy="34.4" rx="2.6" ry="1.7" fill="#e2685a" opacity="0.3" />
-      <ellipse cx="39.4" cy="34.4" rx="2.6" ry="1.7" fill="#e2685a" opacity="0.3" />
-      {/* ตา */}
-      <ellipse cx="28" cy="29.8" rx="1.9" ry="2.3" fill="#0d2440" />
-      <ellipse cx="36" cy="29.8" rx="1.9" ry="2.3" fill="#0d2440" />
-      {/* ยิ้มบาง ๆ */}
-      <path d="M28.9 35.4q3.1 2.7 6.2 0" fill="none" stroke="#0d2440" strokeWidth="1.5" strokeLinecap="round" />
+    <svg viewBox="0 0 100 100" className={className} role="img" aria-label="เสี่ยวซิง">
+      {shadow && <ellipse cx="50" cy="95" rx="24" ry="3.5" fill="#E6D7BF" />}
+      <polygon points={BODY} fill="#F2C46D" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+      {mood === "greet" && (
+        <>
+          <circle cx="43" cy="52" r="3.4" fill={INK} />
+          <circle cx="57" cy="52" r="3.4" fill={INK} />
+          <circle cx="44.2" cy="50.8" r="1.1" fill="#FFFDF8" />
+          <circle cx="58.2" cy="50.8" r="1.1" fill="#FFFDF8" />
+          <ellipse cx="36.5" cy="60" rx="4.2" ry="2.6" fill="#E8957A" opacity=".55" />
+          <ellipse cx="63.5" cy="60" rx="4.2" ry="2.6" fill="#E8957A" opacity=".55" />
+          <path d="M45.5 60.5q4.5 4.5 9 0" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+        </>
+      )}
+      {mood === "encourage" && (
+        <>
+          <circle cx="43" cy="53" r="3.6" fill={INK} />
+          <circle cx="57" cy="53" r="3.6" fill={INK} />
+          <path d="M45 63h10" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+        </>
+      )}
+      {mood === "celebrate" && (
+        <>
+          <path d="M39 53q4-4.5 8 0M53 53q4-4.5 8 0" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
+          <ellipse cx="36.5" cy="60" rx="4.2" ry="2.6" fill="#E8957A" opacity=".6" />
+          <ellipse cx="63.5" cy="60" rx="4.2" ry="2.6" fill="#E8957A" opacity=".6" />
+          <path d="M43 59q7 9 14 0z" fill={INK} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+        </>
+      )}
+      {sparkle && <path d="M88 10l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z" fill="#D9A441" />}
     </svg>
   );
 }
 
-// 小星 พูด — การ์ดคำพูดพร้อมหางชี้กลับไปที่ตัวมาสคอต
+// เสี่ยวซิงพูด — กรอบคำพูดที่มีหางชี้หาตัว (มุมล่างซ้ายของกรอบแหลม) พูดสั้น ๆ
 export function MascotSays({
   children,
   className = "",
-  mascotClassName = "h-12 w-12",
+  mascotClassName = "h-[84px] w-[84px]",
+  mood = "greet",
 }: {
   children: React.ReactNode;
   className?: string;
   mascotClassName?: string;
+  mood?: MascotMood;
 }) {
   return (
-    <div className={`flex items-start gap-2.5 ${className}`}>
-      <Mascot className={`${mascotClassName} shrink-0`} />
-      <div className="relative flex-1 rounded-2xl rounded-tl-md bg-star-soft px-3.5 py-2.5 text-sm leading-relaxed text-star-ink">
-        {/* หางการ์ด */}
-        <span className="absolute -left-1.5 top-3 h-3 w-3 rotate-45 bg-star-soft" aria-hidden="true" />
-        <span className="relative">{children}</span>
+    <div className={`flex items-end gap-2 ${className}`}>
+      <Mascot className={`${mascotClassName} shrink-0`} mood={mood} shadow />
+      <div className="mb-2.5 flex-1 rounded-[20px] rounded-bl-md border-[1.5px] border-line bg-card px-4 py-3.5 text-[15px] leading-[22px] text-ink-2">
+        {children}
       </div>
     </div>
   );

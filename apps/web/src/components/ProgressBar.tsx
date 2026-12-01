@@ -1,13 +1,14 @@
 // แถบความคืบหน้า — เดิมก๊อปโค้ดเดียวกันอยู่ 7 ที่แล้วเริ่มเพี้ยนกัน (สูงไม่เท่า สีไม่เท่า) รวมไว้ที่เดียว
 // ใช้ได้ทุกระดับ (Foundation / HSK 1 / HSK 2) — ต่างกันแค่ค่าที่ส่งเข้ามา
 
+// ร่างตะวัน (1 ธ.ค. 2569): แถบความคืบหน้าใช้ทองน้ำผึ้งบนรางสีทราย สีเรียบ ไม่ไล่สี · เสร็จ/ผ่าน = เขียวไผ่
 const TONES = {
-  ocean: "bg-gradient-to-r from-ocean-400 to-ocean-700",
-  correct: "bg-correct",
-  star: "bg-gradient-to-r from-star to-star-dark",
+  ocean: "bg-honey",
+  correct: "bg-bamboo",
+  star: "bg-honey",
 } as const;
 
-const SIZES = { sm: "h-1", md: "h-1.5", lg: "h-2" } as const;
+const SIZES = { sm: "h-1.5", md: "h-2", lg: "h-2.5" } as const;
 
 export function ProgressBar({
   value,
@@ -33,7 +34,7 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={label}
-      className={`w-full overflow-hidden rounded-full bg-ocean-100 ${SIZES[size]} ${className}`}
+      className={`w-full overflow-hidden rounded-full bg-sand ${SIZES[size]} ${className}`}
     >
       <div className={`${SIZES[size]} rounded-full transition-all duration-500 ${TONES[tone]}`} style={{ width: `${pct}%` }} />
     </div>

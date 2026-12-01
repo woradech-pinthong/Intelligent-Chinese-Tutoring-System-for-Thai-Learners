@@ -46,6 +46,33 @@
   --color-tone3: #16a34a; /* ˇ ลง-ขึ้น = เขียว */
   --color-tone4: #2563eb; /* ˋ ลง      = น้ำเงิน */
   --color-tone5: #94a3b8; /* เบา       = เทา */
+  /* ============ ชุดสี "โทนอุ่นมีตัวละคร" — ร่างหน้าบ้านผู้เรียนของตะวัน (แผ่นแนวทางหน้าตา · 1 ธ.ค. 2569) ============
+     หน้าใหม่ใช้โทเคนชุดนี้ตรง ๆ · หน้าเดิมที่ยังเขียนด้วย ocean-/slate- ถูกย้อมผ่าน .learner ด้านล่าง */
+  --color-paper: #fbf4e8; /* ครีม — พื้นทุกจอ */
+  --color-card: #fffdf8; /* การ์ด หน้าคำ ปุ่มรอง */
+  --color-sand: #f3e7d3; /* ทราย — ช่องไอคอน แถบความคืบหน้าที่ยังว่าง */
+  --color-sand-soft: #f6ecda; /* ทรายอ่อน — แผ่นเฉลย การ์ดวันนี้ */
+  --color-line: #e6d7bf; /* เส้น — ขอบการ์ด เส้นประคั่นรายการ */
+  --color-line-strong: #d9c6a8;
+  --color-ink: #3e2a1e; /* น้ำตาลเข้ม — ตัวหนังสือหลัก */
+  --color-ink-2: #6b5444; /* น้ำตาลรอง — เนื้อความรอง */
+  --color-ink-3: #7a6252; /* น้ำตาลหม่น — ป้ายกำกับ (ยังผ่าน 4.5:1 บนครีม) */
+  --color-bamboo: #2e5e4e; /* เขียวไผ่ — ปุ่มหลัก ข้อที่ถูก ขั้นที่เสร็จ เมนูที่เลือก */
+  --color-bamboo-dark: #1f4136; /* เงาปุ่ม */
+  --color-bamboo-hover: #356b5a;
+  --color-bamboo-soft: #e3eee8;
+  --color-bamboo-line: #b9d3c6;
+  --color-honey: #d9a441; /* ทองน้ำผึ้ง — ดาว ริบบิ้น แถบความคืบหน้า · ห้ามใช้เป็นตัวหนังสือ */
+  --color-honey-light: #f2c46d; /* ตัวเสี่ยวซิง */
+  --color-blush: #e8957a; /* แก้มเสี่ยวซิง */
+  --color-on-bamboo: #fff8ec; /* ตัวหนังสือบนปุ่มเขียว */
+  /* สีปกประจำเล่ม: พื้นฐานเสียง + หมวด 1–5 (สีหม่นทั้งหมด) */
+  --color-book-0: #c9d9c4;
+  --color-book-1: #e8d3a9;
+  --color-book-2: #a9cfcb;
+  --color-book-3: #e3c4ae;
+  --color-book-4: #cfcb9a;
+  --color-book-5: #d6c8b6;
 }
 
 /* หัวข้อกระจายบรรทัดสวย */
@@ -57,6 +84,77 @@ body {
   background-image: linear-gradient(180deg, var(--color-ocean-100) 0%, var(--color-ocean-50) 45%, var(--color-cream) 100%);
   background-attachment: fixed;
 }
+
+/* ============ .learner — ครอบทุกหน้าของผู้เรียน (AppShell) ============
+   ย้อมโทเคนเดิมเป็นโทนอุ่นตามร่างตะวัน เพื่อให้หน้าที่ยังไม่ได้วาดใหม่เปลี่ยนสีพร้อมกันทั้งแอป
+   ocean ปลายเข้ม = เขียวไผ่ · ปลายอ่อน = ทราย · slate = น้ำตาล · white = การ์ด
+   หัวข้อที่เคยใช้ text-ocean-900 เปลี่ยนเป็น text-ink ในโค้ดแล้ว (ตัวหนังสือหลักต้องน้ำตาล ไม่ใช่เขียว) */
+.learner {
+  --color-white: #fffdf8;
+  --color-ocean-50: #f6ecda;
+  --color-ocean-100: #f3e7d3;
+  --color-ocean-200: #e6d7bf;
+  --color-ocean-300: #d9c6a8;
+  --color-ocean-400: #a08670;
+  --color-ocean-500: #3f7262;
+  --color-ocean-600: #356b5a;
+  --color-ocean-700: #2e5e4e;
+  --color-ocean-800: #275345;
+  --color-ocean-900: #1f4136;
+  --color-star: #d9a441;
+  --color-star-dark: #b8862b;
+  --color-star-soft: #f6ecda;
+  --color-star-ink: #6b5444;
+  --color-cream: #fbf4e8;
+  --color-correct: #2e5e4e;
+  /* ข้อที่ผิดไม่ใช้สีแดง เพราะแดงคือเสียง 1 — ใช้น้ำตาล + กรอบเส้นประ + คำกำกับแทน (แผ่นแนวทางหน้าตา) */
+  --color-coral: #6b5444;
+  --color-coral-soft: #f3e7d3;
+  --color-streak: #b8862b;
+  --color-xp: #d9a441;
+  /* สีวรรณยุกต์ชุดของร่าง: เสียง 2 ส้ม · เสียง 3 น้ำเงิน (คู่ที่คนไทยสับสนต้องต่างชัด) */
+  --color-tone1: #b42318;
+  --color-tone2: #b54708;
+  --color-tone3: #175cd3;
+  --color-tone4: #6941c6;
+  --color-tone5: #7a6252;
+  --color-slate-50: #fbf4e8;
+  --color-slate-100: #efe3cf;
+  --color-slate-200: #e6d7bf;
+  --color-slate-300: #d9c6a8;
+  --color-slate-400: #7a6252;
+  --color-slate-500: #6b5444;
+  --color-slate-600: #5a4536;
+  --color-slate-700: #4a3426;
+  --color-slate-800: #3e2a1e;
+  --color-slate-900: #2a1f17;
+  --color-emerald-50: #e3eee8;
+  --color-emerald-100: #d3e5db;
+  --color-emerald-200: #b9d3c6;
+  --color-emerald-300: #8fb9a6;
+  --color-emerald-400: #5f9783;
+  --color-emerald-600: #2e5e4e;
+  --color-emerald-700: #275345;
+  --color-emerald-800: #1f4136;
+  --color-emerald-900: #173229;
+  --color-amber-50: #f6ecda;
+  --color-amber-100: #f3e7d3;
+  --color-amber-200: #e6cf9c;
+  --color-amber-500: #d9a441;
+  --color-amber-600: #b8862b;
+  --color-amber-700: #7a5412;
+  --color-amber-800: #5f4210;
+  /* ฟอนต์ของร่าง: หัวเรื่อง Mitr · ตัวจีนแบบตัวพิมพ์ในตำรา Noto Serif SC */
+  --font-display: var(--font-mitr);
+  --font-sc: var(--font-serif-sc);
+  color: var(--color-ink);
+}
+/* พื้นนอกกรอบมือถือ (จอกว้าง) — สีทรายเรียบ ไม่ไล่สี */
+body:has(.learner) {
+  background-image: none;
+  background-color: var(--color-sand);
+}
+.learner .font-pinyin, .font-pinyin { font-family: var(--font-pinyin), var(--font-thai), sans-serif; }
 
 /* ============ ปุ่มกดยุบ 3D (tactile) ============ */
 .btn-ocean {
@@ -88,6 +186,32 @@ body {
 .btn-soft:active { transform: translateY(3px); box-shadow: 0 0 0 0 #cbd5e1; }
 .btn-soft:disabled { opacity: 0.4; box-shadow: none; transform: none; }
 
+/* ปุ่มของร่างใหม่ (ใช้ได้ทุกหน้า): หลัก = เขียวไผ่มีเงาด้านล่าง · รอง = การ์ดมีขอบ */
+.btn-main, .learner .btn-ocean {
+  background-color: var(--color-bamboo);
+  color: var(--color-on-bamboo);
+  box-shadow: 0 4px 0 0 var(--color-bamboo-dark);
+  font-family: var(--font-mitr), var(--font-thai), sans-serif;
+  font-weight: 500;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+}
+.btn-main:hover, .learner .btn-ocean:hover { background-color: var(--color-bamboo-hover); color: #fff; }
+.btn-main:active, .learner .btn-ocean:active { transform: translateY(4px); box-shadow: 0 0 0 0 var(--color-bamboo-dark); }
+.btn-main:disabled, .learner .btn-ocean:disabled { opacity: 0.4; box-shadow: none; transform: none; }
+.btn-second, .learner .btn-soft {
+  background-color: var(--color-card);
+  color: var(--color-ink);
+  border: 1.5px solid var(--color-line-strong);
+  box-shadow: 0 4px 0 0 var(--color-line);
+  font-family: var(--font-mitr), var(--font-thai), sans-serif;
+  font-weight: 500;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+}
+.btn-second:hover, .learner .btn-soft:hover { background-color: var(--color-sand-soft); }
+.btn-second:active, .learner .btn-soft:active { transform: translateY(4px); box-shadow: 0 0 0 0 var(--color-line); }
+.btn-second:disabled, .learner .btn-soft:disabled { opacity: 0.4; box-shadow: none; transform: none; }
+.learner .btn-star { color: var(--color-ink); }
+
 /* ============ ดาวกะพริบ (ใช้เท่าที่จำเป็น — โลโก้/มาสคอต) ============ */
 @keyframes xh-twinkle {
   0%, 100% { opacity: 1; transform: scale(1); }
@@ -98,4 +222,10 @@ body {
 /* เคารพผู้ใช้ที่ตั้งค่าลดการเคลื่อนไหว */
 @media (prefers-reduced-motion: reduce) {
   .twinkle { animation: none; }
+}
+
+/* +1 ลอยขึ้นแล้วจาง (เกมแยกเสียงเร็ว) */
+@keyframes fadeUp {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-16px); }
 }

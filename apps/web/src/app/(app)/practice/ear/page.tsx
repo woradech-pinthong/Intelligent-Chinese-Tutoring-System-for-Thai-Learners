@@ -251,7 +251,7 @@ export default function EarGame() {
             <Icon name="target" className="h-10 w-10" />
           </div>
         )}
-        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">
+        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">
           {pass ? "หูไวมาก!" : "สู้ ๆ ฟังอีกนิด!"}
         </h1>
         <div className="relative w-full overflow-hidden rounded-3xl bg-gradient-to-br from-ocean-900 via-ocean-800 to-ocean-600 p-6 text-center text-white shadow-lg shadow-ocean-900/20">
@@ -268,7 +268,7 @@ export default function EarGame() {
             <div className="text-xs font-semibold text-slate-500">เสียงที่ยังสับสน — รอบหน้าลองตั้งใจฟังตรงนี้</div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {missed.map(([label, n]) => (
-                <span key={label} className="rounded-full bg-coral-soft px-2.5 py-1 text-xs text-ocean-900">
+                <span key={label} className="rounded-full bg-coral-soft px-2.5 py-1 text-xs text-ink">
                   {label} × {n}
                 </span>
               ))}

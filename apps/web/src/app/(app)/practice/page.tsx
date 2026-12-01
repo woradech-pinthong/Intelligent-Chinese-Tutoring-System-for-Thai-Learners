@@ -226,7 +226,7 @@ function PracticeInner({ cat, modeParam, group }: { cat: number | null; modePara
             <Icon name="target" className="h-10 w-10" />
           </div>
         )}
-        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">
+        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">
           {pass ? "เยี่ยมมาก!" : "สู้ ๆ ทวนอีกนิด!"}
         </h1>
         <div className="relative w-full overflow-hidden rounded-3xl bg-gradient-to-br from-ocean-900 via-ocean-800 to-ocean-600 p-6 text-center text-white shadow-lg shadow-ocean-900/20">
@@ -368,7 +368,7 @@ function PracticeInner({ cat, modeParam, group }: { cat: number | null; modePara
           let cls = "border-slate-200 bg-white text-slate-700 hover:border-ocean-300";
           if (answered) {
             if (isCorrect) cls = "border-correct bg-emerald-50 text-emerald-800";
-            else if (isPicked) cls = "border-coral/50 bg-coral-soft text-ocean-900";
+            else if (isPicked) cls = "border-coral/50 bg-coral-soft text-ink";
             else cls = "border-slate-100 bg-slate-50 text-slate-400";
           }
           return (

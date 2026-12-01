@@ -45,7 +45,7 @@ export function FeedbackCard({
     <div className="rounded-2xl border border-coral/25 bg-coral-soft p-4">
       <div className="flex items-center gap-2">
         <Mascot className="h-9 w-9 shrink-0" />
-        <span className="font-semibold text-ocean-900">ลองอีกครั้งนะ</span>
+        <span className="font-semibold text-ink">ลองอีกครั้งนะ</span>
       </div>
 
       <dl className="mt-3 flex flex-col gap-2">
@@ -71,7 +71,7 @@ function Row({ label, face, muted = false }: { label: string; face: AnswerFace; 
       <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2">
         <span
           className={`${face.chinese ? "font-[family-name:var(--font-sc)] text-xl" : "text-base"} font-semibold ${
-            muted ? "text-slate-500 line-through decoration-coral/50" : "text-ocean-900"
+            muted ? "text-slate-500 line-through decoration-coral/50" : "text-ink"
           }`}
         >
           {face.main}

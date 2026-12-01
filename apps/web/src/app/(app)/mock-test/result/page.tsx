@@ -83,7 +83,7 @@ function ResultInner({ levelId }: { levelId: LevelId }) {
             <div className="mt-2.5 flex items-center gap-3 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
               <Mascot className="h-11 w-11 shrink-0" />
               <div className="min-w-0">
-                <div className="text-sm font-semibold text-ocean-900">
+                <div className="text-sm font-semibold text-ink">
                   ภาพรวมขยับ {overall(before)}% → {pct}%
                   <span className={`ml-1.5 ${pct - overall(before) >= 0 ? "text-correct" : "text-coral"}`}>
                     ({pct - overall(before) >= 0 ? "+" : ""}{pct - overall(before)})
@@ -136,7 +136,7 @@ function ResultInner({ levelId }: { levelId: LevelId }) {
             <div className="mt-4 flex gap-2">
               <Link
                 href="/mock-test?level=hsk2"
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-ocean-900 shadow transition active:scale-[0.98]"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-ink shadow transition active:scale-[0.98]"
               >
                 ลองข้อสอบ HSK 2 <Icon name="arrowRight" className="h-4 w-4" />
               </Link>

@@ -569,7 +569,7 @@ function HeardRow({ label, han, pinyin }: { label: string; han: string; pinyin: 
       <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2">
         {han ? (
           <>
-            <span lang="zh-CN" className="font-[family-name:var(--font-sc)] text-xl font-semibold text-ocean-900">
+            <span lang="zh-CN" className="font-[family-name:var(--font-sc)] text-xl font-semibold text-ink">
               {han}
             </span>
             {pinyin && <Pinyin text={pinyin} className="text-sm" />}
@@ -595,7 +595,7 @@ function Summary({ outcomes, onAgain }: { outcomes: Outcome[]; onAgain: () => vo
     <div className="flex flex-col items-center gap-5 p-5">
       <Mascot className="mt-6 h-20 w-20" />
       <div className="flex flex-col items-center gap-2">
-        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">ฝึกพูดครบรอบแล้ว!</h1>
+        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">ฝึกพูดครบรอบแล้ว!</h1>
         <TrialBadge />
       </div>
 
