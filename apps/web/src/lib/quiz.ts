@@ -1,3 +1,5 @@
+import { loadCards } from "@/lib/fsrs";
+
 // คลังผลควิซท้ายหมวด (m3-2) — เก็บ localStorage ก่อน พอมี Auth (m7-1) ค่อยย้ายขึ้น Supabase
 // กฎที่ตัวนี้รับผิดชอบ:
 //   QZ-02 ผ่าน ≥7/10 · QZ-08 คะแนนเก็บ = ครั้งที่ดีที่สุดต่อหมวด (10 คะแนน × 5 หมวด = 50)
@@ -65,13 +67,13 @@ export function attemptsOf(cat: number): QuizAttempt[] {
 }
 
 /**
- * ล็อกเฉพาะควิซ (QZ-12 — บอลเคาะ 14 ส.ค. ตามข้อเสนออาจารย์นัด 4):
- * การเรียน/ฝึกทุกหมวดเปิดเสรีเสมอ (PA-02) แต่ควิซหมวดถัดไปจะเปิดเมื่อ
- * ผ่านควิซหมวดก่อนหน้า (≥7/10 — เกณฑ์เดียวกับ QUIZ_PASS สูงกว่าขั้นต่ำ 50% ที่อาจารย์ขอ)
+ * ควิซท้ายหมวดเปิดเมื่อไหร่ — สมุดกฎ FE-04 (ร่างหน้าบ้านตะวัน · บอลเคาะ 1 ธ.ค. 2569 "ตามตะวัน"):
+ * เปิดหลังเรียนคำแรกของหมวดนั้น · แทน QZ-12 เดิม (ต้องผ่านควิซหมวดก่อนหน้า) ซึ่งยกเลิกแล้ว
+ * ส่ง id ของคำในหมวดเข้ามา — เปิดเมื่อมีอย่างน้อย 1 คำที่เริ่มเรียนแล้ว (มีการ์ดทวนในเครื่อง)
  */
-export function quizUnlocked(cat: number): boolean {
-  if (cat <= 1) return true;
-  return (bestScore(cat - 1) ?? 0) >= QUIZ_PASS;
+export function quizUnlocked(catWordIds: number[]): boolean {
+  const learned = loadCards();
+  return catWordIds.some((id) => learned[id] !== undefined);
 }
 
 /**

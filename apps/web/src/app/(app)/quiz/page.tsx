@@ -44,7 +44,7 @@ function QuizInner({ cat }: { cat: number | null }) {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [playsLeft, setPlaysLeft] = useState(MAX_PLAYS);
   const [best, setBest] = useState<number | null>(null);
-  const [locked, setLocked] = useState(false); // QZ-12: ควิซหมวดนี้ยังไม่ปลดล็อก (ต้องผ่านควิซหมวดก่อนหน้า)
+  const [locked, setLocked] = useState(false); // FE-04: ควิซเปิดหลังเรียนคำแรกของหมวดนี้
   const [buildFail, setBuildFail] = useState(false);
   const advancingRef = useRef(false);
   const savedRef = useRef(false);
@@ -58,7 +58,6 @@ function QuizInner({ cat }: { cat: number | null }) {
       return;
     }
     setBest(bestScore(cat));
-    setLocked(!quizUnlocked(cat));
     (async () => {
       const { data, error } = await supabase
         .from("words")
@@ -67,7 +66,10 @@ function QuizInner({ cat }: { cat: number | null }) {
         .eq("category", cat)
         .order("id");
       if (error) setError(error.message);
-      else setWords(data as Word[]);
+      else {
+        setWords(data as Word[]);
+        setLocked(!quizUnlocked((data as Word[]).map((w) => w.id)));
+      }
       setLoading(false);
     })();
   }, [cat]);
@@ -170,9 +172,8 @@ function QuizInner({ cat }: { cat: number | null }) {
 
   const ready = canBuild(words);
 
-  // ---------- ควิซยังล็อก (QZ-12) — เรียน/ฝึกหมวดนี้ได้ปกติ แค่ยังสอบไม่ได้ ----------
+  // ---------- ควิซยังล็อก (FE-04) — ต้องเรียนคำแรกของหมวดนี้ก่อน · บอกเหตุผลตรง ๆ (กติกาจัดจอข้อ 7) ----------
   if (locked) {
-    const prev = CATEGORIES.find((c) => c.id === (cat ?? 1) - 1);
     return (
       <div className="flex flex-col gap-5 p-5">
         <div>
@@ -188,24 +189,21 @@ function QuizInner({ cat }: { cat: number | null }) {
           <Mascot className="mx-auto h-16 w-16" />
           <div className="mt-3 font-semibold text-ink">ควิซหมวดนี้ยังไม่เปิด</div>
           <p className="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-slate-500">
-            ผ่านควิซหมวด {prev ? `${prev.id} ${prev.name}` : "ก่อนหน้า"} ให้ได้ {QUIZ_PASS}/{QUIZ_TOTAL} ก่อน
-            แล้วควิซหมวดนี้จะเปิดให้เอง — ส่วน<span className="font-medium text-slate-600">การเรียนและฝึกหมวดนี้ทำได้ตามปกติเลย</span>
+            ควิซจะเปิดหลังเรียนคำแรกของหมวดนี้ เรียนสักชุดก่อนแล้วค่อยมาวัดผลนะ
           </p>
         </div>
         <div className="flex flex-col gap-2">
-          {prev && (
-            <Link
-              href={`/quiz?cat=${prev.id}`}
-              className="rounded-xl bg-ocean-700 px-4 py-3.5 text-center font-semibold text-white shadow transition hover:bg-ocean-900 active:scale-[0.98]"
-            >
-              ไปสอบควิซหมวด {prev.id} · {prev.name}
-            </Link>
-          )}
+          <Link
+            href={`/flashcards?cat=${cat}`}
+            className="btn-main flex min-h-14 items-center justify-center rounded-2xl text-lg"
+          >
+            เรียนคำแรกของหมวดนี้
+          </Link>
           <Link
             href={`/learn/category?cat=${cat}`}
             className="rounded-xl bg-slate-100 px-4 py-3 text-center font-medium text-slate-600 transition hover:bg-slate-200"
           >
-            เรียน/ฝึกหมวดนี้ต่อ
+            กลับหน้าหมวด
           </Link>
         </div>
       </div>

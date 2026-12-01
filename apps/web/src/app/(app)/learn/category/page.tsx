@@ -5,8 +5,7 @@
 // สิ่งที่ยังเปิดไม่ได้ต้องบอกเหตุผล (กติกาจัดจอข้อ 7) — ไม่มีปุ่มที่กดแล้วเงียบ
 //
 // กติกาที่ใช้ตอนนี้:
-//   · ฝึก เปิดหลังเรียนคำแรกของหมวด (สมุดกฎ FE-04)
-//   · ควิซท้ายหมวด เปิดเมื่อเรียนคำแรกแล้ว และผ่านควิซหมวดก่อนหน้า (QZ-12 ยังมีผลอยู่ — FE-04 ↔ QZ-12 รอบอลเคาะ)
+//   · ฝึกและควิซท้ายหมวด เปิดหลังเรียนคำแรกของหมวด (สมุดกฎ FE-04 · บอลเคาะ 1 ธ.ค. ตามร่างตะวัน — แทน QZ-12 เดิม)
 //   · เล่มที่กำลังอ่าน = หมวดแรกที่ยังไม่ผ่านควิซ · ยังไม่มีระบบที่คั่นหนังสือ (FE-23–28) จึงยังเรียนเล่มอื่นได้ตรง ๆ โดยไม่ต้องย้ายที่คั่น
 
 import { Suspense, useEffect, useState } from "react";
@@ -14,7 +13,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useJourney } from "@/lib/journey";
 import { CATEGORIES } from "@/data/categories";
-import { QUIZ_PASS, QUIZ_TOTAL, quizUnlocked } from "@/lib/quiz";
+import { QUIZ_PASS, QUIZ_TOTAL } from "@/lib/quiz";
 import { WORDS_PER_DAY, learnedTodayCount } from "@/lib/daily";
 import { Center } from "@/components/Feedback";
 import { BookCover } from "@/components/BookCover";
@@ -40,14 +39,12 @@ const ICON = {
 function CategoryInner({ cat }: { cat: number | null }) {
   const j = useJourney();
   const [todayCount, setTodayCount] = useState(0);
-  const [prevQuizPassed, setPrevQuizPassed] = useState(true);
 
   useEffect(() => {
     queueMicrotask(() => {
       setTodayCount(learnedTodayCount());
-      if (cat) setPrevQuizPassed(quizUnlocked(cat));
     });
-  }, [cat]);
+  }, []);
 
   const meta = CATEGORIES.find((c) => c.id === cat);
   if (!cat || !meta) {
@@ -96,8 +93,8 @@ function CategoryInner({ cat }: { cat: number | null }) {
 
   // ---- สารบัญ ----
   const practiceOpen = started;
-  const quizOpen = started && prevQuizPassed;
-  const quizLockNote = !started ? "เปิดหลังเรียนคำแรก" : `เปิดเมื่อผ่านควิซหมวด ${cat - 1}`;
+  const quizOpen = started;
+  const quizLockNote = "เปิดหลังเรียนคำแรก";
 
   // ---- ปุ่มหลัก (ปุ่มเดียว) ----
   let main: { label: string; href: string };
