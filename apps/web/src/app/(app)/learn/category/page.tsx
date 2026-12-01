@@ -229,6 +229,10 @@ function CategoryInner({ cat }: { cat: number | null }) {
                     {label}
                   </Link>
                 ))}
+                {/* แบบฝึกแยกทุกแบบของหมวดนี้ (เมนูเดิม: แยกเสียง · จริง/เท็จ · อ่านประโยค · เติมคำ · พูดตาม ฯลฯ) — บอล 2 ธ.ค.: ของเดิมมีเยอะกว่านี้ หายไปไหน */}
+                <Link href={`/practice?cat=${cat}`} className="flex min-h-9 w-full items-center gap-1 text-sm font-semibold text-bamboo">
+                  แบบฝึกทุกแบบของหมวดนี้ ›
+                </Link>
               </div>
             )}
             <Row
