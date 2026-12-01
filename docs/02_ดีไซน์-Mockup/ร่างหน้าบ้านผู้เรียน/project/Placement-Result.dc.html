@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ผลวัดระดับ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#333333}a:hover{color:#1A1A1A}
+.body{flex-grow:1;display:flex;flex-direction:column;gap:20px;padding:32px 20px 16px 20px}
+.h1{font-size:24px;font-weight:700;line-height:34px;margin:0}
+.h2{font-size:18px;font-weight:600;line-height:26px;margin:0}
+.m{font-size:14px;line-height:21px;color:#5C5C5C}
+.card{display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid #CFCFCF;border-radius:16px}
+.big{font-size:34px;font-weight:700;line-height:42px}
+.bar{position:relative;height:12px;border-radius:6px;background:#E6E6E6;margin-top:6px}
+.fill{position:absolute;left:0;top:0;bottom:0;background:#1A1A1A;border-radius:6px}
+.mark{position:absolute;top:-6px;bottom:-6px;width:2px;background:#1A1A1A}
+.scale{position:relative;height:20px;font-size:13px;color:#5C5C5C}
+.soft{display:flex;flex-direction:column;gap:6px;padding:16px;background:#F4F4F4;border:1px solid #DADADA;border-radius:16px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;border:0;border-radius:12px;background:#1A1A1A;color:#FFFFFF;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.foot{display:flex;flex-direction:column;gap:10px;padding:12px 20px 28px 20px;border-top:1px solid #EBEBEB}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #1A1A1A; font-family: 'IBM Plex Sans Thai', 'Noto Sans SC', sans-serif">
+  <div class="body">
+    <h1 class="h1">ผลวัดระดับ</h1>
+    <div class="card">
+      <div class="m">ทำได้</div>
+      <div><span class="big">9</span><span style="font-size: 17px; color: #5C5C5C"> จาก 25 ข้อ</span></div>
+      <div class="bar"><div class="fill" style="width: 36%"></div><div class="mark" style="left: 60%"></div></div>
+      <div class="scale"><span style="position: absolute; left: 60%; transform: translateX(-50%); white-space: nowrap">เกณฑ์ 15 ข้อ</span></div>
+    </div>
+    <div class="soft">
+      <div class="h2">เริ่มเรียนระดับ HSK 1 ตั้งแต่ต้น</div>
+      <div class="m">300 คำ 5 หมวด เรียนหมวดไหนก่อนก็ได้</div>
+    </div>
+    <div class="soft" style="background: #FFFFFF">
+      <div style="font-size: 16px; font-weight: 600">ขั้นต่อไป: ข้อสอบก่อนเรียน</div>
+      <div class="m">ทำวันนี้หรือวันอื่นก็ได้ ก่อนเริ่มเรียน</div>
+    </div>
+  </div>
+  <div class="foot">
+    <a class="btn" href="Pretest-Intro.dc.html">ไปที่ข้อสอบก่อนเรียน</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

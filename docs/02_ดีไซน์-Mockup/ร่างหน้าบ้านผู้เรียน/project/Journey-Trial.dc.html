@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>เส้นทาง กลุ่มทดลอง</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#333333}a:hover{color:#1A1A1A}
+.body{flex-grow:1;display:flex;flex-direction:column;gap:16px;padding:16px 20px 20px 20px}
+.h1{font-size:24px;font-weight:700;line-height:34px;margin:0}
+.m{font-size:14px;line-height:21px;color:#5C5C5C}
+.bar{height:10px;border-radius:5px;background:#E6E6E6;display:flex;overflow:hidden}
+.fill{background:#1A1A1A;border-radius:5px}
+.st{display:flex;gap:14px;align-items:stretch}
+.rail{display:flex;flex-direction:column;align-items:center;width:32px;flex-shrink:0}
+.mk{width:32px;height:32px;border-radius:16px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;background:#FFFFFF;color:#1A1A1A}
+.mk-done{background:#1A1A1A;color:#FFFFFF}
+.mk-now{border:4px solid #1A1A1A}
+.mk-todo{border:1.5px solid #9E9E9E;color:#5C5C5C}
+.mk-pend{border:2px dashed #1A1A1A}
+.mk-skip{border:1.5px solid #CFCFCF;color:#6B6B6B}
+.ln{width:2px;flex-grow:1;background:#DADADA;min-height:16px}
+.it{flex-grow:1;display:flex;flex-direction:column;gap:2px;padding:12px 14px;margin-bottom:12px;border:1px solid #CFCFCF;border-radius:16px;text-decoration:none;color:#1A1A1A;min-height:44px;box-sizing:border-box}
+.it-now{border:2px solid #1A1A1A}
+.it-pend{border:2px dashed #1A1A1A}
+.tt{font-size:16px;font-weight:600;line-height:23px}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #DADADA;padding:6px 0 20px 0;background:#FFFFFF}
+.ni{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;font-size:13px;color:#6B6B6B;text-decoration:none;min-height:44px}
+.na{color:#1A1A1A;font-weight:700}
+.dot{width:24px;height:24px;border-radius:7px;border:1.5px solid currentColor;box-sizing:border-box}
+.dot.f{background:#1A1A1A}
+</style>
+</helmet>
+<div style="width: 390px; height: 1500px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #1A1A1A; font-family: 'IBM Plex Sans Thai', 'Noto Sans SC', sans-serif">
+  <div class="body">
+    <h1 class="h1">เส้นทางของคุณ</h1>
+    <span style="align-self: flex-start; font-size: 13px; font-weight: 600; padding: 4px 12px; border: 1px solid #1A1A1A; border-radius: 999px">กลุ่มทดลอง · วันที่ 7 จาก 10</span>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; font-size: 15px"><span>ผ่านควิซแล้ว</span><span style="font-weight: 600">0 จาก 5 หมวด</span></div>
+      <div class="bar"><div class="fill" style="width: 0%"></div></div>
+      <div class="m">เรียงตามแผนของคุณ · ข้ามไปหมวดอื่นได้</div>
+    </div>
+    <div style="display: flex; flex-direction: column; margin-top: 8px">
+      <sc-for list="{{ steps }}" as="s" hint-placeholder-count="9">
+        <div class="st">
+          <div class="rail">
+            <div class="{{ s.mk }}">{{ s.n }}</div>
+            <sc-if value="{{ s.notLast }}" hint-placeholder-val="{{ true }}"><div class="ln"></div></sc-if>
+          </div>
+          <a class="{{ s.it }}" href="{{ s.href }}">
+            <span class="tt">{{ s.title }}</span>
+            <span class="m">{{ s.sub }}</span>
+          </a>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <nav class="nav" aria-label="เมนูหลัก">
+    <a class="ni" href="Home-Trial.dc.html"><span class="dot"></span>วันนี้</a>
+    <a class="ni na" href="Journey-Trial.dc.html"><span class="dot f"></span>เส้นทาง</a>
+    <a class="ni" href="Cards.dc.html"><span class="dot"></span>บัตรคำ</a>
+    <a class="ni" href="Profile.dc.html"><span class="dot"></span>ฉัน</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() {
+const raw = [
+  ['done', 'ข้อสอบก่อนเรียน', 'ทำแล้ว · ดูแผนของคุณ', 'Pretest-Result.dc.html'],
+  ['done', 'ปูพื้นฐานเสียง', 'ผ่านแล้ว · กลับไปฝึกหูได้ทุกเมื่อ', 'Foundation-Done.dc.html'],
+  ['now', 'หมวด 1 · ทักทาย & คนรอบตัว', 'กำลังเรียน · ควิซเปิดแล้ว', 'Category.dc.html'],
+  ['todo', 'หมวด 2 · ตัวเลข เวลา & วันที่', 'เรียนได้เลย · ควิซยังล็อก', 'Category.dc.html'],
+  ['todo', 'หมวด 3 · กิน ดื่ม & ซื้อของ', 'เรียนได้เลย · ควิซยังล็อก', 'Category.dc.html'],
+  ['todo', 'หมวด 4 · เรียน ทำงาน & สื่อสาร', 'เรียนได้เลย · ควิซยังล็อก', 'Category.dc.html'],
+  ['todo', 'หมวด 5 · เดินทาง & ชีวิตประจำวัน', 'เรียนได้เลย · ควิซยังล็อก', 'Category.dc.html'],
+  ['todo', 'ข้อสอบหลังเรียน', 'ยังล็อก · เปิดวันที่ 10 (อีก 3 วัน)', 'Posttest-Intro-Trial.dc.html'],
+  ['todo', 'ข้อสอบ HSK 1 / HSK 2', 'เลือกทำได้ ไม่บังคับ', 'HSK-Menu.dc.html']
+];
+const steps = raw.map(function (r, i) {
+  return {
+    n: r[0] === 'done' ? '✓' : (r[0] === 'skip' ? '–' : String(i + 1)),
+    mk: 'mk mk-' + r[0],
+    it: r[0] === 'now' ? 'it it-now' : (r[0] === 'pend' ? 'it it-pend' : 'it'),
+    title: r[1], sub: r[2], href: r[3],
+    notLast: i < raw.length - 1
+  };
+});
+return { steps: steps };
+}
+}
+</script>
+</body>
+</html>

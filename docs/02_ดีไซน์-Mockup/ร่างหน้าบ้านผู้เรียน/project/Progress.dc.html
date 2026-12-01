@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ผลของฉัน</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;family=Noto+Serif+SC:wght@500;700&amp;family=Noto+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3E2A1E}a:hover{color:#2E5E4E}
+.zh{font-family:'Noto Serif SC',serif}
+.hd{font-family:'Mitr',sans-serif}
+.py{font-family:'Noto Sans',sans-serif;font-weight:500}
+.m{font-size:13px;line-height:20px;color:#7A6252}
+.top{display:flex;align-items:center;gap:8px;padding:12px 8px 4px 8px}
+.ib{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;color:#3E2A1E;flex-shrink:0}
+.ib:hover{background:#F3E7D3}
+.body{flex-grow:1;display:flex;flex-direction:column;gap:22px;padding:8px 20px 20px 20px}
+.sec{display:flex;flex-direction:column;gap:8px}
+.lab{font-size:13px;font-weight:600;line-height:20px;color:#7A6252;padding:0 6px}
+.grp{display:flex;flex-direction:column;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:20px;overflow:hidden}
+.r{display:flex;align-items:center;gap:14px;min-height:58px;padding:8px 16px;box-sizing:border-box;text-decoration:none;color:#3E2A1E;font-size:16px;line-height:23px}
+.r + .r{border-top:1px solid #EFE3CF}
+.r:hover{background:#FBF4E8}
+.ti{width:34px;height:34px;border-radius:10px;background:#F3E7D3;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#2E5E4E}
+.grow{flex-grow:1;min-width:0;display:flex;flex-direction:column}
+.r > .m{white-space:nowrap;flex-shrink:0}
+.chev{flex-shrink:0;color:#7A6252}
+.ed{display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:#2E5E4E;text-decoration:none;flex-shrink:0}
+.sw{position:relative;width:50px;height:30px;border-radius:15px;background:#E6D7BF;flex-shrink:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:12px;background:#FFFDF8;box-shadow:0 1px 2px rgba(62,42,30,.25)}
+.sw.on{background:#2E5E4E}
+.sw.on::after{left:23px}
+.seg{display:flex;padding:3px;background:#F3E7D3;border-radius:12px;flex-shrink:0}
+.sg{display:flex;align-items:center;justify-content:center;min-width:48px;min-height:44px;padding:0 6px;border-radius:9px;font-size:14px;color:#6B5444}
+.sg.on{background:#FFFDF8;color:#3E2A1E;font-weight:600;box-shadow:0 1px 0 #E6D7BF}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;box-sizing:border-box;background:#FFFDF8;border:1.5px solid #D9C6A8;border-radius:16px;color:#3E2A1E;font-family:'Mitr',sans-serif;font-size:17px;font-weight:500;text-decoration:none;box-shadow:0 4px 0 #E6D7BF}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#FFFDF8;border-top:1.5px solid #E6D7BF;padding:8px 8px 20px 8px}
+.ni{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0;font-size:13px;color:#7A6252;text-decoration:none;min-height:44px}
+.ni-ic{width:56px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.na{color:#2E5E4E;font-weight:600}
+.na .ni-ic{background:#E3EEE8}
+
+.rd{width:22px;height:22px;border-radius:11px;border:2px solid #A08670;box-sizing:border-box;flex-shrink:0}
+.on .rd{border:7px solid #2E5E4E}
+.op{align-items:flex-start;padding:14px 16px}
+.op.on{background:#E3EEE8}
+.list{display:flex;flex-direction:column;gap:8px;padding:14px 16px;background:#F6ECDA;border-radius:20px;font-size:14px;line-height:21px}
+.li{display:flex;align-items:center;gap:10px}
+.li::before{content:"";width:6px;height:6px;border-radius:3px;background:#A08670;flex-shrink:0}
+.foot{display:flex;flex-direction:column;gap:12px;padding:14px 20px 28px 20px;background:#FFFDF8;border-top:1.5px solid #E6D7BF}
+.danger{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;width:100%;box-sizing:border-box;border:0;border-radius:16px;background:#3E2A1E;color:#FFF8EC;font-family:'Mitr',sans-serif;font-size:17px;font-weight:500;text-decoration:none;box-shadow:0 4px 0 #24180F}
+.btn{display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;box-sizing:border-box;border:0;border-radius:16px;background:#2E5E4E;color:#FFF8EC;font-family:'Mitr',sans-serif;font-size:18px;font-weight:500;text-decoration:none;box-shadow:0 4px 0 #1F4136}
+.btn:hover{background:#356B5A;color:#FFFFFF}
+
+.bar{display:block;height:10px;border-radius:5px;background:#F3E7D3;overflow:hidden}
+.fill{display:block;height:10px;border-radius:5px;background:#D9A441}
+.stat{flex-direction:column;align-items:stretch;gap:8px;padding:16px}
+.sp{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.num{font-family:'Mitr',sans-serif;font-size:18px;font-weight:500}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.d{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:#7A6252}
+.b{display:block;width:100%;height:28px;border-radius:8px;border:1.5px dashed #D9C6A8;box-sizing:border-box}
+.b.f{background:#D9A441;border:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:18px}
+.mini{width:30px;height:40px;border-radius:3px 8px 8px 3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:inset 4px 0 0 rgba(62,42,30,.10);font-family:'Noto Serif SC',serif;font-size:17px;font-weight:700;color:#3E2A1E}
+.wc{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:14px}
+.lk{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:#2E5E4E;text-decoration:none}
+.tip{display:flex;align-items:flex-start;gap:10px;padding:14px 16px;border-radius:18px;background:#F6ECDA;font-size:15px;line-height:23px}
+h1,h2,.hd{text-wrap:balance}
+.m{text-wrap:pretty}
+</style>
+</helmet>
+<div style="width: 390px; height: 1380px; box-sizing: border-box; display: flex; flex-direction: column; background: #FBF4E8; color: #3E2A1E; font-family: 'IBM Plex Sans Thai', 'Noto Sans', sans-serif">
+  <div class="top">
+    <a class="ib" href="Home.dc.html" aria-label="ย้อนกลับ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <h1 class="hd" style="flex-grow: 1; margin: 0; text-align: center; font-size: 18px; font-weight: 500; line-height: 26px">ผลของฉัน</h1>
+    <div style="width: 44px; flex-shrink: 0"></div>
+  </div>
+  <div class="body">
+    <div class="sec">
+      <div class="lab">ภาพรวม</div>
+      <div class="grp">
+        <div class="r stat"><div class="sp"><span>คำที่เรียนแล้ว</span><span class="num">30 / 300</span></div><span class="bar"><span class="fill" style="width: 10%"></span></span></div>
+        <div class="r stat"><div class="sp"><span>เรียนสัปดาห์นี้</span><span class="num">4 วัน</span></div><div class="wk"><div class="d"><span class="b f"></span>จ</div><div class="d"><span class="b f"></span>อ</div><div class="d"><span class="b f"></span>พ</div><div class="d"><span class="b f"></span>พฤ</div><div class="d"><span class="b"></span>ศ</div><div class="d"><span class="b"></span>ส</div><div class="d"><span class="b"></span>อา</div></div></div>
+        <div class="r stat"><div class="sp"><span>อีกกี่วันเรียนครบ</span><span class="num">27 วัน</span></div><span class="m">เหลือ 270 คำ วันละ 10 คำ</span></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="lab">คะแนนรายทักษะ</div>
+      <div class="grp">
+        <div class="r stat"><div class="sp"><span>ฟัง</span><span class="num">80%</span></div><span class="bar"><span class="fill" style="width: 80%"></span></span></div>
+        <div class="r stat"><div class="sp"><span>อ่าน</span><span class="num">75%</span></div><span class="bar"><span class="fill" style="width: 75%"></span></span></div>
+        <div class="r stat"><div class="sp"><span>เรียงประโยค</span><span class="num">40%</span></div><span class="bar"><span class="fill" style="width: 40%"></span></span></div>
+      </div>
+      <div class="two">
+        <div class="tile" style="background: #E3EEE8"><span class="m">จุดแข็ง</span><span class="num">ฟัง · อ่าน</span></div>
+        <div class="tile" style="background: #F6ECDA"><span class="m">ควรฝึกเพิ่ม</span><span class="num">เรียงประโยค</span></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sp" style="padding: 0 6px"><span class="lab" style="padding: 0">คะแนนรายหมวด</span><span class="num" style="font-size: 15px">8 / 50</span></div>
+      <div class="grp">
+        <div class="r"><span class="mini" style="background: #E8D3A9" aria-hidden="true">你</span><span class="grow">หมวด 1 · ทักทาย &amp; คนรอบตัว</span><span class="num" style="font-size: 16px">8 / 10</span></div>
+        <div class="r"><span class="mini" style="background: #A9CFCB" aria-hidden="true">数</span><span class="grow">หมวด 2 · ตัวเลข เวลา &amp; วันที่</span><span class="m">ยังไม่ทำควิซ</span></div>
+        <div class="r"><span class="mini" style="background: #E3C4AE" aria-hidden="true">吃</span><span class="grow">หมวด 3 · กิน ดื่ม &amp; ซื้อของ</span><span class="m">ยังไม่ทำควิซ</span></div>
+        <div class="r"><span class="mini" style="background: #CFCB9A" aria-hidden="true">学</span><span class="grow">หมวด 4 · เรียน ทำงาน &amp; สื่อสาร</span><span class="m">ยังไม่ทำควิซ</span></div>
+        <div class="r"><span class="mini" style="background: #D6C8B6" aria-hidden="true">行</span><span class="grow">หมวด 5 · เดินทาง &amp; ชีวิตประจำวัน</span><span class="m">ยังไม่ทำควิซ</span></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="lab">คำที่ยังไม่แม่น</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <div class="wc"><span class="zh" lang="zh" style="font-size: 18px">对不起</span><span style="font-size: 14px; color: #6B5444">ขอโทษ</span></div>
+        <div class="wc"><span class="zh" lang="zh" style="font-size: 18px">都</span><span style="font-size: 14px; color: #6B5444">ทั้งหมด</span></div>
+      </div>
+      <a class="lk" href="Cards.dc.html">ดูคำทั้งหมดแยกตามหมวด ›</a>
+    </div>
+
+    <div class="sec">
+      <div class="lab">สูตรที่ยังพลาดบ่อย</div>
+      <div class="grp">
+        <a class="r" href="Grammar-Card.dc.html"><span class="grow"><span style="font-weight: 600">ทั้งหมด · ด้วย · มาก วางไว้ข้างหน้า</span><span class="m">พลาด 2 จาก 5 ครั้งล่าสุด</span></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1380}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

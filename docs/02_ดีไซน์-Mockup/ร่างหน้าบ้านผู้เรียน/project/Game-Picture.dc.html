@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>เกมฟังแล้วแตะรูป</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#333333}a:hover{color:#1A1A1A}
+.zh{font-family:'Noto Sans SC',sans-serif}
+.top{display:flex;align-items:center;gap:8px;padding:12px 20px 8px 8px}
+.ib{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:22px;color:#1A1A1A;cursor:pointer;flex-shrink:0}
+.tt{font-size:16px;font-weight:600;line-height:22px}
+.ts{font-size:13px;color:#5C5C5C;line-height:18px}
+.body{flex-grow:1;display:flex;flex-direction:column;gap:14px;padding:8px 20px 16px 20px}
+.m{font-size:14px;line-height:21px;color:#5C5C5C}
+.aud{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#F4F4F4;border:1px solid #DADADA;border-radius:16px}
+.spk{width:52px;height:52px;border-radius:26px;border:2px solid #1A1A1A;background:#FFFFFF;display:flex;align-items:center;justify-content:center;color:#1A1A1A;flex-shrink:0}
+.spd{display:flex;border:1px solid #9E9E9E;border-radius:999px;overflow:hidden;font-size:13px;font-weight:600}
+.spd span{padding:6px 10px}
+.spd .on{background:#1A1A1A;color:#FFFFFF}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pc{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid #CFCFCF;border-radius:16px;background:#FFFFFF;text-decoration:none;color:#1A1A1A}
+.pc.ok{border:3px solid #1A1A1A;padding:6px}
+.pc.dim{opacity:.45}
+.ph{height:118px;display:flex;align-items:center;justify-content:center;background:#E6E6E6;border:1px dashed #BDBDBD;border-radius:12px;color:#6B6B6B;font-size:13px}
+.fb{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#F4F4F4;border-left:4px solid #1A1A1A;border-radius:10px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;box-sizing:border-box;border:0;border-radius:12px;background:#1A1A1A;color:#FFFFFF;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.foot{display:flex;flex-direction:column;gap:6px;padding:12px 20px 24px 20px;border-top:1px solid #EBEBEB}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #1A1A1A; font-family: 'IBM Plex Sans Thai', 'Noto Sans SC', sans-serif">
+  <div class="top">
+    <a class="ib" href="Game-Menu.dc.html" aria-label="ออกจากเกม">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </a>
+    <div style="flex-grow: 1; display: flex; flex-direction: column">
+      <div class="tt">ฟังแล้วแตะรูป</div>
+      <div class="ts">ไม่จับเวลา · ไม่ต้องอ่าน</div>
+    </div>
+    <div style="font-size: 15px; font-weight: 600">ข้อ 4 / 8</div>
+  </div>
+  <div class="body">
+    <div class="aud">
+      <div class="spk" aria-label="ฟังอีกครั้ง"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7"></path></svg></div>
+      <div style="flex-grow: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">ฟังอีกครั้ง</span><span class="m" style="font-size: 13px">ฟังกี่รอบก็ได้</span></div>
+      <div class="spd"><span>0.75x</span><span class="on">1x</span></div>
+    </div>
+    <div class="grid">
+      <div class="pc dim"><div class="ph">[รูป: พ่อ]</div></div>
+      <div class="pc ok">
+        <div class="ph">[รูป: แม่]</div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px"><span class="zh" lang="zh" style="font-size: 18px">妈妈</span><span style="font-size: 13px; font-weight: 600">✓ ถูก</span></div>
+      </div>
+      <div class="pc dim"><div class="ph">[รูป: พี่สาว]</div></div>
+      <div class="pc dim"><div class="ph">[รูป: เพื่อน]</div></div>
+    </div>
+    <div class="fb">
+      <div style="flex-grow: 1; display: flex; flex-direction: column">
+        <span style="font-size: 16px; font-weight: 600">ถูกแล้ว <span class="zh" lang="zh">妈妈</span> mā ma</span>
+        <span class="m" style="color: #333333">แปลว่า แม่</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <a class="btn" href="Game-Picture.dc.html">ข้อถัดไป</a>
+    <a href="Game-Done.dc.html" style="align-self: center; display: flex; align-items: center; min-height: 44px; font-size: 15px">จบเกม</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

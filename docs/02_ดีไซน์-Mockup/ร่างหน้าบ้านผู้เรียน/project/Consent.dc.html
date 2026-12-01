@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ยอมรับเงื่อนไข</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=Mitr:wght@400;500;600&amp;family=Noto+Serif+SC:wght@500;700&amp;family=Noto+Sans:wght@400;500;600&amp;family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6B5444}a:hover{color:#3E2A1E}
+.zh{font-family:'Noto Serif SC',serif}
+.body{flex-grow:1;display:flex;flex-direction:column;gap:20px;padding:16px 20px}
+.h1{font-size:24px;font-weight:700;line-height:34px;margin:0}
+.p{font-size:16px;line-height:25px;color:#6B5444;margin:0}
+.m{font-size:14px;line-height:21px;color:#7A6252}
+.soft{display:flex;flex-direction:column;gap:8px;padding:16px;background:#F6ECDA;border:1px solid #E6D7BF;border-radius:20px}
+.tag{align-self:flex-start;font-size:13px;font-weight:600;padding:2px 10px;border:1px solid #3E2A1E;border-radius:999px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;border:0;border-radius:16px;background:#3E2A1E;color:#FFFDF8;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;box-sizing:border-box;background:#FFFDF8;border:1px solid #A08670;border-radius:16px;color:#3E2A1E;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.foot{display:flex;flex-direction:column;gap:10px;padding:12px 20px 28px 20px;border-top:1px solid #F3E7D3}
+.ph{display:flex;align-items:center;justify-content:center;background:#F3E7D3;border:1px dashed #D9C6A8;border-radius:16px;color:#7A6252;font-size:13px}
+/* warm-kit · โทนอุ่นมีตัวละคร */
+.h1,.h2{font-family:'Mitr',sans-serif;font-weight:500}
+.tt,.num,.v{font-family:'Mitr',sans-serif;font-weight:500}
+.py{font-family:'Noto Sans',sans-serif}
+.btn{gap:10px;min-height:56px;border:0;border-radius:16px;background:#2E5E4E;color:#FFF8EC;font-family:'Mitr',sans-serif;font-weight:500;box-shadow:0 4px 0 #1F4136}
+.btn:hover{background:#356B5A;color:#FFFFFF}
+.btn2{min-height:56px;border:1.5px solid #D9C6A8;border-radius:16px;background:#FFFDF8;color:#3E2A1E;font-family:'Mitr',sans-serif;font-weight:500;box-shadow:0 4px 0 #E6D7BF}
+.ib:hover{background:#F3E7D3}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #FBF4E8; color: #3E2A1E; font-family: 'IBM Plex Sans Thai', 'Noto Sans', 'Noto Serif SC', sans-serif">
+  <div class="body" style="padding-top: 48px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="#D9A441" stroke="#3E2A1E" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"></path></svg>
+      <span class="zh" style="font-size: 30px; font-weight: 700; letter-spacing: 4px">星航</span>
+    </div>
+    <h1 class="h1">ก่อนเริ่มใช้งาน</h1>
+    <div class="soft" style="flex-grow: 1">
+      <div style="font-size: 15px; font-weight: 600">ข้อตกลงการใช้ข้อมูล</div>
+      <div style="font-size: 14px; font-weight: 600; margin-top: 4px">เก็บอะไร</div>
+      <div class="m">อีเมล · คำตอบตอนสมัคร · คำตอบทุกข้อและเวลาที่ตอบ</div>
+      <div style="font-size: 14px; font-weight: 600; margin-top: 4px">ใช้ทำอะไร</div>
+      <div class="m">จัดการทวน · หาจุดที่ควรฝึก · แสดงพัฒนาการ · งานวิจัยของโครงงานนี้</div>
+      <div style="font-size: 14px; font-weight: 600; margin-top: 4px">ถอนยังไง</div>
+      <div class="m">ถอนหรือลบบัญชีได้ทุกเมื่อ ที่หน้า "ฉัน"</div>
+    </div>
+  </div>
+  <div class="foot">
+    <a class="btn" href="Signup.dc.html">ยอมรับและเริ่มใช้งาน</a>
+    <a class="btn2" href="Consent-Declined.dc.html">ไม่ยอมรับ</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

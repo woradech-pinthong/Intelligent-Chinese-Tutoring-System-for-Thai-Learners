@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>หน้าวันนี้</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;family=Noto+Serif+SC:wght@500;700&amp;family=Noto+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3E2A1E}a:hover{color:#2E5E4E}
+.zh{font-family:'Noto Serif SC',serif}
+.hd{font-family:'Mitr',sans-serif}
+.t2{color:#B54708}.t3{color:#175CD3}
+.m{font-size:14px;line-height:21px;color:#7A6252}
+.body{flex-grow:1;display:flex;flex-direction:column;gap:24px;padding:8px 20px 24px 20px}
+.hi{display:flex;align-items:flex-end;gap:8px}
+.bub{flex-grow:1;display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:20px 20px 20px 6px;margin-bottom:10px}
+.card{display:flex;flex-direction:column;gap:6px;padding:20px;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:22px}
+.sh{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-bottom:6px}
+.h2{font-family:'Mitr',sans-serif;font-size:19px;font-weight:500;line-height:28px;margin:0}
+.stp{display:flex;align-items:center;gap:12px;min-height:56px}
+.stp + .stp{border-top:1px dashed #E6D7BF}
+.n{width:30px;height:30px;border-radius:15px;background:#F3E7D3;display:flex;align-items:center;justify-content:center;font-family:'Mitr',sans-serif;font-size:14px;font-weight:500;color:#6B5444;flex-shrink:0}
+.now .n{background:#2E5E4E;color:#FFF8EC}
+.st{flex-grow:1;display:flex;flex-direction:column;min-width:0}
+.stt{font-size:16px;font-weight:600;line-height:24px}
+.tag{font-size:13px;font-weight:600;line-height:18px;color:#2E5E4E;background:#E3EEE8;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;width:100%;box-sizing:border-box;margin-top:10px;border:0;border-radius:16px;background:#2E5E4E;color:#FFF8EC;font-family:'Mitr',sans-serif;font-size:18px;font-weight:500;text-decoration:none;box-shadow:0 4px 0 #1F4136}
+.btn:hover{background:#356B5A;color:#FFFFFF}
+.lk{display:flex;align-items:center;gap:6px;min-height:44px;font-size:14px;color:#6B5444;text-decoration:none}
+.cont{display:flex;align-items:center;gap:16px;padding:16px;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:22px;text-decoration:none;color:#3E2A1E}
+.cv{position:relative;box-sizing:border-box;border-radius:5px 12px 12px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex-shrink:0;box-shadow:inset 7px 0 0 rgba(62,42,30,.10),0 3px 0 #E6D7BF;color:#3E2A1E}
+.cv-l{font-size:13px;font-weight:600;line-height:16px}
+.rib{position:absolute;top:-3px;right:12px;width:11px;height:30px;background:#D9A441;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+.bar{display:block;height:8px;border-radius:4px;background:#F3E7D3;overflow:hidden}
+.fill{display:block;height:8px;border-radius:4px;background:#D9A441}
+.shelf{display:flex;gap:12px;overflow-x:auto;padding:4px 20px 6px 20px;margin:0 -20px;scrollbar-width:none}
+.bk{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:#3E2A1E;flex-shrink:0}
+.ok{position:absolute;bottom:-6px;right:-6px;width:22px;height:22px;box-sizing:border-box;border-radius:11px;background:#2E5E4E;color:#FFF8EC;display:flex;align-items:center;justify-content:center;border:2px solid #FBF4E8}
+.cap{font-size:13px;line-height:18px;color:#7A6252}
+.c-p{background:#C9D9C4}.c-1{background:#E8D3A9}.c-2{background:#A9CFCB}.c-3{background:#E3C4AE}.c-4{background:#CFCB9A}.c-5{background:#D6C8B6}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:22px;text-decoration:none;color:#3E2A1E;overflow:hidden}
+.c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 4px;text-align:center}
+.c + .c{border-left:1px dashed #E6D7BF}
+.v{font-family:'Mitr',sans-serif;font-size:22px;font-weight:500;line-height:30px}
+.v small{font-size:13px;font-weight:400;color:#7A6252}
+.k{font-size:13px;line-height:18px;color:#7A6252}
+.row{display:flex;align-items:center;gap:14px;padding:16px;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:22px;text-decoration:none;color:#3E2A1E}
+.ico{width:46px;height:46px;border-radius:14px;background:#F3E7D3;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#2E5E4E}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 8px 20px 8px;background:#FFFDF8;border-top:1.5px solid #E6D7BF}
+.ni{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:#7A6252;text-decoration:none;min-height:44px}
+.ni-ic{width:56px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.na{color:#2E5E4E;font-weight:600}
+.na .ni-ic{background:#E3EEE8}
+.chip{font-size:13px;font-weight:600;line-height:18px;color:#6B5444;background:#F3E7D3;border-radius:999px;padding:3px 10px;white-space:nowrap}
+h1,h2,.hd{text-wrap:balance}
+.m{text-wrap:pretty}
+</style>
+</helmet>
+<div style="width: 390px; height: 1370px; box-sizing: border-box; display: flex; flex-direction: column; background: #FBF4E8; color: #3E2A1E; font-family: 'IBM Plex Sans Thai', 'Noto Sans', sans-serif">
+  <header style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 8px 20px">
+    <div style="display: flex; align-items: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="#D9A441" stroke="#3E2A1E" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"></path></svg><span class="zh" style="font-size: 24px; font-weight: 700; letter-spacing: 3px">星航</span></div>
+    <span class="m" style="font-size: 13px">อังคาร 1 ธันวาคม</span>
+  </header>
+  <div class="body">
+
+    <div class="hi">
+      <svg width="84" height="84" viewBox="0 0 100 100" aria-hidden="true" style="flex-shrink: 0">
+        <ellipse cx="50" cy="95" rx="24" ry="3.5" fill="#E6D7BF"></ellipse>
+        <polygon points="50,14 63.5,35.4 88,41.6 71.9,61.1 73.5,86.4 50,77 26.5,86.4 28.1,61.1 12,41.6 36.5,35.4" fill="#F2C46D" stroke="#3E2A1E" stroke-width="4" stroke-linejoin="round"></polygon>
+        <circle cx="43" cy="52" r="3.4" fill="#3E2A1E"></circle>
+        <circle cx="57" cy="52" r="3.4" fill="#3E2A1E"></circle>
+        <circle cx="44.2" cy="50.8" r="1.1" fill="#FFFDF8"></circle>
+        <circle cx="58.2" cy="50.8" r="1.1" fill="#FFFDF8"></circle>
+        <ellipse cx="36.5" cy="60" rx="4.2" ry="2.6" fill="#E8957A" opacity=".55"></ellipse>
+        <ellipse cx="63.5" cy="60" rx="4.2" ry="2.6" fill="#E8957A" opacity=".55"></ellipse>
+        <path d="M45.5 60.5q4.5 4.5 9 0" fill="none" stroke="#3E2A1E" stroke-width="2.6" stroke-linecap="round"></path>
+        <path d="M88 10l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z" fill="#D9A441"></path>
+      </svg>
+      <div class="bub">
+        <h1 class="hd" style="margin: 0; font-size: 23px; font-weight: 500; line-height: 32px">สวัสดี กลับมาแล้วนะ</h1>
+        <span class="m">เสี่ยวซิงจัดแผนให้แล้ว วันนี้มี 3 ขั้น ทวนก่อนแล้วค่อยไปคำใหม่</span>
+      </div>
+    </div>
+
+    <section class="card" aria-label="แผนวันนี้">
+      <div class="sh" style="margin-bottom: 2px">
+        <h2 class="h2">แผนวันนี้</h2>
+        <span class="chip">ประมาณ 20 นาที</span>
+      </div>
+      <div class="stp now"><span class="n">1</span><span class="st"><span class="stt">ทวนคำ 12 คำ</span><span class="m" style="font-size: 13px">รวมฝึกหู 3 ข้อ</span></span><span class="tag">เริ่มที่นี่</span></div>
+      <div class="stp"><span class="n">2</span><span class="st"><span class="stt">คำใหม่ 10 คำ</span><span class="m" style="font-size: 13px">หมวด 2 · คำที่ 7 ถึง 16</span></span></div>
+      <div class="stp"><span class="n">3</span><span class="st"><span class="stt">ซ่อมเสียง <b class="t2">2</b> กับ <b class="t3">3</b></span><span class="m" style="font-size: 13px">เมื่อวานพลาด 2 ข้อ</span></span></div>
+      <a class="btn" href="Review.dc.html">เริ่มวันนี้<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+      <div style="display: flex; justify-content: center; gap: 28px; margin-top: 4px">
+        <a class="lk" href="Review.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>มีแค่ 10 นาที</a>
+        <a class="lk" href="Review-Quiet.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"></path><path d="M4 14h3v5H4zM17 14h3v5h-3z"></path><path d="M3 3l18 18"></path></svg>ไม่มีหูฟัง</a>
+      </div>
+    </section>
+
+    <section aria-label="อ่านต่อ">
+      <div class="sh">
+        <h2 class="h2">อ่านต่อ</h2>
+        <a href="Journey.dc.html" style="display: flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; text-decoration: none; color: #2E5E4E">ดูเส้นทาง ›</a>
+      </div>
+      <a class="cont" href="Category-2.dc.html" aria-label="อ่านต่อ หมวด 2 ตัวเลข เวลา และวันที่">
+        <span class="cv c-2" style="width: 76px; height: 104px"><span class="cv-l">หมวด 2</span><span class="zh" lang="zh" style="font-size: 40px; font-weight: 700; line-height: 48px">数</span><span class="rib" aria-hidden="true"></span></span>
+        <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+          <span class="hd" style="font-size: 17px; font-weight: 500; line-height: 24px">ตัวเลข เวลา &amp; วันที่</span>
+          <span class="m" style="font-size: 13px; line-height: 18px">วันนี้ คำที่ 7 ถึง 16</span>
+          <span class="bar"><span class="fill" style="width: 12%"></span></span>
+          <span class="m" style="font-size: 13px; line-height: 18px">เรียนแล้ว 6 จาก 51 คำ</span>
+        </span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A6252" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg>
+      </a>
+    </section>
+
+    <section aria-label="ชั้นหนังสือ">
+      <div class="sh">
+        <h2 class="h2">ชั้นหนังสือ</h2>
+        <span class="m" style="font-size: 13px">เลื่อนดูได้ ›</span>
+      </div>
+      <div class="shelf">
+        <a class="bk" href="Foundation-Done.dc.html" aria-label="ปูพื้นฐานเสียง ผ่านแล้ว"><span class="cv c-p" style="width: 68px; height: 92px"><span class="cv-l">พื้นฐาน</span><span class="zh" lang="zh" style="font-size: 30px; font-weight: 700; line-height: 38px">音</span><span class="ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></span><span class="cap">ผ่านแล้ว</span></a>
+        <a class="bk" href="Category.dc.html" aria-label="หมวด 1 ผ่านแล้ว"><span class="cv c-1" style="width: 68px; height: 92px"><span class="cv-l">หมวด 1</span><span class="zh" lang="zh" style="font-size: 30px; font-weight: 700; line-height: 38px">你</span><span class="ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></span><span class="cap">ผ่านแล้ว</span></a>
+        <a class="bk" href="Category-2.dc.html" aria-label="หมวด 2 กำลังอ่าน"><span class="cv c-2" style="width: 68px; height: 92px; outline: 2px solid #2E5E4E; outline-offset: 3px"><span class="cv-l">หมวด 2</span><span class="zh" lang="zh" style="font-size: 30px; font-weight: 700; line-height: 38px">数</span><span class="rib" aria-hidden="true"></span></span><span class="cap" style="color: #2E5E4E; font-weight: 600">กำลังอ่าน</span></a>
+        <a class="bk" href="Category-3.dc.html" aria-label="หมวด 3 ยังไม่เริ่ม"><span class="cv c-3" style="width: 68px; height: 92px"><span class="cv-l">หมวด 3</span><span class="zh" lang="zh" style="font-size: 30px; font-weight: 700; line-height: 38px">吃</span></span><span class="cap">63 คำ</span></a>
+        <a class="bk" href="Category-4.dc.html" aria-label="หมวด 4 ยังไม่เริ่ม"><span class="cv c-4" style="width: 68px; height: 92px"><span class="cv-l">หมวด 4</span><span class="zh" lang="zh" style="font-size: 30px; font-weight: 700; line-height: 38px">学</span></span><span class="cap">50 คำ</span></a>
+        <a class="bk" href="Category-5.dc.html" aria-label="หมวด 5 ยังไม่เริ่ม"><span class="cv c-5" style="width: 68px; height: 92px"><span class="cv-l">หมวด 5</span><span class="zh" lang="zh" style="font-size: 30px; font-weight: 700; line-height: 38px">行</span></span><span class="cap">66 คำ</span></a>
+      </div>
+    </section>
+
+    <a class="sum" href="Progress.dc.html" aria-label="ดูผลของฉัน">
+      <div class="c"><span class="v">30<small> / 300</small></span><span class="k">คำที่เรียนแล้ว</span></div>
+      <div class="c"><span class="v">4 วัน</span><span class="k">เรียนสัปดาห์นี้</span></div>
+      <div class="c"><span class="v">27 วัน</span><span class="k">อีกกี่วันเรียนครบ</span></div>
+    </a>
+
+    <a class="row" href="Game-Free.dc.html">
+      <span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="4"></rect><path d="M8 10.5v4M6 12.5h4"></path><circle cx="15.5" cy="11.5" r="0.6"></circle><circle cx="17.5" cy="13.5" r="0.6"></circle></svg></span>
+      <span style="flex-grow: 1; display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 600">เกม</span><span class="m">เล่นจากคำที่เรียนแล้ว</span></span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A6252" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+    </a>
+  </div>
+  <nav class="nav" aria-label="เมนูหลัก">
+    <a class="ni na" href="Home.dc.html"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20H15v-6H9v6H4z"></path></svg></span>วันนี้</a>
+    <a class="ni" href="Journey.dc.html"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg></span>เส้นทาง</a>
+    <a class="ni" href="Cards.dc.html"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3.5" width="12" height="16" rx="2"></rect><path d="M5 7v11.5A2 2 0 0 0 7 20.5h9"></path></svg></span>บัตรคำ</a>
+    <a class="ni" href="Profile.dc.html"><span class="ni-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20.5c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"></path></svg></span>ฉัน</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1370}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ปูพื้นฐานเสียง ยังไม่เริ่ม</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;family=Noto+Serif+SC:wght@500;700&amp;family=Noto+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3E2A1E}a:hover{color:#2E5E4E}
+.zh{font-family:'Noto Serif SC',serif}
+.hd{font-family:'Mitr',sans-serif}
+.py{font-family:'Noto Sans',sans-serif;font-weight:500}
+.t1{color:#B42318}.t2{color:#B54708}.t3{color:#175CD3}.t4{color:#6941C6}.t0{color:#7A6252}
+.m{font-size:14px;line-height:21px;color:#7A6252}
+.top{display:flex;align-items:center;gap:8px;padding:12px 16px 8px 8px}
+.ib{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;color:#3E2A1E;flex-shrink:0}
+.ib:hover{background:#F3E7D3}
+.pbar{display:block;height:10px;border-radius:5px;background:#F3E7D3;overflow:hidden;margin:0 20px}
+.pbar span{display:block;height:10px;border-radius:5px;background:#D9A441}
+.body{flex-grow:1;display:flex;flex-direction:column;gap:18px;padding:12px 20px 20px 20px}
+.hero{display:flex;gap:18px;align-items:center}
+.cv{position:relative;box-sizing:border-box;border-radius:6px 14px 14px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex-shrink:0;box-shadow:inset 9px 0 0 rgba(62,42,30,.10),0 4px 0 #E6D7BF;color:#3E2A1E;background:#C9D9C4}
+.cv-l{font-size:13px;font-weight:600;line-height:18px}
+.rib{position:absolute;top:-3px;right:16px;width:13px;height:38px;background:#D9A441;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+.tag{font-size:13px;font-weight:600;line-height:18px;color:#2E5E4E;background:#E3EEE8;border-radius:999px;padding:3px 10px;white-space:nowrap;flex-shrink:0}
+.today{display:flex;align-items:center;gap:12px;padding:12px 16px 12px 10px;background:#F6ECDA;border-radius:18px}
+.lab{font-size:13px;font-weight:600;line-height:20px;color:#7A6252;padding:0 6px}
+.sec{display:flex;flex-direction:column;gap:8px}
+.grp{display:flex;flex-direction:column;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:22px;overflow:hidden}
+.r{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px;box-sizing:border-box;text-decoration:none;color:#3E2A1E}
+.r + .r{border-top:1px dashed #E6D7BF}
+.r.now{background:#E3EEE8}
+.n{width:32px;height:32px;border-radius:16px;background:#F3E7D3;color:#6B5444;display:flex;align-items:center;justify-content:center;font-family:'Mitr',sans-serif;font-size:14px;font-weight:500;flex-shrink:0}
+.now .n{background:#2E5E4E;color:#FFF8EC}
+.done .n{background:#2E5E4E;color:#FFF8EC}
+.grow{flex-grow:1;min-width:0;display:flex;flex-direction:column}
+.stt{font-size:16px;font-weight:600;line-height:23px}
+.card{display:flex;flex-direction:column;gap:10px;padding:18px;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:22px;text-decoration:none;color:#3E2A1E}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;line-height:22px}
+.kv b{font-family:'Mitr',sans-serif;font-weight:500;white-space:nowrap}
+.goal{position:relative;display:block;height:10px;border-radius:5px;background:#F3E7D3}
+.goal .f{display:block;height:10px;border-radius:5px;background:#D9A441}
+.goal .g{position:absolute;left:80%;top:-4px;bottom:-4px;width:2px;background:#3E2A1E}
+.ok{color:#2E5E4E}
+.gl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;border-top:1px dashed #E6D7BF;font-size:15px}
+.soft{display:flex;flex-direction:column;gap:2px;padding:14px 16px;background:#F6ECDA;border-radius:18px;font-size:15px;line-height:22px}
+.chip{align-self:flex-start;font-size:13px;font-weight:600;line-height:20px;padding:4px 12px;border-radius:999px;background:#F3E7D3;color:#6B5444}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px 16px 10px;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:22px;box-shadow:0 4px 0 #E6D7BF;text-align:center}
+.spk{width:48px;height:48px;border-radius:24px;border:0;background:#2E5E4E;color:#FFF8EC;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #1F4136;cursor:pointer;padding:0;flex-shrink:0}
+.chat{display:flex;align-items:flex-end;gap:8px}
+.bub{flex-grow:1;padding:12px 14px;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:20px 20px 20px 6px;font-size:15px;line-height:22px}
+.aud{display:flex;align-items:center;gap:14px;padding:12px 16px;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:22px}
+.seg{display:flex;padding:3px;background:#F3E7D3;border-radius:12px}
+.sg{display:flex;align-items:center;justify-content:center;min-width:48px;min-height:44px;border-radius:9px;font-size:14px;color:#6B5444}
+.sg.on{background:#FFFDF8;color:#3E2A1E;font-weight:600;box-shadow:0 1px 0 #E6D7BF}
+.op{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:84px;justify-content:center;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:18px;box-shadow:0 3px 0 #E6D7BF;font-size:13px;font-weight:600}
+.op .py{font-size:28px;line-height:36px}
+.op.okk{border:2px solid #2E5E4E;background:#E3EEE8;box-shadow:0 3px 0 #B9D3C6;color:#2E5E4E}
+.op.no{border:2px dashed #A08670;box-shadow:none;color:#6B5444}
+.sheet{display:flex;flex-direction:column;gap:10px;padding:18px 20px 26px 20px;background:#F6ECDA;border-top:1.5px solid #E6D7BF;border-radius:26px 26px 0 0}
+.halo{width:150px;height:150px;border-radius:75px;background:#F6ECDA;display:flex;align-items:center;justify-content:center;align-self:center}
+.foot{display:flex;flex-direction:column;gap:12px;padding:14px 20px 28px 20px;background:#FFFDF8;border-top:1.5px solid #E6D7BF}
+.foot.rowf{flex-direction:row}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;width:100%;box-sizing:border-box;border:0;border-radius:16px;background:#2E5E4E;color:#FFF8EC;font-family:'Mitr',sans-serif;font-size:17px;font-weight:500;text-decoration:none;text-align:center;padding:0 10px;box-shadow:0 4px 0 #1F4136}
+.btn:hover{background:#356B5A;color:#FFFFFF}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;box-sizing:border-box;background:#FFFDF8;border:1.5px solid #D9C6A8;border-radius:16px;color:#3E2A1E;font-family:'Mitr',sans-serif;font-size:17px;font-weight:500;text-decoration:none;text-align:center;padding:0 10px;box-shadow:0 4px 0 #E6D7BF}
+h1,h2,.hd{text-wrap:balance}
+.m{text-wrap:pretty}
+</style>
+</helmet>
+<div style="width: 390px; height: 910px; box-sizing: border-box; display: flex; flex-direction: column; background: #FBF4E8; color: #3E2A1E; font-family: 'IBM Plex Sans Thai', 'Noto Sans', sans-serif">
+  <div class="top">
+    <a class="ib" href="Home-Foundation.dc.html" aria-label="ย้อนกลับ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <div class="hd" style="flex-grow: 1; text-align: center; font-size: 17px; font-weight: 500; line-height: 26px">ปูพื้นฐานเสียง</div>
+    <div style="width: 44px; flex-shrink: 0"></div>
+  </div>
+  <div class="body">
+    <div class="hero">
+      <span class="cv" style="width: 112px; height: 152px"><span class="cv-l">พื้นฐาน</span><span class="zh" lang="zh" style="font-size: 58px; font-weight: 700; line-height: 68px">音</span><span class="rib" aria-hidden="true"></span></span>
+      <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+        <span class="m" style="font-size: 13px; line-height: 18px">เล่มแรก · ยังไม่เริ่ม</span>
+        <h1 class="hd" style="margin: 0; font-size: 23px; font-weight: 500; line-height: 32px">ปูพื้นฐานเสียง</h1>
+        <span class="m" style="font-size: 14px">ทำครบ 4 ด่าน แล้วจะเปิดหมวด 1</span>
+      </div>
+    </div>
+    <div class="today">
+      <svg width="52" height="52" viewBox="0 0 100 100" aria-hidden="true" style="flex-shrink: 0"><polygon points="50,14 63.5,35.4 88,41.6 71.9,61.1 73.5,86.4 50,77 26.5,86.4 28.1,61.1 12,41.6 36.5,35.4" fill="#F2C46D" stroke="#3E2A1E" stroke-width="5" stroke-linejoin="round"></polygon><circle cx="43" cy="52" r="3.6" fill="#3E2A1E"></circle><circle cx="57" cy="52" r="3.6" fill="#3E2A1E"></circle><ellipse cx="36.5" cy="60" rx="4.2" ry="2.6" fill="#E8957A" opacity=".55"></ellipse><ellipse cx="63.5" cy="60" rx="4.2" ry="2.6" fill="#E8957A" opacity=".55"></ellipse><path d="M45.5 60.5q4.5 4.5 9 0" fill="none" stroke="#3E2A1E" stroke-width="3" stroke-linecap="round"></path></svg>
+      <div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 16px; font-weight: 600; line-height: 24px">เริ่มที่ด่าน 1 · กติกาภาษา</span><span class="m" style="font-size: 13px; line-height: 18px">ประมาณ 30 วินาที</span></div>
+    </div>
+    <div class="sec">
+      <div class="lab">บทเรียน · ไม่มีสอบ จบได้ในวันแรก</div>
+      <div class="grp">
+        <a class="r now" href="Foundation-Lesson.dc.html"><span class="n">1</span><span class="grow"><span class="stt">กติกาภาษา</span><span class="m" style="font-size: 13px">เริ่มที่นี่ · 30 วินาที</span></span><span class="tag">เริ่มที่นี่</span></a>
+        <div class="r"><span class="n">2</span><span class="grow"><span class="stt">พินอินเทียบเสียงไทย</span><span class="m" style="font-size: 13px">ยังไม่เริ่ม</span></span></div>
+        <div class="r"><span class="n">3</span><span class="grow"><span class="stt">วรรณยุกต์</span><span class="m" style="font-size: 13px">ยังไม่เริ่ม · 4 ตอน</span></span></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="lab">ฝึกหู · ด่านเดียวที่วัดผล</div>
+      <a class="card" href="Foundation-Ear.dc.html">
+        <div style="display: flex; align-items: center; gap: 14px"><span class="n">4</span><span class="grow"><span class="stt">ฝึกหูแยกคู่เสียง</span><span class="m" style="font-size: 13px">ต้องแยกได้ 80% ทั้ง 2 กลุ่ม</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A6252" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M9 5l7 7-7 7"></path></svg></div>
+        <div class="gl"><span>วรรณยุกต์ เสียง <b class="t2">2</b> กับ <b class="t3">3</b></span><span class="m">ยังไม่เริ่ม</span></div>
+        <div class="gl"><span>เสียงม้วนลิ้น zh ch sh</span><span class="m">ยังไม่เริ่ม</span></div>
+      </a>
+    </div>
+  </div>
+  <div class="foot">
+    <a class="btn" href="Foundation-Lesson.dc.html">เริ่มด่าน 1 · ประมาณ 30 วินาที<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":910}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>แก้ภาษาจีนตอนนี้</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;family=Noto+Serif+SC:wght@500;700&amp;family=Noto+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3E2A1E}a:hover{color:#2E5E4E}
+.zh{font-family:'Noto Serif SC',serif}
+.hd{font-family:'Mitr',sans-serif}
+.py{font-family:'Noto Sans',sans-serif;font-weight:500}
+.m{font-size:13px;line-height:20px;color:#7A6252}
+.top{display:flex;align-items:center;gap:8px;padding:12px 8px 4px 8px}
+.ib{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;color:#3E2A1E;flex-shrink:0}
+.ib:hover{background:#F3E7D3}
+.body{flex-grow:1;display:flex;flex-direction:column;gap:22px;padding:8px 20px 20px 20px}
+.sec{display:flex;flex-direction:column;gap:8px}
+.lab{font-size:13px;font-weight:600;line-height:20px;color:#7A6252;padding:0 6px}
+.grp{display:flex;flex-direction:column;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:20px;overflow:hidden}
+.r{display:flex;align-items:center;gap:14px;min-height:58px;padding:8px 16px;box-sizing:border-box;text-decoration:none;color:#3E2A1E;font-size:16px;line-height:23px}
+.r + .r{border-top:1px solid #EFE3CF}
+.r:hover{background:#FBF4E8}
+.ti{width:34px;height:34px;border-radius:10px;background:#F3E7D3;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#2E5E4E}
+.grow{flex-grow:1;min-width:0;display:flex;flex-direction:column}
+.chev{flex-shrink:0;color:#7A6252}
+.ed{display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:#2E5E4E;text-decoration:none;flex-shrink:0}
+.sw{position:relative;width:50px;height:30px;border-radius:15px;background:#E6D7BF;flex-shrink:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:12px;background:#FFFDF8;box-shadow:0 1px 2px rgba(62,42,30,.25)}
+.sw.on{background:#2E5E4E}
+.sw.on::after{left:23px}
+.seg{display:flex;padding:3px;background:#F3E7D3;border-radius:12px;flex-shrink:0}
+.sg{display:flex;align-items:center;justify-content:center;min-width:48px;min-height:44px;padding:0 6px;border-radius:9px;font-size:14px;color:#6B5444}
+.sg.on{background:#FFFDF8;color:#3E2A1E;font-weight:600;box-shadow:0 1px 0 #E6D7BF}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;box-sizing:border-box;background:#FFFDF8;border:1.5px solid #D9C6A8;border-radius:16px;color:#3E2A1E;font-family:'Mitr',sans-serif;font-size:17px;font-weight:500;text-decoration:none;box-shadow:0 4px 0 #E6D7BF}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#FFFDF8;border-top:1.5px solid #E6D7BF;padding:8px 8px 20px 8px}
+.ni{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0;font-size:13px;color:#7A6252;text-decoration:none;min-height:44px}
+.ni-ic{width:56px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.na{color:#2E5E4E;font-weight:600}
+.na .ni-ic{background:#E3EEE8}
+
+.rd{width:22px;height:22px;border-radius:11px;border:2px solid #A08670;box-sizing:border-box;flex-shrink:0}
+.on .rd{border:7px solid #2E5E4E}
+.op{align-items:flex-start;padding:14px 16px}
+.op.on{background:#E3EEE8}
+.list{display:flex;flex-direction:column;gap:8px;padding:14px 16px;background:#F6ECDA;border-radius:20px;font-size:14px;line-height:21px}
+.li{display:flex;align-items:center;gap:10px}
+.li::before{content:"";width:6px;height:6px;border-radius:3px;background:#A08670;flex-shrink:0}
+.foot{display:flex;flex-direction:column;gap:12px;padding:14px 20px 28px 20px;background:#FFFDF8;border-top:1.5px solid #E6D7BF}
+.danger{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;width:100%;box-sizing:border-box;border:0;border-radius:16px;background:#3E2A1E;color:#FFF8EC;font-family:'Mitr',sans-serif;font-size:17px;font-weight:500;text-decoration:none;box-shadow:0 4px 0 #24180F}
+.btn{display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;box-sizing:border-box;border:0;border-radius:16px;background:#2E5E4E;color:#FFF8EC;font-family:'Mitr',sans-serif;font-size:18px;font-weight:500;text-decoration:none;box-shadow:0 4px 0 #1F4136}
+.btn:hover{background:#356B5A;color:#FFFFFF}
+
+.bar{display:block;height:10px;border-radius:5px;background:#F3E7D3;overflow:hidden}
+.fill{display:block;height:10px;border-radius:5px;background:#D9A441}
+.stat{flex-direction:column;align-items:stretch;gap:8px;padding:16px}
+.sp{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.num{font-family:'Mitr',sans-serif;font-size:18px;font-weight:500}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.d{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:#7A6252}
+.b{display:block;width:100%;height:28px;border-radius:8px;border:1.5px dashed #D9C6A8;box-sizing:border-box}
+.b.f{background:#D9A441;border:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:18px}
+.mini{width:30px;height:40px;border-radius:3px 8px 8px 3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:inset 4px 0 0 rgba(62,42,30,.10);font-family:'Noto Serif SC',serif;font-size:17px;font-weight:700;color:#3E2A1E}
+.wc{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:14px}
+.lk{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:#2E5E4E;text-decoration:none}
+.tip{display:flex;align-items:flex-start;gap:10px;padding:14px 16px;border-radius:18px;background:#F6ECDA;font-size:15px;line-height:23px}
+h1,h2,.hd{text-wrap:balance}
+.m{text-wrap:pretty}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #FBF4E8; color: #3E2A1E; font-family: 'IBM Plex Sans Thai', 'Noto Sans', sans-serif">
+  <div class="top">
+    <a class="ib" href="Profile.dc.html" aria-label="ย้อนกลับ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <h1 class="hd" style="flex-grow: 1; margin: 0; text-align: center; font-size: 18px; font-weight: 500; line-height: 26px">แก้ภาษาจีนตอนนี้</h1>
+    <div style="width: 44px; flex-shrink: 0"></div>
+  </div>
+  <div class="body">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <div class="hd" style="font-size: 21px; font-weight: 500; line-height: 30px">ตอนนี้ภาษาจีนของคุณอยู่ประมาณไหน</div>
+      <div class="m" style="font-size: 14px">ตอนนี้ตั้งไว้: ยังอ่านตัวจีนไม่ออกเลย</div>
+    </div>
+    <div class="grp" role="radiogroup" aria-label="ภาษาจีนตอนนี้">
+        <div class="r op" role="radio" aria-checked="false"><span class="rd"></span><span class="grow">ยังอ่านตัวจีนไม่ออกเลย</span></div>
+        <div class="r op on" role="radio" aria-checked="true"><span class="rd"></span><span class="grow">ทักทาย นับเลขได้บ้าง หรือเคยเรียนพินอิน</span></div>
+        <div class="r op" role="radio" aria-checked="false"><span class="rd"></span><span class="grow">เคยเรียนจริงจัง หรือเคยสอบ HSK</span></div>
+        <div class="r op" role="radio" aria-checked="false"><span class="rd"></span><span class="grow">ไม่แน่ใจ</span></div>
+    </div>
+    <div class="tip"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E5E4E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5v.01"></path></svg><span>แก้แล้วไม่ต้องทำข้อสอบก่อนเรียนใหม่ แผนของคุณยังมาจากผลข้อสอบเดิม</span></div>
+  </div>
+  <div class="foot" style="flex-direction: row">
+    <a class="btn2" href="Profile.dc.html" style="flex-grow: 1; flex-basis: 0">ยกเลิก</a>
+    <a class="btn" href="Profile.dc.html" style="flex-grow: 2; flex-basis: 0">บันทึก</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

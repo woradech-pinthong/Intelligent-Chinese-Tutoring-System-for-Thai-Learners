@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>เกมย้ายบล็อก</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#333333}a:hover{color:#1A1A1A}
+.zh{font-family:'Noto Sans SC',sans-serif}
+.top{display:flex;align-items:center;gap:8px;padding:12px 20px 8px 8px}
+.ib{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:22px;color:#1A1A1A;cursor:pointer;flex-shrink:0}
+.tt{font-size:16px;font-weight:600;line-height:22px}
+.ts{font-size:13px;color:#5C5C5C;line-height:18px}
+.body{flex-grow:1;display:flex;flex-direction:column;gap:18px;padding:16px 20px}
+.m{font-size:14px;line-height:21px;color:#5C5C5C}
+.chip{align-self:flex-start;font-size:13px;font-weight:600;padding:6px 12px;border:1px solid #BDBDBD;border-radius:999px;color:#333333}
+.board{display:flex;flex-direction:column;gap:10px;padding:16px;background:#F4F4F4;border:1px solid #DADADA;border-radius:16px}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.b{min-width:52px;height:52px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;justify-content:center;background:#FFFFFF;border:1px solid #9E9E9E;border-radius:10px;font-family:'Noto Sans SC',sans-serif;font-size:22px}
+.slot{width:10px;height:44px;border-radius:3px;background:#DADADA}
+.slot.hot{width:12px;background:#1A1A1A}
+.lift{min-width:60px;height:56px;box-sizing:border-box;padding:0 14px;display:flex;align-items:center;justify-content:center;background:#FFFFFF;border:2px dashed #1A1A1A;border-radius:12px;font-family:'Noto Sans SC',sans-serif;font-size:24px;font-weight:600;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+.tag{align-self:flex-start;font-size:13px;font-weight:600;padding:2px 10px;border:1px solid #1A1A1A;border-radius:999px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;box-sizing:border-box;border:0;border-radius:12px;background:#1A1A1A;color:#FFFFFF;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.foot{display:flex;flex-direction:column;gap:10px;padding:12px 20px 28px 20px;border-top:1px solid #EBEBEB}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #1A1A1A; font-family: 'IBM Plex Sans Thai', 'Noto Sans SC', sans-serif">
+  <div class="top">
+    <a class="ib" href="Grammar-Card.dc.html" aria-label="ออก">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </a>
+    <div style="flex-grow: 1; display: flex; flex-direction: column">
+      <div class="tt">สูตร: ทั้งหมด · ด้วย · มาก</div>
+      <div class="ts">ฝึก · เฉลยทันที</div>
+    </div>
+    <div style="font-size: 15px; font-weight: 600">ข้อ 1 / 3</div>
+  </div>
+  <div class="body">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div class="chip">ย้ายบล็อก</div>
+      <div style="font-size: 21px; font-weight: 600; line-height: 30px">ย้ายบล็อกเดียว ให้เรียงแบบภาษาจีน</div>
+      <div style="font-size: 16px; color: #333333">ความหมาย: พวกเขาก็เป็นคนจีนด้วย</div>
+    </div>
+    <div class="board">
+      <div class="m" style="font-size: 13px">ประโยคที่เรียงแบบไทย</div>
+      <div class="row" lang="zh">
+        <span class="b">他们</span><span class="slot hot"></span><span class="b">是</span><span class="slot"></span><span class="b">中国人</span><span class="slot"></span>
+      </div>
+      <div class="m" style="font-size: 13px; margin-top: 6px">บล็อกที่ต้องย้าย</div>
+      <div class="row" lang="zh"><span class="lift">也</span></div>
+    </div>
+    <div class="m">แตะ <span class="zh" lang="zh">也</span> แล้วแตะช่องที่จะวาง · ช่องดำคือที่คุณเลือก</div>
+  </div>
+  <div class="foot">
+    <a class="btn" href="Grammar-Spot.dc.html">ตรวจ</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

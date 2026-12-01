@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>เข้าสู่ระบบ รหัสผิด</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;family=Noto+Serif+SC:wght@500;700&amp;family=Noto+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3E2A1E}a:hover{color:#2E5E4E}
+.zh{font-family:'Noto Serif SC',serif}
+.hd{font-family:'Mitr',sans-serif}
+.m{font-size:13px;line-height:20px;color:#7A6252}
+.top{display:flex;align-items:center;padding:12px 8px 0 8px;min-height:56px;box-sizing:border-box}
+.ib{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;color:#3E2A1E}
+.ib:hover{background:#F3E7D3}
+.body{flex-grow:1;display:flex;flex-direction:column;gap:18px;padding:8px 24px 16px 24px}
+.head{display:flex;flex-direction:column;align-items:center;gap:14px;padding:4px 0 6px 0;text-align:center}
+.halo{width:104px;height:104px;border-radius:52px;background:#F6ECDA;display:flex;align-items:center;justify-content:center}
+.grp{display:flex;flex-direction:column;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:58px;padding:0 16px;box-sizing:border-box}
+.row + .row{border-top:1px solid #EFE3CF}
+.row.bad{background:#FBF0DC;box-shadow:inset 4px 0 0 #D9A441}
+.lb{width:68px;flex-shrink:0;font-size:15px;font-weight:600}
+.in{flex-grow:1;min-width:0;border:0;background:transparent;font-family:inherit;font-size:16px;color:#3E2A1E;outline:none;padding:0}
+.in::placeholder{color:#7A6252}
+.ph{flex-grow:1;font-size:16px;color:#7A6252}
+.val{flex-grow:1;font-size:16px}
+.show{display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:#2E5E4E;text-decoration:none}
+.btn{display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;box-sizing:border-box;border:0;border-radius:16px;background:#2E5E4E;color:#FFF8EC;font-family:'Mitr',sans-serif;font-size:18px;font-weight:500;text-decoration:none;box-shadow:0 4px 0 #1F4136}
+.btn:hover{background:#356B5A;color:#FFFFFF}
+.lk{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:15px;font-weight:600;color:#2E5E4E;text-decoration:none}
+.err{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#FBF0DC;font-size:15px;line-height:22px}
+.fe{display:flex;align-items:center;gap:6px;font-size:14px;line-height:21px;font-weight:600;padding:0 4px}
+.bot{display:flex;justify-content:center;gap:28px;padding:8px 20px 28px 20px}
+.bot a{display:flex;align-items:center;min-height:44px;font-size:14px;color:#6B5444}
+.badge{position:absolute;right:0;bottom:2px;width:36px;height:36px;box-sizing:border-box;border-radius:18px;background:#2E5E4E;color:#FFF8EC;border:3px solid #FBF4E8;display:flex;align-items:center;justify-content:center}
+.tip{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:#F6ECDA;font-size:14px;line-height:21px;color:#6B5444}
+.off{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:16px;border:1.5px dashed #D9C6A8;font-size:15px;color:#7A6252}
+h1,h2,.hd{text-wrap:balance}
+.m{text-wrap:pretty}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #FBF4E8; color: #3E2A1E; font-family: 'IBM Plex Sans Thai', 'Noto Sans', sans-serif">
+  <div class="top"><a class="ib" href="Welcome.dc.html" aria-label="ย้อนกลับ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a></div>
+  <div class="body">
+    <div class="head">
+      <div class="halo"><svg width="76" height="76" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,14 63.5,35.4 88,41.6 71.9,61.1 73.5,86.4 50,77 26.5,86.4 28.1,61.1 12,41.6 36.5,35.4" fill="#F2C46D" stroke="#3E2A1E" stroke-width="4" stroke-linejoin="round"></polygon><circle cx="43" cy="53" r="3.4" fill="#3E2A1E"></circle><circle cx="57" cy="53" r="3.4" fill="#3E2A1E"></circle><path d="M38.5 46.5l7 -2M61.5 46.5l-7 -2" fill="none" stroke="#3E2A1E" stroke-width="2.4" stroke-linecap="round"></path><path d="M45 63h10" fill="none" stroke="#3E2A1E" stroke-width="3" stroke-linecap="round"></path></svg></div>
+      <h1 class="hd" style="margin: 0; font-size: 26px; font-weight: 500; line-height: 36px">ยินดีต้อนรับกลับ</h1>
+    </div>
+    <div class="err" role="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.01"></path></svg><span>อีเมลหรือรหัสผ่านไม่ถูกต้อง</span></div>
+    <div class="grp">
+      <div class="row"><span class="lb">อีเมล</span><span class="val">you@example.com</span></div>
+      <div class="row bad"><span class="lb">รหัสผ่าน</span><span class="val">••••••••</span><span class="show">แสดง</span></div>
+    </div>
+    <a class="btn" href="Home.dc.html">เข้าสู่ระบบ</a>
+    <a class="lk" href="Forgot.dc.html">ลืมรหัสผ่าน</a>
+  </div>
+  <div class="bot">
+    <a href="Consent.dc.html">ยังไม่มีบัญชี สมัครใหม่</a>
+    <a href="Help-Guest.dc.html">ช่วยเหลือ</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

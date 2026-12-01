@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ข้อสอบหลังเรียน กลุ่มทดลอง</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#333333}a:hover{color:#1A1A1A}
+.top{display:flex;align-items:center;gap:8px;padding:12px 20px 8px 8px}
+.ib{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:22px;color:#1A1A1A;cursor:pointer;flex-shrink:0}
+.body{flex-grow:1;display:flex;flex-direction:column;gap:16px;padding:8px 20px 16px 20px}
+.h1{font-size:24px;font-weight:700;line-height:34px;margin:0}
+.p{font-size:16px;line-height:25px;color:#333333;margin:0}
+.m{font-size:14px;line-height:21px;color:#5C5C5C}
+.pend{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:2px dashed #1A1A1A;border-radius:12px;font-size:14px;line-height:21px;color:#1A1A1A}
+.card{display:flex;flex-direction:column;border:1px solid #CFCFCF;border-radius:16px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid #EBEBEB;font-size:15px;line-height:22px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;border:0;border-radius:12px;background:#1A1A1A;color:#FFFFFF;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;box-sizing:border-box;background:#FFFFFF;border:1px solid #9E9E9E;border-radius:12px;color:#1A1A1A;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.warn{display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#F4F4F4;border:2px solid #1A1A1A;border-radius:16px}
+.foot{display:flex;flex-direction:column;gap:10px;padding:12px 20px 28px 20px;border-top:1px solid #EBEBEB}
+</style>
+</helmet>
+<div style="width: 390px; height: 900px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #1A1A1A; font-family: 'IBM Plex Sans Thai', 'Noto Sans SC', sans-serif">
+  <div class="top">
+    <a class="ib" href="Journey-Trial.dc.html" aria-label="ย้อนกลับ">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+  </div>
+  <div class="body">
+    <span style="align-self: flex-start; font-size: 13px; font-weight: 600; padding: 4px 12px; border: 1px solid #1A1A1A; border-radius: 999px">กลุ่มทดลอง · วันที่ 10</span>
+    <h1 class="h1">ข้อสอบหลังเรียน</h1>
+    <p class="p">เทียบกับผลวันแรกของคุณ</p>
+    <div class="warn">
+      <div style="font-size: 16px; font-weight: 700">เปิดให้ทำแล้ว · ทำได้ครั้งเดียว</div>
+      <div class="m" style="color: #333333">ครบ 10 วันแล้ว · ทำให้เสร็จภายในวันที่ 12</div>
+    </div>
+    <div class="card">
+      <div class="li" style="border-top: 0"><span class="m">ข้อสอบ</span><span style="font-weight: 600">ชุดเดียวกับก่อนเรียน · 40 ข้อ</span></div>
+      <div class="li"><span class="m">เวลา</span><span style="font-weight: 600">ประมาณ 25 นาที</span></div>
+      <div class="li"><span class="m">ผล</span><span style="font-weight: 600">ไม่มีผ่านหรือตก บอกพัฒนาการ</span></div>
+      <div class="li"><span class="m">ทำได้</span><span style="font-weight: 600">ครั้งเดียว</span></div>
+    </div>
+  </div>
+  <div class="foot">
+    <a class="btn" href="Posttest-Sound.dc.html">เริ่มทำ</a>
+    <a class="btn2" href="Home-Trial.dc.html">ไว้ทีหลัง</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

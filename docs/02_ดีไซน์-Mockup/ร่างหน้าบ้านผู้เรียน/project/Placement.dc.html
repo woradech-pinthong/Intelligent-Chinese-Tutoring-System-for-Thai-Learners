@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ข้อสอบวัดระดับ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#333333}a:hover{color:#1A1A1A}
+.body{flex-grow:1;display:flex;flex-direction:column;gap:16px;padding:16px 20px}
+.h1{font-size:24px;font-weight:700;line-height:34px;margin:0}
+.p{font-size:16px;line-height:25px;color:#333333;margin:0}
+.m{font-size:14px;line-height:21px;color:#5C5C5C}
+.pend{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:2px dashed #1A1A1A;border-radius:12px;font-size:14px;line-height:21px;color:#1A1A1A}
+.card{display:flex;flex-direction:column;gap:0;border:1px solid #CFCFCF;border-radius:16px}
+.li{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;border-top:1px solid #EBEBEB;font-size:15px;line-height:22px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border:0;border-radius:12px;background:#1A1A1A;color:#FFFFFF;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:52px;box-sizing:border-box;background:#FFFFFF;border:1px solid #9E9E9E;border-radius:12px;color:#1A1A1A;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.foot{display:flex;gap:10px;padding:12px 20px 28px 20px;border-top:1px solid #EBEBEB}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #1A1A1A; font-family: 'IBM Plex Sans Thai', 'Noto Sans SC', sans-serif">
+  <div class="body" style="padding-top: 24px">
+    <h1 class="h1">ข้อสอบวัดระดับ</h1>
+    <p class="p">ทำเพื่อดูว่าคุณควรเริ่มเรียนตรงไหน</p>
+    <div class="card">
+      <div class="li" style="border-top: 0"><span class="m">ข้อสอบ</span><span style="font-weight: 600">ระดับ HSK 1</span></div>
+      <div class="li"><span class="m">จำนวนข้อ</span><span style="font-weight: 600">25 ข้อ</span></div>
+      <div class="li"><span class="m">เวลา</span><span style="font-weight: 600">ประมาณ 15 นาที</span></div>
+      <div class="li"><span class="m">เกณฑ์</span><span style="font-weight: 600; text-align: right">15 ข้อขึ้นไป (60% เท่ากับ 120 จาก 200)</span></div>
+      <div class="li"><span class="m">ผล</span><span style="font-weight: 600; text-align: right">ไม่ถึงเกณฑ์ → เริ่มระดับ 1 ตั้งแต่ต้น<br>ถึงเกณฑ์ → ข้ามหมวดที่ทำได้แล้ว</span></div>
+    </div>
+  </div>
+  <div class="foot">
+    <a class="btn2" href="Pretest-Intro.dc.html" style="flex-grow: 1; flex-basis: 0">ข้าม</a>
+    <a class="btn" href="Placement-Result.dc.html" style="flex-grow: 2; flex-basis: 0">เริ่มทำ</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

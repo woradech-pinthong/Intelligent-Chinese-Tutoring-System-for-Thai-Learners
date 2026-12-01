@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>หน้าวันนี้ อาจไม่ทันวันสอบ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#333333}a:hover{color:#1A1A1A}
+.zh{font-family:'Noto Sans SC',sans-serif}
+.m{font-size:14px;line-height:21px;color:#5C5C5C}
+.h1{font-size:24px;font-weight:700;line-height:34px;margin:0}
+.p{font-size:16px;line-height:25px;color:#333333;margin:0}
+.top{display:flex;align-items:center;gap:8px;padding:12px 20px 8px 8px}
+.ib{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:22px;color:#1A1A1A;cursor:pointer;flex-shrink:0}
+.tt{font-size:16px;font-weight:600;line-height:22px}
+.ts{font-size:13px;color:#5C5C5C;line-height:18px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;box-sizing:border-box;border:0;border-radius:12px;background:#1A1A1A;color:#FFFFFF;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;box-sizing:border-box;background:#FFFFFF;border:1px solid #9E9E9E;border-radius:12px;color:#1A1A1A;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.foot{display:flex;flex-direction:column;gap:10px;padding:12px 20px 28px 20px;border-top:1px solid #EBEBEB}
+body{margin:0}
+a{color:#333333}a:hover{color:#1A1A1A}
+.zh{font-family:'Noto Sans SC',sans-serif}
+.body{flex-grow:1;display:flex;flex-direction:column;gap:16px;padding:8px 20px 20px 20px}
+.h1{font-size:24px;font-weight:700;line-height:34px;margin:0}
+.h2{font-size:18px;font-weight:600;line-height:26px;margin:0}
+.m{font-size:14px;line-height:21px;color:#5C5C5C}
+.card{display:flex;flex-direction:column;gap:12px;padding:18px;border:2px solid #1A1A1A;border-radius:16px;background:#FFFFFF}
+.stp{display:flex;align-items:center;gap:12px;font-size:15px;line-height:22px}
+.n{width:28px;height:28px;border-radius:16px;border:1.5px solid #1A1A1A;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;box-sizing:border-box}
+.lc{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #CFCFCF;border-radius:16px;text-decoration:none;color:#1A1A1A;min-height:44px}
+.ic{width:44px;height:44px;border-radius:12px;background:#EBEBEB;flex-shrink:0}
+.chip{font-size:13px;font-weight:600;padding:6px 12px;border:1px solid #BDBDBD;border-radius:999px;color:#333333;white-space:nowrap}
+.tag{align-self:center;font-size:13px;font-weight:600;padding:2px 10px;border:1px dashed #1A1A1A;border-radius:999px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;box-sizing:border-box;border:0;border-radius:12px;background:#1A1A1A;color:#FFFFFF;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;box-sizing:border-box;background:#FFFFFF;border:1px solid #9E9E9E;border-radius:12px;color:#1A1A1A;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #DADADA;padding:6px 0 20px 0;background:#FFFFFF}
+.ni{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;font-size:13px;color:#6B6B6B;text-decoration:none;min-height:44px}
+.na{color:#1A1A1A;font-weight:700}
+.dot{width:24px;height:24px;border-radius:7px;border:1.5px solid currentColor;box-sizing:border-box}
+.dot.f{background:#1A1A1A}
+.chev{color:#6B6B6B;flex-shrink:0}
+.sum{display:flex;flex-direction:column;border:1px solid #CFCFCF;border-radius:16px;text-decoration:none;color:#1A1A1A;overflow:hidden}
+.cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px 10px 4px;text-align:center}
+.c + .c{border-left:1px solid #E6E6E6}
+.v{font-size:18px;font-weight:700;line-height:24px}
+.v small{font-size:13px;font-weight:500;color:#5C5C5C}
+.k{font-size:13px;line-height:17px;color:#5C5C5C}
+.more{display:flex;align-items:center;justify-content:center;min-height:44px;border-top:1px solid #E6E6E6;font-size:13px;color:#333333}
+.p{font-size:16px;line-height:25px;color:#333333;margin:0}
+.card2{display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid #CFCFCF;border-radius:16px;background:#FFFFFF}
+.soft{display:flex;flex-direction:column;gap:8px;padding:16px;background:#F4F4F4;border:1px solid #DADADA;border-radius:16px}
+.warn{display:flex;flex-direction:column;gap:8px;padding:16px;background:#FFFFFF;border:2px solid #1A1A1A;border-radius:16px}
+.lab{font-size:13px;font-weight:600;color:#5C5C5C;margin-top:4px}
+.nd{background:#1A1A1A;color:#FFFFFF}
+.hr{height:1px;background:#E6E6E6}
+.sh{display:flex;flex-direction:column}
+.sh-books{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:180px}
+.sh-sp{width:28px;height:146px;box-sizing:border-box;border:1.5px solid #1A1A1A;border-radius:3px 3px 1px 1px;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 0;text-decoration:none;color:#1A1A1A;flex-shrink:0}
+.sh-sp.sh-d{background:#EBEBEB}
+.sh-n{font-size:13px;font-weight:700;line-height:16px}
+.sh-c{font-size:18px;font-weight:700;line-height:22px}
+.sh-m{font-size:13px;font-weight:700;line-height:16px;min-height:16px}
+.sh-cv{position:relative;width:116px;height:172px;box-sizing:border-box;margin:0 6px;padding:6px;border:2px solid #1A1A1A;border-radius:3px 8px 8px 3px;background:#FFFFFF;box-shadow:5px 6px 0 #CFCFCF;text-decoration:none;color:#1A1A1A;flex-shrink:0;display:flex}
+.sh-in{flex-grow:1;border:1px solid #1A1A1A;border-radius:2px 5px 5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 6px;text-align:center}
+.sh-rib{position:absolute;top:-2px;right:14px;width:12px;height:38px;background:#1A1A1A;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.sh-plank{height:8px;background:#EBEBEB;border-top:2px solid #1A1A1A;margin:0 -20px}
+.sh-cap{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+</style>
+</helmet>
+<div style="width: 390px; height: 1180px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #1A1A1A; font-family: 'IBM Plex Sans Thai', 'Noto Sans SC', sans-serif">
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 8px 20px">
+    <div class="zh" style="font-size: 24px; font-weight: 700">星航</div>
+    <div class="chip">อีก 15 วันถึงวันสอบ</div>
+  </div>
+  <div class="body">
+    <h1 class="h1">สวัสดี กลับมาแล้วนะ</h1>
+    <div class="warn">
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.01"></path></svg>อีก 15 วัน อาจเรียนไม่ครบ 300 คำ</div>
+      <div class="m" style="color: #333333">จะได้ประมาณ 260 จาก 300 คำก่อนสอบ</div>
+      <a class="btn2" href="Edit-Date.dc.html">เลื่อนวันสอบ</a>
+    </div>
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center"><div class="h2">แผนวันนี้</div><span class="chip">ประมาณ 20 นาที</span></div>
+      <div class="stp"><span class="n">1</span><span style="flex-grow: 1">ทวนคำ 12 คำ</span><span class="m">รวมฝึกหู 3 ข้อ</span></div>
+      <div class="stp"><span class="n">2</span><span style="flex-grow: 1">คำใหม่ 10 คำ</span></div>
+      <div class="stp"><span class="n">3</span><span style="flex-grow: 1">ซ่อมเสียง 2 กับ 3</span><span class="m">เมื่อวานพลาด 2 ข้อ</span></div>
+      <a class="btn" href="Review.dc.html">เริ่มวันนี้</a>
+    </div>
+    <a class="sum" href="Progress.dc.html" aria-label="ดูผลของฉัน">
+      <div class="cells">
+        <div class="c"><span class="v">110<small> / 300</small></span><span class="k">คำที่เรียนแล้ว</span></div>
+        <div class="c"><span class="v">1 วัน</span><span class="k">เรียนสัปดาห์นี้</span></div>
+        <div class="c"><span class="v">อาจไม่ทัน</span><span class="k">ทันวันสอบไหม</span></div>
+      </div>
+      <div class="more">ดูผลทั้งหมด ›</div>
+    </a>
+    <div class="sh">
+      <div class="sh-books"><a class="sh-sp sh-d" href="Foundation-Done.dc.html" aria-label="ปูพื้นฐานเสียง ผ่านแล้ว"><span class="sh-n">พ</span><span class="zh sh-c" lang="zh">音</span><span class="sh-m">✓</span></a><a class="sh-sp sh-d" href="Category.dc.html" aria-label="หมวด 1 ผ่านแล้ว"><span class="sh-n">1</span><span class="zh sh-c" lang="zh">你</span><span class="sh-m">✓</span></a><a class="sh-cv" href="Category-2.dc.html" aria-label="เปิดเล่ม หมวด 2"><span class="sh-in"><span style="font-size: 13px; font-weight: 600; color: #5C5C5C">หมวด 2</span><span class="zh" lang="zh" style="font-size: 52px; font-weight: 700; line-height: 60px">数</span><span style="font-size: 13px; font-weight: 600">40 / 51 คำ</span></span><span class="sh-rib" aria-hidden="true"></span></a><a class="sh-sp" href="Category.dc.html" aria-label="หมวด 3"><span class="sh-n">3</span><span class="zh sh-c" lang="zh">吃</span><span class="sh-m"></span></a><a class="sh-sp" href="Category.dc.html" aria-label="หมวด 4"><span class="sh-n">4</span><span class="zh sh-c" lang="zh">学</span><span class="sh-m"></span></a><a class="sh-sp" href="Category.dc.html" aria-label="หมวด 5"><span class="sh-n">5</span><span class="zh sh-c" lang="zh">行</span><span class="sh-m"></span></a></div>
+      <div class="sh-plank"></div>
+      <div class="sh-cap"><div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 16px; font-weight: 600; line-height: 23px">หมวด 2 · ตัวเลข เวลา &amp; วันที่</span><span class="m" style="font-size: 13px">เล่มที่อ่านอยู่ · แตะปกเพื่อเปิด</span></div><a href="Journey.dc.html" style="display: flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; white-space: nowrap">ดูทุกเล่ม ›</a></div>
+    </div>
+  </div>
+  <nav class="nav" aria-label="เมนูหลัก">
+    <a class="ni na" href="Home-Behind.dc.html"><span class="dot f"></span>วันนี้</a>
+    <a class="ni" href="Journey.dc.html"><span class="dot"></span>เส้นทาง</a>
+    <a class="ni" href="Cards.dc.html"><span class="dot"></span>บัตรคำ</a>
+    <a class="ni" href="Profile.dc.html"><span class="dot"></span>ฉัน</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

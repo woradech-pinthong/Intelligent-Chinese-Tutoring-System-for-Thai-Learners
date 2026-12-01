@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>หน้าวันนี้ เลยวันสอบแล้ว</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#333333}a:hover{color:#1A1A1A}
+.zh{font-family:'Noto Sans SC',sans-serif}
+.body{flex-grow:1;display:flex;flex-direction:column;gap:16px;padding:8px 20px 20px 20px}
+.h1{font-size:24px;font-weight:700;line-height:34px;margin:0}
+.h2{font-size:18px;font-weight:600;line-height:26px;margin:0}
+.p{font-size:16px;line-height:25px;color:#333333;margin:0}
+.m{font-size:14px;line-height:21px;color:#5C5C5C}
+.chip{font-size:13px;font-weight:600;padding:6px 12px;border:1px solid #BDBDBD;border-radius:999px;color:#333333}
+.card{display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid #CFCFCF;border-radius:16px}
+.soft{display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#F4F4F4;border:1px solid #DADADA;border-radius:16px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;box-sizing:border-box;border:0;border-radius:12px;background:#1A1A1A;color:#FFFFFF;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;box-sizing:border-box;background:#FFFFFF;border:1px solid #9E9E9E;border-radius:12px;color:#1A1A1A;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #DADADA;padding:6px 0 20px 0;background:#FFFFFF}
+.ni{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;font-size:13px;color:#6B6B6B;text-decoration:none;min-height:44px}
+.na{color:#1A1A1A;font-weight:700}
+.dot{width:24px;height:24px;border-radius:7px;border:1.5px solid currentColor;box-sizing:border-box}
+.dot.f{background:#1A1A1A}
+</style>
+</helmet>
+<div style="width: 390px; height: 900px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #1A1A1A; font-family: 'IBM Plex Sans Thai', 'Noto Sans SC', sans-serif">
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 8px 20px">
+    <div class="zh" style="font-size: 24px; font-weight: 700">星航</div>
+    <div class="chip">วันสอบผ่านไปแล้ว</div>
+  </div>
+  <div class="body">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 class="h1">สอบเป็นยังไงบ้าง</h1>
+      <p class="p">คำที่เรียนมายังอยู่ครบ</p>
+    </div>
+    <div class="soft">
+      <div style="font-size: 16px; font-weight: 600">ที่ผ่านมาคุณทำได้</div>
+      <div class="m">เรียนแล้ว 186 จาก 300 คำ · ผ่านควิซ 4 จาก 5 หมวด</div>
+    </div>
+    <div class="card">
+      <div class="h2">อยากทำอะไรต่อ</div>
+      <a class="btn" href="Edit-Date.dc.html">ตั้งวันสอบใหม่</a>
+      <a class="btn2" href="Home-NoDate.dc.html">เรียนต่อ ไม่ต้องมีวันสอบ</a>
+      <a class="btn2" href="Edit-Goal.dc.html">ตั้งเป้าระดับใหม่</a>
+    </div>
+  </div>
+  <nav class="nav" aria-label="เมนูหลัก">
+    <a class="ni na" href="Home.dc.html"><span class="dot f"></span>วันนี้</a>
+    <a class="ni" href="Journey.dc.html"><span class="dot"></span>เส้นทาง</a>
+    <a class="ni" href="Cards.dc.html"><span class="dot"></span>บัตรคำ</a>
+    <a class="ni" href="Profile.dc.html"><span class="dot"></span>ฉัน</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

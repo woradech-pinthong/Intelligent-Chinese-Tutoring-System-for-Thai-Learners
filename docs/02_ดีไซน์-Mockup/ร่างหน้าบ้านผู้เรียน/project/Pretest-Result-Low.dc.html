@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>แผนของคุณ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;family=Noto+Serif+SC:wght@500;700&amp;family=Noto+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3E2A1E}a:hover{color:#2E5E4E}
+.zh{font-family:'Noto Serif SC',serif}
+.hd{font-family:'Mitr',sans-serif}
+.py{font-family:'Noto Sans',sans-serif;font-weight:500}
+.t1{color:#B42318}.t2{color:#B54708}.t3{color:#175CD3}.t4{color:#6941C6}.t0{color:#7A6252}
+.m{font-size:14px;line-height:21px;color:#7A6252}
+.top{display:flex;align-items:center;gap:8px;padding:12px 16px 8px 8px}
+.ib{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;color:#3E2A1E;flex-shrink:0}
+.ib:hover{background:#F3E7D3}
+.pbar{display:block;height:10px;border-radius:5px;background:#F3E7D3;overflow:hidden;margin:0 20px}
+.pbar span{display:block;height:10px;border-radius:5px;background:#D9A441}
+.timer{font-family:'Mitr',sans-serif;font-size:14px;font-weight:500;padding:4px 12px;border-radius:999px;background:#F3E7D3;color:#3E2A1E}
+.body{flex-grow:1;display:flex;flex-direction:column;gap:16px;padding:12px 20px 20px 20px}
+.lab{font-size:13px;font-weight:600;line-height:20px;color:#7A6252;padding:0 6px}
+.sec{display:flex;flex-direction:column;gap:8px}
+.grp{display:flex;flex-direction:column;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:22px;overflow:hidden}
+.r{display:flex;align-items:center;gap:14px;min-height:58px;padding:10px 16px;box-sizing:border-box;text-decoration:none;color:#3E2A1E;font-size:15px;line-height:22px}
+.r + .r{border-top:1px dashed #E6D7BF}
+.r.now{background:#E3EEE8}
+.grow{flex-grow:1;min-width:0;display:flex;flex-direction:column}
+.r > .m{white-space:nowrap;flex-shrink:0}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.kv b{font-family:'Mitr',sans-serif;font-weight:500;text-align:right}
+.card{display:flex;flex-direction:column;gap:10px;padding:18px;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:22px;text-decoration:none;color:#3E2A1E}
+.card.go{background:#E3EEE8;border-color:#2E5E4E}
+.soft{display:flex;flex-direction:column;gap:2px;padding:14px 16px;background:#F6ECDA;border-radius:18px;font-size:15px;line-height:22px}
+.soft.go{background:#E3EEE8}
+.chip{align-self:flex-start;font-size:13px;font-weight:600;line-height:20px;padding:4px 12px;border-radius:999px;background:#F3E7D3;color:#6B5444}
+.tag{align-self:flex-start;font-size:13px;font-weight:600;line-height:18px;color:#2E5E4E;background:#E3EEE8;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tag.s{color:#6B5444;background:#F3E7D3}
+.n{width:30px;height:30px;border-radius:15px;background:#F3E7D3;color:#6B5444;display:flex;align-items:center;justify-content:center;font-family:'Mitr',sans-serif;font-size:14px;font-weight:500;flex-shrink:0}
+.n.ok{background:#2E5E4E;color:#FFF8EC}
+.ti{width:40px;height:40px;border-radius:12px;background:#F3E7D3;color:#2E5E4E;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mini{width:30px;height:40px;border-radius:3px 8px 8px 3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:inset 4px 0 0 rgba(62,42,30,.10);font-family:'Noto Serif SC',serif;font-size:17px;font-weight:700;color:#3E2A1E}
+.bar{display:block;height:10px;border-radius:5px;background:#F3E7D3;overflow:hidden}
+.bar span{display:block;height:10px;border-radius:5px;background:#D9A441}
+.bar.was span{background:#D9C6A8}
+.word{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:24px 16px;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:24px;box-shadow:0 4px 0 #E6D7BF;text-align:center}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:72px;box-sizing:border-box;padding:10px;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:18px;font-family:'Mitr',sans-serif;font-size:18px;font-weight:500;color:#3E2A1E;text-decoration:none;box-shadow:0 3px 0 #E6D7BF;text-align:center}
+.opt .k{position:absolute;top:8px;left:10px;font-family:'IBM Plex Sans Thai',sans-serif;font-size:13px;font-weight:600;color:#7A6252}
+.opt.sel{background:#E3EEE8;border:2px solid #2E5E4E;box-shadow:0 3px 0 #B9D3C6}
+.opt.okk{background:#E3EEE8;border:2px solid #2E5E4E;color:#2E5E4E}
+.opt.off{opacity:.5;box-shadow:none}
+.opt .mk{font-family:'IBM Plex Sans Thai',sans-serif;font-size:13px;font-weight:600}
+.idk{display:flex;align-items:center;justify-content:center;min-height:48px;border:1.5px dashed #D9C6A8;border-radius:16px;font-size:15px;font-weight:600;color:#6B5444;text-decoration:none}
+.aud{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 16px;background:#F6ECDA;border-radius:22px;text-align:center;text-decoration:none;color:#3E2A1E}
+.aud.row{flex-direction:row;padding:12px 16px;background:#FFFDF8;border:1.5px solid #E6D7BF;text-align:left}
+.play{width:72px;height:72px;border-radius:36px;border:0;background:#2E5E4E;color:#FFF8EC;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #1F4136;flex-shrink:0;padding:0;cursor:pointer}
+.play.s{width:48px;height:48px;border-radius:24px}
+.dots{display:flex;gap:6px}
+.dots i{display:block;width:28px;height:6px;border-radius:3px;background:#E6D7BF}
+.dots i.on{background:#D9A441}
+.seg{display:flex;padding:3px;background:#F3E7D3;border-radius:12px}
+.sg{display:flex;align-items:center;justify-content:center;min-width:48px;min-height:44px;border-radius:9px;font-size:14px;color:#6B5444}
+.sg.on{background:#FFFDF8;color:#3E2A1E;font-weight:600;box-shadow:0 1px 0 #E6D7BF}
+.halo{width:150px;height:150px;border-radius:75px;background:#F6ECDA;display:flex;align-items:center;justify-content:center;align-self:center;color:#2E5E4E;flex-shrink:0}
+.halo.s{width:120px;height:120px;border-radius:60px}
+.big{font-family:'Mitr',sans-serif;font-size:44px;font-weight:500;line-height:52px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{display:flex;flex-direction:column;gap:2px;padding:14px;background:#FFFDF8;border:1.5px solid #E6D7BF;border-radius:18px}
+.tile.go{background:#E3EEE8;border-color:#B9D3C6}
+.tile b{font-family:'Mitr',sans-serif;font-size:20px;font-weight:500;line-height:28px}
+.blk{display:flex;flex-wrap:wrap;gap:6px}
+.b{padding:8px 12px;border:1.5px solid #E6D7BF;border-radius:12px;background:#FFFDF8;font-size:17px}
+.b.hl{background:#2E5E4E;border-color:#2E5E4E;color:#FFF8EC;font-weight:600}
+.slot{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border:1.5px dashed #D9C6A8;border-radius:18px;background:#FFFDF8}
+.tok{display:flex;align-items:center;justify-content:center;min-width:56px;min-height:48px;padding:0 12px;border:1.5px solid #E6D7BF;border-radius:14px;background:#FFFDF8;font-family:'Noto Serif SC',serif;font-size:22px;box-shadow:0 3px 0 #E6D7BF}
+.tok.used{opacity:.35;box-shadow:none}
+.tok.in{background:#E3EEE8;border-color:#B9D3C6;box-shadow:none}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:110px;border:1.5px solid #E6D7BF;border-radius:18px;background:#F6ECDA;text-decoration:none;color:#7A6252;font-size:13px;box-shadow:0 3px 0 #E6D7BF}
+.pic.sel{border:2px solid #2E5E4E;background:#E3EEE8;color:#2E5E4E;font-weight:600}
+.gm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gc{display:flex;flex-direction:column;gap:10px}
+.c{display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px;border:1.5px solid #E6D7BF;border-radius:18px;background:#FFFDF8;font-size:16px;font-weight:600;box-shadow:0 3px 0 #E6D7BF;color:#2E5E4E}
+.c.t{color:#3E2A1E}
+.c.done{background:#F3E7D3;border-color:#F3E7D3;box-shadow:none;color:#7A6252}
+.c.sel{background:#E3EEE8;border:2px solid #2E5E4E}
+.rd{width:22px;height:22px;border-radius:11px;border:2px solid #A08670;box-sizing:border-box;flex-shrink:0}
+.on .rd{border:7px solid #2E5E4E}
+.txt{min-height:88px;padding:12px 16px;border:1.5px solid #E6D7BF;border-radius:18px;background:#FFFDF8;color:#7A6252;font-size:15px}
+.overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(62,42,30,.45)}
+.sheet{display:flex;flex-direction:column;gap:10px;padding:12px 20px 28px 20px;background:#FFFDF8;border-radius:26px 26px 0 0}
+.sheet.abs{position:absolute;left:0;right:0;bottom:0}
+.sheet.fb{background:#F6ECDA;border-top:1.5px solid #E6D7BF}
+.handle{align-self:center;width:40px;height:5px;border-radius:3px;background:#E6D7BF;margin-bottom:6px}
+.ghost{display:block;height:56px;border-radius:18px;background:#F3E7D3;opacity:.6}
+.spin{width:64px;height:64px;border-radius:32px;border:6px solid #F3E7D3;border-top-color:#D9A441;box-sizing:border-box;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin{animation:none}}
+.foot{display:flex;flex-direction:column;gap:12px;padding:14px 20px 28px 20px;background:#FFFDF8;border-top:1.5px solid #E6D7BF}
+.foot.rowf{flex-direction:row}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;width:100%;box-sizing:border-box;border:0;border-radius:16px;background:#2E5E4E;color:#FFF8EC;font-family:'Mitr',sans-serif;font-size:17px;font-weight:500;text-decoration:none;text-align:center;padding:0 12px;box-shadow:0 4px 0 #1F4136}
+.btn:hover{background:#356B5A;color:#FFFFFF}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;box-sizing:border-box;background:#FFFDF8;border:1.5px solid #D9C6A8;border-radius:16px;color:#3E2A1E;font-family:'Mitr',sans-serif;font-size:17px;font-weight:500;text-decoration:none;text-align:center;padding:0 12px;box-shadow:0 4px 0 #E6D7BF}
+.lk{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:15px;font-weight:600;color:#2E5E4E;text-decoration:none}
+h1,h2,.hd{text-wrap:balance}
+.m{text-wrap:pretty}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 1220px; box-sizing: border-box; display: flex; flex-direction: column; background: #FBF4E8; color: #3E2A1E; font-family: 'IBM Plex Sans Thai', 'Noto Sans', sans-serif">
+  <div class="body" style="padding-top: 24px">
+    <div style="display: flex; align-items: flex-end; gap: 8px">
+      <svg width="84" height="84" viewBox="0 0 100 100" aria-hidden="true" style="flex-shrink: 0"><polygon points="50,14 63.5,35.4 88,41.6 71.9,61.1 73.5,86.4 50,77 26.5,86.4 28.1,61.1 12,41.6 36.5,35.4" fill="#F2C46D" stroke="#3E2A1E" stroke-width="4" stroke-linejoin="round"></polygon><circle cx="43" cy="52" r="3.6" fill="#3E2A1E"></circle><circle cx="57" cy="52" r="3.6" fill="#3E2A1E"></circle><ellipse cx="36.5" cy="60" rx="4.2" ry="2.6" fill="#E8957A" opacity=".55"></ellipse><ellipse cx="63.5" cy="60" rx="4.2" ry="2.6" fill="#E8957A" opacity=".55"></ellipse><path d="M45.5 60.5q4.5 4.5 9 0" fill="none" stroke="#3E2A1E" stroke-width="3" stroke-linecap="round"></path></svg>
+      <div style="flex-grow: 1; padding: 14px 16px; background: #FFFDF8; border: 1.5px solid #E6D7BF; border-radius: 20px 20px 20px 6px; margin-bottom: 10px">
+        <h1 class="hd" style="margin: 0; font-size: 22px; font-weight: 500; line-height: 30px">แผนของคุณ</h1>
+        <span class="m">จัดจากข้อสอบก่อนเรียนที่เพิ่งทำ</span>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="lab">เส้นสตาร์ท</div>
+      <span class="m" style="padding: 0 6px; margin-top: -6px">หลังเรียนจะได้เห็นว่าไปได้ไกลแค่ไหน</span>
+    <div class="grp">
+      <div class="r" style="flex-direction: column; align-items: stretch; gap: 8px; padding: 14px 16px"><span class="kv"><span>ฟัง</span><b>50%</b></span><span class="bar"><span style="width: 50%"></span></span></div>
+      <div class="r" style="flex-direction: column; align-items: stretch; gap: 8px; padding: 14px 16px"><span class="kv"><span>อ่าน</span><b>60%</b></span><span class="bar"><span style="width: 60%"></span></span></div>
+    </div>
+      <span class="m" style="padding: 0 6px; font-size: 13px">ไม่มีเฉลยรายข้อ</span>
+    </div>
+    <div class="sec">
+      <div class="lab">จุดที่ควรเน้น</div>
+      <div class="grp">
+        <div class="r"><span class="grow"><span>วรรณยุกต์ เสียง <b class="t2">2</b> กับ <b class="t3">3</b></span></span><span class="m">พลาด 3 / 5 ข้อ</span></div>
+        <div class="r"><span class="grow">เสียงม้วนลิ้น</span><span class="m">พลาด 2 / 4 ข้อ</span></div>
+      </div>
+      <span class="m" style="padding: 0 6px; font-size: 13px">แผนแต่ละวันจะมีแบบฝึกซ่อมจุดนี้</span>
+    </div>
+    <div class="sec">
+      <div class="lab">หมวดที่จะเรียน</div>
+      <div class="grp">
+        <div class="r"><span class="mini" style="background: #E8D3A9" aria-hidden="true">你</span><span class="grow">หมวด 1 · ทักทาย &amp; คนรอบตัว</span><span class="m">ควรเรียน</span></div>
+        <div class="r"><span class="mini" style="background: #A9CFCB" aria-hidden="true">数</span><span class="grow">หมวด 2 · ตัวเลข เวลา &amp; วันที่</span><span class="m">ควรเรียน</span></div>
+        <div class="r"><span class="mini" style="background: #E3C4AE" aria-hidden="true">吃</span><span class="grow">หมวด 3 · กิน ดื่ม &amp; ซื้อของ</span><span class="m">ควรเรียน</span></div>
+        <div class="r"><span class="mini" style="background: #CFCB9A" aria-hidden="true">学</span><span class="grow">หมวด 4 · เรียน ทำงาน &amp; สื่อสาร</span><span class="m">ควรเรียน</span></div>
+        <div class="r"><span class="mini" style="background: #D6C8B6" aria-hidden="true">行</span><span class="grow">หมวด 5 · เดินทาง &amp; ชีวิตประจำวัน</span><span class="m">ควรเรียน</span></div>
+      </div>
+      <span class="m" style="padding: 0 6px; font-size: 13px">300 คำ · ประมาณ 30 วัน วันละ 10 คำ</span>
+    </div>
+    <div class="card go">
+      <div class="hd" style="font-size: 19px; font-weight: 500; line-height: 28px">แนะนำ: ปูพื้นฐานเสียงก่อน</div>
+      <span class="m">คะแนนฟัง 40–59% ฝึกแยกเสียงก่อนจะเรียนคำได้ง่ายขึ้น</span>
+      <a class="btn" href="Foundation-Start.dc.html" style="margin-top: 4px">เริ่มปูพื้นฐานเสียง</a>
+      <a class="btn2" href="Category-New.dc.html">ข้ามไปหมวด 1</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1220}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
