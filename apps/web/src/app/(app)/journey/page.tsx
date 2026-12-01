@@ -1,174 +1,135 @@
 "use client";
 
-// 🧭 เส้นทาง — ภาพรวมทั้งระบบในจอเดียว
-// นี่คือหน้าที่ตอบกรอบที่อาจารย์ขอ: Content × Skill × Assessment × Level เชื่อมกันยังไง
-//
-//   แบบทดสอบก่อนเรียน → พื้นฐานเสียง → 5 หมวด → ข้อสอบเสมือนจริง → ความพร้อมสอบ → HSK 2
-//
-// ทุกจุดใช้ <JourneyNode> ตัวเดียวกัน — เพิ่ม HSK 3–6 ทีหลังคือเพิ่มข้อมูล ไม่ใช่เพิ่มหน้า
-// สถานะ: ✓ ผ่านแล้ว · ⭐ กำลังอยู่ตรงนี้ · ○ ยังไม่ถึง (กดเข้าไปก่อนได้ ไม่ล็อก — PA-09) · 🔒 ยังไม่มีจริง
+// เส้นทาง — ตามร่างหน้าบ้านของตะวัน (จอ Journey · 1 ธ.ค. 2569)
+// เส้นเดียวจากบนลงล่าง: ข้อสอบก่อนเรียน → ปูพื้นฐานเสียง → หมวด 1–5 → ข้อสอบหลังเรียน → ข้อสอบ HSK
+// จุดที่ทำแล้วเป็นวงกลมติ๊กเขียว · จุดที่กำลังอยู่มีป้าย "ต่อที่นี่" · ข้ามไปหมวดอื่นได้ (PA-02)
+// ยังไม่ได้ทำ: ข้อสอบหลังเรียน (รอชุดข้อสอบก่อน/หลังเรียนตัวจริง — แสดงเงื่อนไขการเปิดตาม FE-15 ไว้ก่อน)
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useJourney } from "@/lib/journey";
-import { JourneyNode, type NodeStatus } from "@/components/JourneyNode";
-import { LevelCard } from "@/components/LevelCard";
-import { MascotSays } from "@/components/Mascot";
-import { Center } from "@/components/Feedback";
-import { Icon } from "@/components/Icon";
-import { getLevel } from "@/data/levels";
+import { loadPretest } from "@/data/mockData";
 import { QUIZ_TOTAL } from "@/lib/quiz";
-import { loadPretest, loadMockTest, overall } from "@/data/mockData";
+import { BOOKS } from "@/components/BookCover";
 
-export default function Journey() {
+type Stop = { key: string; href?: string; mini?: number; title: string; note: string; state: "done" | "now" | "todo" };
+
+const Doc = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="5" y="3.5" width="14" height="17" rx="2" />
+    <path d="M9 8h6M9 12h6M9 16h3" />
+  </svg>
+);
+
+export default function JourneyPage() {
   const j = useJourney();
-  const [pretestPct, setPretestPct] = useState<number | null>(null);
-  const [mockPct, setMockPct] = useState<number | null>(null);
-
-  // อ่านผลที่เก็บไว้ในเครื่อง — ทำใน microtask เพื่อไม่ setState ตรง ๆ ในตัว effect
+  const [pretestDone, setPretestDone] = useState<boolean | null>(null);
   useEffect(() => {
-    queueMicrotask(() => {
-      const pre = loadPretest();
-      if (pre) setPretestPct(overall(pre.skills));
-      const mt = loadMockTest();
-      if (mt) setMockPct(overall(mt.skills));
-    });
+    queueMicrotask(() => setPretestDone(loadPretest() !== null));
   }, []);
 
-  if (j.loading) return <Center>กำลังกางแผนที่การเดินทาง...</Center>;
-
-  const passedCount = j.islands.filter((i) => i.passed).length;
-  const allPassed = passedCount === j.islands.length && j.islands.length > 0;
-  const quizGot = j.islands.reduce((s, i) => s + (i.quizBest ?? 0), 0);
-  const quizFull = j.islands.length * QUIZ_TOTAL;
-
-  const pretestDone = pretestPct !== null;
-  const preStatus: NodeStatus = pretestDone ? "done" : "current";
+  const passed = j.islands.filter((i) => i.passed).length;
+  const stops: Stop[] = [
+    {
+      key: "pre",
+      href: "/pretest",
+      title: "ข้อสอบก่อนเรียน",
+      note: pretestDone ? "ทำแล้ว · ดูผลของคุณ" : "ยังไม่ได้ทำ · ใช้จัดแผนให้ตรงกับคุณ",
+      state: pretestDone ? "done" : "now",
+    },
+    { key: "found", href: "/foundation", mini: 0, title: "ปูพื้นฐานเสียง", note: "พินอิน วรรณยุกต์ ฝึกหูแยกเสียง · กลับไปฝึกได้ทุกเมื่อ", state: "todo" },
+    ...j.islands.map((b): Stop => {
+      const now = pretestDone !== false && b.status === "current";
+      return {
+        key: `c${b.cat.id}`,
+        href: `/learn/category?cat=${b.cat.id}`,
+        mini: b.cat.id,
+        title: `หมวด ${b.cat.id} · ${b.cat.name}`,
+        note: b.passed
+          ? `ผ่านควิซ ${b.quizBest} / ${QUIZ_TOTAL}`
+          : b.learned > 0
+            ? `${now ? "กำลังเรียน" : "อ่านค้างไว้"} · เรียนแล้ว ${b.learned} จาก ${b.total} คำ · ควิซเปิดแล้ว`
+            : `${b.total ? `${b.total} คำ` : "กำลังโหลด"} · เรียนได้เลย · ควิซเปิดหลังเรียนคำแรก`,
+        state: b.passed ? "done" : now ? "now" : "todo",
+      };
+    }),
+    { key: "post", title: "ข้อสอบหลังเรียน", note: "ยังล็อก · เปิดเมื่อผ่านควิซครบ 5 หมวด หรือครบ 10 วันนับจากข้อสอบก่อนเรียน", state: "todo" },
+    { key: "hsk", href: "/mock-test", title: "ข้อสอบ HSK 1", note: "เลือกทำได้ ไม่บังคับ", state: "todo" },
+  ];
 
   return (
-    <div className="flex flex-col gap-5 p-5">
-      <header>
-        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">เส้นทางเดินเรือของคุณ</h1>
-        <p className="mt-0.5 text-sm text-slate-500">
-          ผ่านมาแล้ว {passedCount} จาก {j.islands.length} หมวดของ HSK 1
-        </p>
-      </header>
+    <div className="flex flex-col gap-5 px-5 pb-6 pt-2">
+      <h1 className="font-[family-name:var(--font-display)] text-[26px] font-medium leading-9">เส้นทางของคุณ</h1>
+      <div className="flex flex-col gap-2 rounded-[22px] border-[1.5px] border-line bg-card px-4 py-3.5">
+        <div className="flex items-baseline justify-between gap-3 text-[15px] leading-[22px]">
+          <span>ผ่านควิซแล้ว</span>
+          <span className="font-[family-name:var(--font-display)] font-medium">
+            {passed} จาก {j.islands.length} หมวด
+          </span>
+        </div>
+        <span className="block h-2.5 overflow-hidden rounded-full bg-sand">
+          <span className="block h-2.5 rounded-full bg-honey" style={{ width: `${(passed / (j.islands.length || 1)) * 100}%` }} />
+        </span>
+        <span className="text-sm leading-[21px] text-ink-3">เรียงตามลำดับที่แนะนำ · ข้ามไปหมวดอื่นได้</span>
+      </div>
 
-      <MascotSays>ไม่ต้องรู้ว่าจะไปทางไหนก็ได้ — เดินตามดาวไปทีละจุดพอ ⭐</MascotSays>
-
-      <LevelCard
-        level={getLevel("hsk1")}
-        active
-        pct={j.levelPct}
-        caption={`เริ่มเรียนไปแล้ว ${j.learnedWords} จาก ${j.totalWords || "…"} คำ · คะแนนควิซเก็บ ${quizGot}/${quizFull}`}
-        footer={
-          j.current ? (
-            <Link
-              href={`/learn/category?cat=${j.current.cat.id}`}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 font-semibold text-ink shadow transition active:scale-[0.98]"
-            >
-              <Icon name="play" className="h-4 w-4 text-star-dark" fill="currentColor" strokeWidth={0} />
-              ไปต่อที่หมวด {j.current.cat.id}
-            </Link>
-          ) : undefined
-        }
-      />
-
-      <section>
-        <h2 className="mb-3 text-sm font-semibold text-slate-500">จุดแวะทั้งหมด</h2>
-
-        {/* ① วัดพื้นก่อนออกเดินทาง */}
-        <JourneyNode
-          status={preStatus}
-          icon="target"
-          title="แบบทดสอบก่อนเรียน"
-          subtitle={
-            pretestDone
-              ? "เก็บคะแนนฐานไว้แล้ว — ใช้เทียบตอนเรียนไปสักพักว่าดีขึ้นแค่ไหน"
-              : "ทำครั้งเดียวตอนเริ่ม เพื่อรู้ว่าตอนนี้พื้นอยู่ตรงไหน และควรเริ่มที่ใด"
-          }
-          href="/pretest"
-          badge={pretestDone ? `${pretestPct}%` : "เริ่มที่นี่"}
-          emphasis
-        />
-
-        {/* ② พื้นฐานเสียง — เป็น content หนึ่ง ไม่ใช่ระดับแยก */}
-        <JourneyNode
-          status="upcoming"
-          icon="speaker"
-          title="พื้นฐานเสียง"
-          subtitle="พินอิน · วรรณยุกต์ 4 เสียง · ฝึกหูแยกเสียง — พื้นดีอยู่แล้วข้ามได้เลย ไม่ล็อก"
-          href="/foundation"
-        />
-
-        {/* ③ ระดับ HSK 1 */}
-        <JourneyNode
-          status="current"
-          icon="star"
-          title="HSK 1 — 5 หมวด 300 คำ"
-          subtitle="หมวดเรียงตามสถานการณ์จริง ทักทายก่อน แล้วค่อยไปเรื่องที่ใช้บ่อยรองลงมา"
-          progress={{ value: j.learnedWords, max: j.totalWords || 1, text: `${j.levelPct}%` }}
-          emphasis
-        />
-
-        {j.islands.map((island) => (
-          <JourneyNode
-            key={island.cat.id}
-            status={island.status}
-            icon={island.cat.icon}
-            title={`หมวด ${island.cat.id} · ${island.cat.name}`}
-            subtitle={island.cat.desc}
-            href={`/learn/category?cat=${island.cat.id}`}
-            progress={
-              island.total > 0
-                ? { value: island.learned, max: island.total, text: `${island.learned}/${island.total} คำ` }
-                : undefined
-            }
-            badge={
-              island.passed
-                ? `ผ่าน ${island.quizBest}/${QUIZ_TOTAL}`
-                : island.quizBest !== null
-                  ? `ควิซ ${island.quizBest}/${QUIZ_TOTAL}`
-                  : island.status === "current"
-                    ? "อยู่ตรงนี้"
-                    : undefined
-            }
-          />
-        ))}
-
-        {/* ④ วัดภาพรวมข้ามทุกหมวด */}
-        <JourneyNode
-          status={mockPct !== null ? "done" : allPassed ? "current" : "upcoming"}
-          icon="flask"
-          title="ข้อสอบเสมือนจริง HSK 1"
-          subtitle="20 ข้อ 25 นาที ครอบทั้ง 5 หมวด — จับเวลาเหมือนสนามสอบ"
-          href="/mock-test"
-          badge={mockPct !== null ? `${mockPct}%` : undefined}
-        />
-
-        <JourneyNode
-          status={mockPct !== null ? "done" : "upcoming"}
-          icon="chart"
-          title="ความพร้อมสอบ HSK 1"
-          subtitle="คะแนนแยกรายทักษะ + เทียบกับตอนก่อนเรียน ว่าพัฒนาขึ้นเท่าไหร่"
-          href="/mock-test/result"
-          emphasis
-        />
-
-        {/* ⑤ ระดับถัดไป */}
-        <JourneyNode
-          status="locked"
-          icon="ship"
-          title="HSK 2 — เส้นทางถัดไป"
-          subtitle="ใช้หน้าจอและ component ชุดเดียวกับ HSK 1 · รอเนื้อหาและคลังคำ"
-          badge="เร็ว ๆ นี้"
-          last
-        />
-      </section>
-
-      <p className="pb-2 text-center text-[11px] leading-relaxed text-slate-400">
-        หมวดที่ยังไม่ถึงไม่ได้ล็อกไว้ — อยากข้ามไปดูก่อนก็กดเข้าไปได้เลย
-      </p>
+      <ol className="flex flex-col">
+        {stops.map((s, i) => {
+          const last = i === stops.length - 1;
+          const inner = (
+            <>
+              {s.mini !== undefined ? (
+                <span
+                  lang="zh"
+                  aria-hidden="true"
+                  className={`flex h-10 w-[30px] shrink-0 items-center justify-center rounded-[3px_8px_8px_3px] font-[family-name:var(--font-sc)] text-[17px] font-bold shadow-[inset_4px_0_0_rgba(62,42,30,.10)] ${BOOKS[s.mini].cover}`}
+                >
+                  {BOOKS[s.mini].hanzi}
+                </span>
+              ) : (
+                <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sand text-bamboo">
+                  <Doc />
+                </span>
+              )}
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-base font-semibold leading-6">{s.title}</span>
+                <span className="text-[13px] leading-[19px] text-ink-3">{s.note}</span>
+              </span>
+              {s.state === "now" && <span className="whitespace-nowrap rounded-full bg-bamboo-soft px-2.5 py-[3px] text-[13px] font-semibold leading-[18px] text-bamboo">ต่อที่นี่</span>}
+            </>
+          );
+          const box = `flex min-h-[68px] flex-1 items-center gap-3.5 rounded-[18px] border-[1.5px] px-3.5 py-2.5 ${s.state === "now" ? "border-bamboo bg-bamboo-soft/40" : "border-line bg-card"}`;
+          return (
+            <li key={s.key} className="flex gap-3">
+              <div className="flex w-8 shrink-0 flex-col items-center">
+                <span
+                  className={`mt-[18px] flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-[family-name:var(--font-display)] text-sm font-medium ${
+                    s.state === "todo" ? "bg-sand text-ink-2" : "bg-bamboo text-on-bamboo"
+                  }`}
+                >
+                  {s.state === "done" ? (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="ทำแล้ว">
+                      <path d="M5 12.5l4.5 4.5L19 7.5" />
+                    </svg>
+                  ) : (
+                    i + 1
+                  )}
+                </span>
+                {!last && <span aria-hidden="true" className={`w-0.5 flex-1 ${s.state === "done" ? "bg-bamboo" : "bg-line"}`} />}
+              </div>
+              <div className="flex flex-1 pb-3">
+                {s.href ? (
+                  <Link href={s.href} className={box}>
+                    {inner}
+                  </Link>
+                ) : (
+                  <div className={box}>{inner}</div>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }
