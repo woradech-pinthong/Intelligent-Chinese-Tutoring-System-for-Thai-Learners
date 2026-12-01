@@ -52,7 +52,7 @@ export function Logo({
     <span className={`flex items-center gap-2 ${className}`}>
       <LogoMark className={markClassName} animated={animated} />
       <span className="flex flex-col leading-none">
-        <span className="font-[family-name:var(--font-sc)] text-xl font-bold tracking-wide text-ocean-900">星航</span>
+        <span className="font-[family-name:var(--font-sc)] text-xl font-bold tracking-wide text-ink">星航</span>
         {showPinyin && <span className="mt-0.5 text-[10px] font-medium tracking-[0.14em] text-ocean-500">XĪNG HÁNG</span>}
       </span>
     </span>

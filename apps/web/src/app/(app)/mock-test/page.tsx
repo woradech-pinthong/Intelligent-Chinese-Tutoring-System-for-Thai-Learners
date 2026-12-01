@@ -88,7 +88,7 @@ function MockTestInner({ levelId }: { levelId: LevelId }) {
           <Link href="/journey" className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600">
             <Icon name="arrowLeft" className="h-3.5 w-3.5" /> เส้นทาง
           </Link>
-          <h1 className="mt-2 font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">
+          <h1 className="mt-2 font-[family-name:var(--font-display)] text-xl font-bold text-ink">
             ข้อสอบเสมือนจริง {level.name}
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">วัดภาพรวมข้ามทุกหมวด เหมือนลงสนามสอบจริง</p>
@@ -209,7 +209,7 @@ function MockTestInner({ levelId }: { levelId: LevelId }) {
             onClick={() => choose(i)}
             className={`rounded-2xl border px-4 py-4 text-left transition active:scale-[0.99] ${
               picked[qi] === i
-                ? "border-ocean-500 bg-ocean-50 text-ocean-900"
+                ? "border-ocean-500 bg-ocean-50 text-ink"
                 : "border-slate-200 bg-white text-slate-700 hover:border-ocean-300"
             }`}
           >

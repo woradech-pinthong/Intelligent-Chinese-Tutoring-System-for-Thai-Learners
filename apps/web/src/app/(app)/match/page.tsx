@@ -149,7 +149,7 @@ function MatchInner({ cat }: { cat: number | null }) {
           <Link href={backHref} className="mb-1 inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600">
             <Icon name="arrowLeft" className="h-3.5 w-3.5" /> กลับ
           </Link>
-          <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">
+          <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">
             เกมจับคู่{cat ? ` · ${catName(cat) ?? `หมวด ${cat}`}` : ""}
           </h1>
           <p className="mt-1 text-sm text-slate-400">เปิดการ์ดจับคู่ให้ครบ — ทวนคำที่เรียนแล้วแบบไม่รู้ตัวว่ากำลังทวน</p>
@@ -220,7 +220,7 @@ function MatchInner({ cat }: { cat: number | null }) {
     return (
       <div className="flex flex-col items-center gap-5 p-5">
         <Mascot className="mt-8 h-20 w-20" />
-        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">
+        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">
           {perfect ? "จับคู่ครบ ไม่พลาดเลย!" : "จับคู่ครบแล้ว!"}
         </h1>
         <div className="w-full rounded-3xl bg-gradient-to-br from-ocean-900 via-ocean-800 to-ocean-600 p-6 text-center text-white shadow-lg">

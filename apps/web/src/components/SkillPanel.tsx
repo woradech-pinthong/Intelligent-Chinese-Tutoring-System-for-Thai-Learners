@@ -30,11 +30,11 @@ export function SkillBars({
           <div key={s.id}>
             <div className="mb-1 flex items-center gap-2 text-xs">
               <Icon name={s.icon} className={`h-3.5 w-3.5 ${isWeak ? "text-star-dark" : "text-ocean-500"}`} />
-              <span className={`flex-1 ${isWeak ? "font-semibold text-ocean-900" : "text-slate-600"}`}>{s.label}</span>
+              <span className={`flex-1 ${isWeak ? "font-semibold text-ink" : "text-slate-600"}`}>{s.label}</span>
               {isWeak && (
                 <span className="rounded bg-star-soft px-1.5 py-0.5 text-[10px] font-bold text-star-ink">ควรฝึกเพิ่ม</span>
               )}
-              <span className="tabular-nums font-semibold text-ocean-900">{pct}%</span>
+              <span className="tabular-nums font-semibold text-ink">{pct}%</span>
             </div>
             <ProgressBar value={pct} size={size === "sm" ? "sm" : "md"} tone={TONE(pct)} label={`ความแม่นยำ${s.label}`} />
           </div>
@@ -53,12 +53,12 @@ export function SkillVerdict({ scores, actionHref }: { scores: SkillScores; acti
       <div className="grid grid-cols-2 gap-2.5">
         <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3">
           <div className="text-[11px] font-semibold text-correct">จุดแข็ง</div>
-          <div className="mt-0.5 font-semibold text-ocean-900">{skillLabel(best)}</div>
+          <div className="mt-0.5 font-semibold text-ink">{skillLabel(best)}</div>
           <div className="text-xs tabular-nums text-slate-500">{scores[best]}%</div>
         </div>
         <div className="rounded-xl border border-star/40 bg-star-soft p-3">
           <div className="text-[11px] font-semibold text-star-ink">จุดที่ควรฝึก</div>
-          <div className="mt-0.5 font-semibold text-ocean-900">{skillLabel(weak)}</div>
+          <div className="mt-0.5 font-semibold text-ink">{skillLabel(weak)}</div>
           <div className="text-xs tabular-nums text-slate-500">{scores[weak]}%</div>
         </div>
       </div>
@@ -101,7 +101,7 @@ export function SkillDelta({ before, after }: { before: SkillScores; after: Skil
               {s.label}
             </span>
             <span className="w-11 text-right text-sm tabular-nums text-slate-400">{b}%</span>
-            <span className="w-11 text-right text-sm font-semibold tabular-nums text-ocean-900">{a}%</span>
+            <span className="w-11 text-right text-sm font-semibold tabular-nums text-ink">{a}%</span>
             <span
               className={`w-12 text-right text-sm font-bold tabular-nums ${
                 d > 0 ? "text-correct" : d < 0 ? "text-coral" : "text-slate-400"

@@ -79,7 +79,7 @@ export default function PreTest() {
       <div className="flex flex-col gap-5 p-5">
         <header className="pt-2 text-center">
           <Mascot className="mx-auto h-16 w-16" />
-          <h1 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold text-ocean-900">ก่อนออกเดินทาง</h1>
+          <h1 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold text-ink">ก่อนออกเดินทาง</h1>
           <p className="mt-1 text-sm leading-relaxed text-slate-500">
             มาดูกันว่าตอนนี้คุณมีพื้นฐานภาษาจีนแค่ไหน
           </p>
@@ -128,7 +128,7 @@ export default function PreTest() {
     return (
       <div className="flex flex-col gap-5 p-5">
         <header className="pt-1 text-center">
-          <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">ผลการประเมินของคุณ</h1>
+          <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">ผลการประเมินของคุณ</h1>
           <p className="mt-0.5 text-sm text-slate-500">ตอบถูก {result.correct} จาก {result.total} ข้อ</p>
         </header>
 
@@ -230,7 +230,7 @@ export default function PreTest() {
             onClick={() => choose(i)}
             className={`rounded-2xl border px-4 py-4 text-left transition active:scale-[0.99] ${
               picked[qi] === i
-                ? "border-ocean-500 bg-ocean-50 text-ocean-900"
+                ? "border-ocean-500 bg-ocean-50 text-ink"
                 : "border-slate-200 bg-white text-slate-700 hover:border-ocean-300"
             }`}
           >
@@ -252,7 +252,7 @@ function Fact({ icon, value, unit, label }: { icon: "target" | "clock"; value: s
   return (
     <div className="rounded-2xl border border-slate-100 bg-white p-4 text-center">
       <Icon name={icon} className="mx-auto h-5 w-5 text-ocean-500" />
-      <div className="mt-1.5 font-[family-name:var(--font-display)] text-xl font-bold leading-none text-ocean-900">
+      <div className="mt-1.5 font-[family-name:var(--font-display)] text-xl font-bold leading-none text-ink">
         {value}
         <span className="ml-1 text-xs font-normal text-slate-400">{unit}</span>
       </div>

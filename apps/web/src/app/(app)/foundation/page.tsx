@@ -61,7 +61,7 @@ export default function Foundation() {
             <Icon name="speaker" className="h-6 w-6" />
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="font-[family-name:var(--font-display)] text-lg font-bold text-ocean-900">พื้นฐานเสียง</h1>
+            <h1 className="font-[family-name:var(--font-display)] text-lg font-bold text-ink">พื้นฐานเสียง</h1>
             <p className="text-xs text-slate-500">พินอิน · วรรณยุกต์ · ฝึกหูแยกเสียง</p>
           </div>
         </div>

@@ -361,7 +361,7 @@ function Summary({ correct, total, onAgain }: { correct: number; total: number; 
           <Icon name="target" className="h-10 w-10" />
         </div>
       )}
-      <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">{pass ? "เยี่ยมมาก!" : "สู้ ๆ ทวนอีกนิด!"}</h1>
+      <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">{pass ? "เยี่ยมมาก!" : "สู้ ๆ ทวนอีกนิด!"}</h1>
       <div className="relative w-full overflow-hidden rounded-3xl bg-gradient-to-br from-ocean-900 via-ocean-800 to-ocean-600 p-6 text-center text-white shadow-lg shadow-ocean-900/20">
         <span aria-hidden="true" className="absolute left-7 top-5 h-1 w-1 rounded-full bg-white/50" />
         <span aria-hidden="true" className="absolute right-10 top-7 h-1.5 w-1.5 rounded-full bg-white/40" />

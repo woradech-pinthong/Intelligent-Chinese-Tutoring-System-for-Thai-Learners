@@ -234,7 +234,7 @@ export default function SentenceOrder({ onExit }: { onExit: () => void }) {
             <Icon name="target" className="h-10 w-10" />
           </div>
         )}
-        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">{pass ? "เยี่ยมมาก!" : "ฝึกอีกนิด!"}</h1>
+        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">{pass ? "เยี่ยมมาก!" : "ฝึกอีกนิด!"}</h1>
         <div className="w-full rounded-3xl bg-gradient-to-br from-ocean-900 via-ocean-800 to-ocean-600 p-6 text-center text-white shadow-lg shadow-ocean-900/20">
           <div className="font-[family-name:var(--font-display)] text-5xl font-extrabold">
             {correctCount}
@@ -293,7 +293,7 @@ export default function SentenceOrder({ onExit }: { onExit: () => void }) {
           const cls = checked
             ? isCorrect
               ? "border-emerald-400 bg-emerald-50 text-emerald-800"
-              : "border-coral/40 bg-coral-soft text-ocean-900"
+              : "border-coral/40 bg-coral-soft text-ink"
             : "border-ocean-100 bg-white text-slate-800";
           return (
             <Fragment key={tile.key}>
@@ -351,7 +351,7 @@ export default function SentenceOrder({ onExit }: { onExit: () => void }) {
       {/* เฉลยหลังตรวจ */}
       {checked && (
         <div className={`rounded-2xl p-4 ${isCorrect ? "bg-emerald-50" : "border border-coral/25 bg-coral-soft"}`}>
-          <div className={`flex items-center gap-1.5 text-sm font-semibold ${isCorrect ? "text-correct" : "text-ocean-900"}`}>
+          <div className={`flex items-center gap-1.5 text-sm font-semibold ${isCorrect ? "text-correct" : "text-ink"}`}>
             <Icon name={isCorrect ? "check" : "x"} className={`h-4 w-4 ${isCorrect ? "" : "text-coral"}`} strokeWidth={2.4} />
             {isCorrect ? "ถูกต้อง!" : "ลองอีกครั้งนะ — ที่ถูกคือ:"}
           </div>

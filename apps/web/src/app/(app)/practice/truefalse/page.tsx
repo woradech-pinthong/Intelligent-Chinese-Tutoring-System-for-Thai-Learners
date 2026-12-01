@@ -146,7 +146,7 @@ export default function TrueFalsePractice() {
             <Icon name="target" className="h-10 w-10" />
           </div>
         )}
-        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">
+        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">
           {pass ? "อ่านแม่นมาก!" : "สู้ ๆ ทวนอีกนิด!"}
         </h1>
         <div className="w-full rounded-3xl bg-gradient-to-br from-ocean-900 via-ocean-800 to-ocean-600 p-6 text-center text-white shadow-lg shadow-ocean-900/20">
@@ -205,7 +205,7 @@ export default function TrueFalsePractice() {
         <div className="font-[family-name:var(--font-sc)] text-7xl font-bold text-slate-900">{q.word.hanzi}</div>
         <Pinyin text={q.word.pinyin} hideable={!answered} className="mt-3 text-2xl font-medium" />
         <div className="mt-5 text-xs text-slate-400">แปลว่า</div>
-        <div className="mt-1 rounded-2xl bg-ocean-50 px-4 py-2 text-xl font-semibold text-ocean-900">“{q.shown.meaning_th}”</div>
+        <div className="mt-1 rounded-2xl bg-ocean-50 px-4 py-2 text-xl font-semibold text-ink">“{q.shown.meaning_th}”</div>
         {!answered && <div className="mt-4 text-sm text-slate-500">ถูกต้องไหม?</div>}
       </div>
 
@@ -215,7 +215,7 @@ export default function TrueFalsePractice() {
           let cls = "border-slate-200 bg-white text-slate-700 hover:border-ocean-300";
           if (answered) {
             if (v === isTrue) cls = "border-correct bg-emerald-50 text-emerald-800";
-            else if (v === picked) cls = "border-coral/50 bg-coral-soft text-ocean-900";
+            else if (v === picked) cls = "border-coral/50 bg-coral-soft text-ink";
             else cls = "border-slate-100 bg-slate-50 text-slate-400";
           }
           return (

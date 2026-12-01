@@ -48,7 +48,7 @@ export default function Journey() {
   return (
     <div className="flex flex-col gap-5 p-5">
       <header>
-        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">เส้นทางเดินเรือของคุณ</h1>
+        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">เส้นทางเดินเรือของคุณ</h1>
         <p className="mt-0.5 text-sm text-slate-500">
           ผ่านมาแล้ว {passedCount} จาก {j.islands.length} หมวดของ HSK 1
         </p>
@@ -65,7 +65,7 @@ export default function Journey() {
           j.current ? (
             <Link
               href={`/learn/category?cat=${j.current.cat.id}`}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 font-semibold text-ocean-900 shadow transition active:scale-[0.98]"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 font-semibold text-ink shadow transition active:scale-[0.98]"
             >
               <Icon name="play" className="h-4 w-4 text-star-dark" fill="currentColor" strokeWidth={0} />
               ไปต่อที่หมวด {j.current.cat.id}

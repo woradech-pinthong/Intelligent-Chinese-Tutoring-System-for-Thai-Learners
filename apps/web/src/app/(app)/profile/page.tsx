@@ -31,7 +31,7 @@ export default function Profile() {
             strokeWidth={0}
           />
         </div>
-        <div className="font-[family-name:var(--font-display)] text-lg font-bold text-ocean-900">
+        <div className="font-[family-name:var(--font-display)] text-lg font-bold text-ink">
           นักเดินทาง {getLevel("hsk1").name}
         </div>
         <div className="text-sm text-slate-500">เป้าหมาย: สอบผ่าน HSK 1 (120/200)</div>
@@ -41,7 +41,7 @@ export default function Profile() {
       <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
         <div className="flex items-baseline justify-between">
           <span className="text-sm font-medium text-slate-600">ความคืบหน้า HSK 1</span>
-          <span className="font-[family-name:var(--font-display)] text-lg font-bold tabular-nums text-ocean-900">{j.levelPct}%</span>
+          <span className="font-[family-name:var(--font-display)] text-lg font-bold tabular-nums text-ink">{j.levelPct}%</span>
         </div>
         <ProgressBar className="mt-2" size="lg" value={j.learnedWords} max={j.totalWords || 1} label="ความคืบหน้า HSK 1" />
         <div className="mt-3 grid grid-cols-3 gap-2">
@@ -87,7 +87,7 @@ export default function Profile() {
         <div className="mb-2 flex items-center gap-2.5">
           <LogoMark className="h-10 w-10" />
           <div className="leading-tight">
-            <div className="font-[family-name:var(--font-sc)] text-lg font-bold text-ocean-900">星航</div>
+            <div className="font-[family-name:var(--font-sc)] text-lg font-bold text-ink">星航</div>
             <div className="text-[10px] font-medium tracking-[0.14em] text-ocean-500">XĪNG HÁNG</div>
           </div>
         </div>
@@ -132,7 +132,7 @@ function Stat({
   return (
     <div className="rounded-xl bg-slate-50 p-2.5 text-center">
       <Icon name={icon} className={`mx-auto h-4 w-4 ${cls}`} />
-      <div className="mt-1 font-[family-name:var(--font-display)] text-lg font-bold leading-none text-ocean-900">
+      <div className="mt-1 font-[family-name:var(--font-display)] text-lg font-bold leading-none text-ink">
         {value}
         {unit && <span className="ml-0.5 text-[11px] font-normal text-slate-400">{unit}</span>}
       </div>

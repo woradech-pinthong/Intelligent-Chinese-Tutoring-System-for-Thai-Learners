@@ -186,7 +186,7 @@ function QuizInner({ cat }: { cat: number | null }) {
         </div>
         <div className="rounded-3xl border border-slate-100 bg-white p-6 text-center shadow-sm">
           <Mascot className="mx-auto h-16 w-16" />
-          <div className="mt-3 font-semibold text-ocean-900">ควิซหมวดนี้ยังไม่เปิด</div>
+          <div className="mt-3 font-semibold text-ink">ควิซหมวดนี้ยังไม่เปิด</div>
           <p className="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-slate-500">
             ผ่านควิซหมวด {prev ? `${prev.id} ${prev.name}` : "ก่อนหน้า"} ให้ได้ {QUIZ_PASS}/{QUIZ_TOTAL} ก่อน
             แล้วควิซหมวดนี้จะเปิดให้เอง — ส่วน<span className="font-medium text-slate-600">การเรียนและฝึกหมวดนี้ทำได้ตามปกติเลย</span>
@@ -293,7 +293,7 @@ function QuizInner({ cat }: { cat: number | null }) {
               <Icon name="target" className="h-10 w-10" />
             </div>
           )}
-          <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">
+          <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">
             {pass ? `ผ่านหมวด ${meta.name} แล้ว!` : "ยังไม่ผ่าน — อีกนิดเดียว!"}
           </h1>
           <div className="w-full rounded-3xl bg-gradient-to-br from-ocean-900 via-ocean-700 to-ocean-500 p-6 text-center text-white shadow-lg">

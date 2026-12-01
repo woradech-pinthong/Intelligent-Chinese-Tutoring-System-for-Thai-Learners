@@ -62,7 +62,7 @@ function CategoryMenuInner({ cat }: { cat: number | null }) {
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-ocean-500">เรื่องที่เรียน</div>
-            <h1 className="font-[family-name:var(--font-display)] text-lg font-bold text-ocean-900">
+            <h1 className="font-[family-name:var(--font-display)] text-lg font-bold text-ink">
               หมวด {meta.id} · {meta.name}
             </h1>
             <p className="text-xs text-slate-500">{meta.desc}</p>
@@ -80,7 +80,7 @@ function CategoryMenuInner({ cat }: { cat: number | null }) {
           <h2 className="text-sm font-semibold text-slate-600">ทักษะในหมวดนี้</h2>
           {contentSkills && (
             <span className="text-xs text-slate-400">
-              รวม <span className="font-bold tabular-nums text-ocean-900">{overall(contentSkills)}%</span>
+              รวม <span className="font-bold tabular-nums text-ink">{overall(contentSkills)}%</span>
             </span>
           )}
         </div>
@@ -199,7 +199,7 @@ function ActivityCard({
         <div className="flex items-center gap-2 font-medium text-slate-700">
           {title}
           {badge && (
-            <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${badgeTone === "correct" ? "bg-correct text-white" : "bg-star text-ocean-900"}`}>
+            <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${badgeTone === "correct" ? "bg-correct text-white" : "bg-star text-ink"}`}>
               {badge}
             </span>
           )}

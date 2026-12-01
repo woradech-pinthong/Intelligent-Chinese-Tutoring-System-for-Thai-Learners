@@ -88,7 +88,7 @@ export default function Progress() {
   return (
     <div className="flex flex-col gap-5 p-5">
       <header>
-        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">ผลการเดินทาง</h1>
+        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">ผลการเดินทาง</h1>
         <p className="mt-0.5 text-sm text-slate-500">ความคืบหน้าและสถิติการฝึกของคุณ</p>
       </header>
 
@@ -250,7 +250,7 @@ export default function Progress() {
             <>
               <div className="flex items-baseline justify-between">
                 <span className="text-xs text-slate-500">จดไว้ทั้งหมด</span>
-                <span className="font-[family-name:var(--font-display)] text-2xl font-bold tabular-nums text-ocean-900">
+                <span className="font-[family-name:var(--font-display)] text-2xl font-bold tabular-nums text-ink">
                   {box.total}
                   <span className="ml-1 text-xs font-normal text-slate-400">คำตอบ</span>
                 </span>

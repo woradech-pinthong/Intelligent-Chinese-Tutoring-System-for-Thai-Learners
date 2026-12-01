@@ -77,7 +77,7 @@ export default function Review() {
     return (
       <div className="flex flex-col items-center gap-5 p-5">
         <Mascot className="mt-10 h-20 w-20" />
-        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">ดาวทุกดวงยังสว่างอยู่</h1>
+        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">ดาวทุกดวงยังสว่างอยู่</h1>
         <p className="text-center text-sm text-slate-500">
           ยังไม่มีคำที่ถึงกำหนดทวน กลับมาใหม่พรุ่งนี้ หรือไปเรียนคำใหม่ก่อนก็ได้
         </p>
@@ -93,7 +93,7 @@ export default function Review() {
     return (
       <div className="flex flex-col gap-5 p-5">
         <header className="text-center">
-          <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">ดาวที่กำลังจาง</h1>
+          <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">ดาวที่กำลังจาง</h1>
           <p className="mt-1 text-sm leading-relaxed text-slate-500">
             คำเหล่านี้เริ่มจำได้ไม่แม่น ลองทบทวนอีกครั้งก่อนเดินทางต่อ
           </p>
@@ -136,7 +136,7 @@ export default function Review() {
     return (
       <div className="flex flex-col items-center gap-5 p-5">
         <Mascot className="mt-10 h-20 w-20" />
-        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">ทวนจบรอบแล้ว!</h1>
+        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">ทวนจบรอบแล้ว!</h1>
         <p className="text-center text-sm text-slate-500">ทวนไป {reviewed} คำ · ดาวกลับมาสว่างอีกครั้งแล้ว</p>
         <Link
           href="/"

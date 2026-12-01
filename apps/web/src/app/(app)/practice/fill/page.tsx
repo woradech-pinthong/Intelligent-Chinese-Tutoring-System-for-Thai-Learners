@@ -163,7 +163,7 @@ function FillRound({ onRestart }: { onRestart: () => void }) {
             <Icon name="target" className="h-10 w-10" />
           </div>
         )}
-        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ocean-900">
+        <h1 className="font-[family-name:var(--font-display)] text-xl font-bold text-ink">
           {pass ? "เยี่ยมมาก!" : "สู้ ๆ ทวนอีกนิด!"}
         </h1>
         <div className="w-full rounded-3xl bg-gradient-to-br from-ocean-900 via-ocean-800 to-ocean-600 p-6 text-center text-white shadow-lg shadow-ocean-900/20">
@@ -250,7 +250,7 @@ function FillRound({ onRestart }: { onRestart: () => void }) {
           let cls = "border-slate-200 bg-white text-slate-800 hover:border-ocean-300";
           if (answered) {
             if (isAnswer) cls = "border-correct bg-emerald-50 text-emerald-800";
-            else if (isPicked) cls = "border-coral/50 bg-coral-soft text-ocean-900";
+            else if (isPicked) cls = "border-coral/50 bg-coral-soft text-ink";
             else cls = "border-slate-100 bg-slate-50 text-slate-400";
           }
           return (
