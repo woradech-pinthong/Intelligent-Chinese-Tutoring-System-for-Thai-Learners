@@ -55,12 +55,12 @@ export default function HelpPage() {
           <div className="px-1.5 text-[13px] font-semibold leading-5 text-ink-3">เครดิตเสียง</div>
           <div className="flex flex-col gap-1 rounded-[18px] bg-sand-soft px-4 py-3.5 text-sm leading-[21px] text-ink-3">
             <span>
-              เสียงอ่านคำบางคำเป็นเสียงคนจริง อัดโดย Yue Tan (มหาวิทยาลัย Caen พ.ศ. 2552) เผยแพร่ภายใต้สัญญาอนุญาต Creative Commons แสดงที่มา-อนุญาตแบบเดียวกัน 3.0 (CC BY-SA 3.0) ปรับความดังให้เท่ากับเสียงอื่นในแอป
+              เสียงอ่านคำส่วนใหญ่เป็นเสียงคนจริง อัดโดย Yue Tan (มหาวิทยาลัย Caen พ.ศ. 2552) เผยแพร่ภายใต้สัญญาอนุญาต Creative Commons แสดงที่มา-อนุญาตแบบเดียวกัน 3.0 (CC BY-SA 3.0) ปรับความดังให้เท่ากับเสียงอื่นในแอป
             </span>
             <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noreferrer" className="self-start font-semibold text-bamboo underline underline-offset-4">
               ดูชุดเสียงต้นฉบับ
             </a>
-            <span>เสียงคำและประโยคที่เหลือเป็นเสียงสังเคราะห์</span>
+            <span>เสียงประโยค และเสียงคำที่ชุดนี้ไม่มี เป็นเสียงสังเคราะห์</span>
           </div>
         </section>
       </div>
