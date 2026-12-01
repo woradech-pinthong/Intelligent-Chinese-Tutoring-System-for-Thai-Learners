@@ -1,227 +1,261 @@
 "use client";
 
-// เมนูในหมวด — ชั้น "เลือกทักษะ" ตามกฎ PA-10: เลือกหมวด → เลือกกิจกรรม → ค่อยเข้าฝึก
-// ลำดับแนะนำ: บัตรคำ → ฟัง → อ่าน → เขียน ("หูมาก่อนตา") แต่กดข้ามได้ทุกปุ่ม ไม่ล็อก
+// หน้าหมวด = หน้าปกเล่ม + สารบัญ — ตามร่างหน้าบ้านของตะวัน (จอ Category-New · Category · Category-2 · Category-3 · 1 ธ.ค. 2569)
+// ทุกเล่มใช้โครงเดียวกัน (กติกาจัดจอข้อ 8): ปก + ชื่อ + ความคืบหน้า → แถบ "วันนี้" → สารบัญ 3 บรรทัด → ปุ่มหลักปุ่มเดียวล่างจอ
+// สิ่งที่ยังเปิดไม่ได้ต้องบอกเหตุผล (กติกาจัดจอข้อ 7) — ไม่มีปุ่มที่กดแล้วเงียบ
+//
+// กติกาที่ใช้ตอนนี้:
+//   · ฝึก เปิดหลังเรียนคำแรกของหมวด (สมุดกฎ FE-04)
+//   · ควิซท้ายหมวด เปิดเมื่อเรียนคำแรกแล้ว และผ่านควิซหมวดก่อนหน้า (QZ-12 ยังมีผลอยู่ — FE-04 ↔ QZ-12 รอบอลเคาะ)
+//   · เล่มที่กำลังอ่าน = หมวดแรกที่ยังไม่ผ่านควิซ · ยังไม่มีระบบที่คั่นหนังสือ (FE-23–28) จึงยังเรียนเล่มอื่นได้ตรง ๆ โดยไม่ต้องย้ายที่คั่น
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
-import { Icon, type IconName } from "@/components/Icon";
+import { useJourney } from "@/lib/journey";
 import { CATEGORIES } from "@/data/categories";
-import { loadCards } from "@/lib/fsrs";
-import { bestScore, catSkillScores, quizUnlocked, QUIZ_PASS } from "@/lib/quiz";
+import { QUIZ_PASS, QUIZ_TOTAL, quizUnlocked } from "@/lib/quiz";
+import { WORDS_PER_DAY, learnedTodayCount } from "@/lib/daily";
 import { Center } from "@/components/Feedback";
-import { ProgressBar } from "@/components/ProgressBar";
-import { SkillBars } from "@/components/SkillPanel";
-import { overall } from "@/data/mockData";
-import { practiceMenu, groupMenuHref } from "@/lib/practice-menu";
+import { BookCover } from "@/components/BookCover";
+import { ArrowRightIcon, ChevronIcon, FootBar, LockIcon, TopBar } from "@/components/Screen";
 
-function CategoryMenuInner({ cat }: { cat: number | null }) {
-  const [ids, setIds] = useState<number[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [started, setStarted] = useState<Set<number>>(new Set());
-  const [quizBest, setQuizBest] = useState<number | null>(null);
-  const [quizLocked, setQuizLocked] = useState(false);
+const ICON = {
+  words: (
+    <>
+      <rect x="8" y="3.5" width="12" height="16" rx="2" />
+      <path d="M5 7v11.5A2 2 0 0 0 7 20.5h9" />
+    </>
+  ),
+  practice: <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />,
+  quiz: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="4.5" />
+      <circle cx="12" cy="12" r="0.8" />
+    </>
+  ),
+};
+
+function CategoryInner({ cat }: { cat: number | null }) {
+  const j = useJourney();
+  const [todayCount, setTodayCount] = useState(0);
+  const [prevQuizPassed, setPrevQuizPassed] = useState(true);
 
   useEffect(() => {
-    // อ่านของในเครื่องก่อน await จึงขึ้นจอทันที (อยู่ใน async function เพื่อไม่ setState ตรง ๆ ในตัว effect)
-    (async () => {
-      setStarted(new Set(Object.keys(loadCards()).map(Number)));
-      if (!cat) { setLoading(false); return; }
-      setQuizBest(bestScore(cat));
-      setQuizLocked(!quizUnlocked(cat));
-      const { data } = await supabase.from("words").select("id").eq("hsk_level", 1).eq("category", cat);
-      setIds((data ?? []).map((r) => r.id));
-      setLoading(false);
-    })();
+    queueMicrotask(() => {
+      setTodayCount(learnedTodayCount());
+      if (cat) setPrevQuizPassed(quizUnlocked(cat));
+    });
   }, [cat]);
 
   const meta = CATEGORIES.find((c) => c.id === cat);
-  const learned = useMemo(() => ids.filter((id) => started.has(id)).length, [ids, started]);
-  // คะแนนรายทักษะจริงจาก log ควิซท้ายหมวด (ยังไม่เคยสอบ = null → โชว์ข้อความชวน ไม่เดาตัวเลข)
-  // ความแม่นเชิงโมเดลของจริงรอ BKT โมดูล 8 — ตอนนี้ใช้ % ตอบถูกสะสมไปก่อน
-  const contentSkills = useMemo(
-    () => (cat ? catSkillScores(cat, ids.length ? (learned / ids.length) * 100 : 0) : null),
-    [cat, ids.length, learned]
-  );
+  if (!cat || !meta) {
+    return (
+      <Center>
+        ไม่พบหมวดนี้ —{" "}
+        <Link href="/" className="ml-1 font-semibold text-bamboo underline">
+          กลับหน้าวันนี้
+        </Link>
+      </Center>
+    );
+  }
+  if (j.loading) return <Center>กำลังเปิดเล่ม...</Center>;
 
-  if (loading) return <Center>กำลังโหลด...</Center>;
-  if (!cat || !meta) return <Center>ไม่พบหมวดนี้ — <Link href="/" className="ml-1 text-ocean-500 underline">กลับไปเลือกหมวด</Link></Center>;
+  const book = j.islands.find((i) => i.cat.id === cat)!;
+  const cur = j.current; // เล่มที่กำลังอ่าน
+  const isCurrent = cur?.cat.id === cat;
+  const left = book.total - book.learned;
+  const started = book.learned > 0;
+  const due = j.due ?? 0;
+  const sets = Math.max(1, Math.ceil(book.total / WORDS_PER_DAY));
+  const setNo = Math.min(sets, Math.floor(book.learned / WORDS_PER_DAY) + 1);
+  const todayDone = todayCount >= WORDS_PER_DAY;
+  const nextWord = book.learned + 1;
+
+  // ---- บรรทัดสถานะใต้ปก + แถบ "วันนี้" ----
+  const state = book.passed ? "ผ่านแล้ว" : isCurrent ? (started ? "เล่มที่กำลังอ่าน" : "เล่มใหม่ · ยังไม่เริ่ม") : started ? "อ่านค้างไว้" : "ยังไม่เริ่ม";
+  const progressLine = book.passed
+    ? `ผ่านควิซ ${book.quizBest} / ${QUIZ_TOTAL} · เรียนแล้ว ${book.learned} จาก ${book.total} คำ`
+    : `ชุดที่ ${setNo} จาก ${sets} · เรียนแล้ว ${book.learned} จาก ${book.total} คำ`;
+
+  let today: { title: string; note: string };
+  if (book.total === 0) today = { title: "หมวดนี้กำลังเติมคำศัพท์", note: "ลองเปิดเล่มอื่นก่อนนะ" };
+  else if (book.passed)
+    today = cur
+      ? { title: "ผ่านหมวดนี้แล้ว", note: `เล่มที่อ่านอยู่ตอนนี้คือหมวด ${cur.cat.id}${left > 0 ? ` · เล่มนี้ยังเหลืออีก ${left} คำ อ่านเพิ่มได้` : ""}` }
+      : { title: "ผ่านหมวดนี้แล้ว", note: "ผ่านครบทุกหมวดแล้ว กลับมาฝึกได้เสมอ" };
+  else if (!isCurrent && cur)
+    today = { title: `เล่มที่อ่านอยู่คือหมวด ${cur.cat.id}`, note: "คำใหม่ในแผนวันนี้มาจากเล่มนั้น · เล่มนี้เปิดอ่านได้เหมือนกัน" };
+  else if (left === 0) today = { title: "เรียนครบทั้งเล่มแล้ว", note: `ทำควิซท้ายหมวด ผ่าน ${QUIZ_PASS} จาก ${QUIZ_TOTAL} ข้อ` };
+  else if (todayDone) today = { title: "วันนี้เรียนคำใหม่ครบแล้ว", note: "คำชุดต่อไปมาพรุ่งนี้ วันนี้ฝึกต่อได้" };
+  else {
+    const n = Math.min(WORDS_PER_DAY - todayCount, left);
+    today = { title: `วันนี้ คำใหม่ ${n} คำ`, note: `คำที่ ${nextWord} ถึง ${nextWord + n - 1}` };
+  }
+
+  // ---- สารบัญ ----
+  const practiceOpen = started;
+  const quizOpen = started && prevQuizPassed;
+  const quizLockNote = !started ? "เปิดหลังเรียนคำแรก" : `เปิดเมื่อผ่านควิซหมวด ${cat - 1}`;
+
+  // ---- ปุ่มหลัก (ปุ่มเดียว) ----
+  let main: { label: string; href: string };
+  if (book.total === 0) main = { label: "กลับหน้าวันนี้", href: "/" };
+  else if (book.passed) main = cur ? { label: `ไปเล่มที่อ่านอยู่ · หมวด ${cur.cat.id}`, href: `/learn/category?cat=${cur.cat.id}` } : { label: "ฝึกหมวดนี้", href: `/practice?cat=${cat}` };
+  else if (isCurrent && started && due > 0) main = { label: "ทำแผนวันนี้ · เริ่มที่ทวนคำ", href: "/review" };
+  else if (left === 0) main = quizOpen ? { label: "ทำควิซท้ายหมวด", href: `/quiz?cat=${cat}` } : { label: "ฝึกหมวดนี้", href: `/practice?cat=${cat}` };
+  else if (isCurrent && todayDone) main = { label: "ฝึกหมวดนี้", href: `/practice?cat=${cat}` };
+  else main = { label: started ? `เรียนต่อ · คำที่ ${nextWord}` : "เริ่มเล่มนี้ · คำที่ 1", href: `/flashcards?cat=${cat}` };
+
+  const wordsRowIsNow = !book.passed && left > 0 && (isCurrent || main.href.startsWith("/flashcards"));
 
   return (
-    <div className="flex flex-col gap-4 p-5">
-      {/* หัวหมวด */}
-      <div>
-        <Link href="/" className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600">
-          <Icon name="arrowLeft" className="h-3.5 w-3.5" /> ทุกหมวด
-        </Link>
-        <div className="mt-2 flex items-center gap-3">
-          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-ocean-50 text-ocean-700">
-            <Icon name={meta.icon} className="h-6 w-6" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-ocean-500">เรื่องที่เรียน</div>
-            <h1 className="font-[family-name:var(--font-display)] text-lg font-bold text-ink">
-              หมวด {meta.id} · {meta.name}
-            </h1>
-            <p className="text-xs text-slate-500">{meta.desc}</p>
-          </div>
-        </div>
-        <div className="mt-3 flex items-center gap-2">
-          <ProgressBar value={learned} max={ids.length || 1} tone="correct" label={`ความคืบหน้าหมวด ${meta.name}`} />
-          <span className="shrink-0 text-xs tabular-nums text-slate-400">เรียนแล้ว {learned}/{ids.length} คำ</span>
-        </div>
-      </div>
-
-      {/* คะแนนรายทักษะของหมวดนี้ — กรอบที่อาจารย์ย้ำ: หมวด = เรื่อง, ในหมวดต้องฝึกหลายทักษะ */}
-      <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-        <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-sm font-semibold text-slate-600">ทักษะในหมวดนี้</h2>
-          {contentSkills && (
-            <span className="text-xs text-slate-400">
-              รวม <span className="font-bold tabular-nums text-ink">{overall(contentSkills)}%</span>
+    <>
+      <TopBar title={`หมวด ${cat}`} backHref="/" />
+      <div className="flex flex-1 flex-col gap-5 px-5 pb-4 pt-2">
+        {/* ปก + ชื่อเล่ม */}
+        <div className="flex items-center gap-[18px]">
+          <BookCover book={cat} size="lg" reading={isCurrent && !book.passed} passed={book.passed} />
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <span className="text-[13px] leading-[18px] text-ink-3">{state}</span>
+            <h1 className="font-[family-name:var(--font-display)] text-[23px] font-medium leading-8">{meta.name}</h1>
+            <span className="text-[13px] leading-[18px] text-ink-3">
+              {book.total} คำ · ควิซท้ายหมวด {QUIZ_TOTAL} ข้อ
             </span>
-          )}
+            <span
+              role="progressbar"
+              aria-label={`เรียนแล้ว ${book.learned} จาก ${book.total} คำ`}
+              aria-valuemin={0}
+              aria-valuemax={book.total}
+              aria-valuenow={book.learned}
+              className="mt-1 block h-2 overflow-hidden rounded bg-sand"
+            >
+              <span className="block h-2 rounded bg-honey" style={{ width: `${book.total ? (book.learned / book.total) * 100 : 0}%` }} />
+            </span>
+            <span className="text-[13px] leading-[18px] text-ink-3">{progressLine}</span>
+          </div>
         </div>
-        {contentSkills ? (
-          <SkillBars scores={contentSkills} size="sm" />
-        ) : (
-          <p className="rounded-xl bg-ocean-50 p-3 text-xs leading-relaxed text-slate-500">
-            ยังไม่มีคะแนนของหมวดนี้ — เรียนคำศัพท์แล้วลองฝึกฟัง/อ่าน/เรียงประโยคดู แล้วคะแนนรายทักษะจะขึ้นตรงนี้
-          </p>
+
+        {/* แถบ "วันนี้" */}
+        <div className="flex items-center gap-3 rounded-[18px] bg-sand-soft py-3 pl-2.5 pr-4">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="#D9A441" stroke="#3E2A1E" strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true" className="shrink-0 p-2">
+            <path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z" />
+          </svg>
+          <div className="flex min-w-0 flex-col">
+            <span className="text-base font-semibold leading-6">{today.title}</span>
+            <span className="text-[13px] leading-[18px] text-ink-3">{today.note}</span>
+          </div>
+        </div>
+
+        {/* สารบัญ */}
+        {book.total > 0 && (
+          <section aria-label="สารบัญ" className="flex flex-col rounded-[22px] border-[1.5px] border-line bg-card px-4 py-2">
+            <h2 className="pb-1 pt-2 font-[family-name:var(--font-display)] text-[19px] font-medium leading-7">สารบัญ</h2>
+            <div className="flex flex-col divide-y divide-dashed divide-line">
+            <Row
+              href={`/flashcards?cat=${cat}`}
+              icon={ICON.words}
+              title={book.passed && left > 0 ? `คำที่ยังไม่ได้เรียน ${left} คำ` : left === 0 ? "คำศัพท์ทั้งเล่ม" : "เรียนคำใหม่"}
+              note={
+                book.passed && left > 0
+                  ? "อ่านเพิ่มได้ ไม่อยู่ในแผนวันนี้"
+                  : left === 0
+                    ? `เรียนครบ ${book.total} คำแล้ว เปิดดูซ้ำได้`
+                    : `${book.learned} / ${book.total} คำ${isCurrent && started ? " · กำลังอ่าน" : ""}`
+              }
+              now={wordsRowIsNow}
+              tag={wordsRowIsNow ? (!started ? "เริ่มที่นี่" : isCurrent ? (todayDone ? "พรุ่งนี้มีคำใหม่" : "ในแผนวันนี้") : "อ่านต่อ") : undefined}
+            />
+            <Row
+              href={practiceOpen ? `/practice?cat=${cat}` : undefined}
+              icon={ICON.practice}
+              title="ฝึก"
+              note={practiceOpen ? "ฟัง อ่าน เรียงประโยค" : "เปิดหลังเรียนคำแรก"}
+            />
+            <Row
+              href={quizOpen ? `/quiz?cat=${cat}` : undefined}
+              icon={ICON.quiz}
+              title="ควิซท้ายหมวด"
+              note={
+                !quizOpen
+                  ? quizLockNote
+                  : book.quizBest !== null
+                    ? `${book.passed ? "ผ่าน" : "ทำได้"} ${book.quizBest} / ${QUIZ_TOTAL}${book.passed ? "" : ` · ผ่านที่ ${QUIZ_PASS} ข้อ`}`
+                    : `${QUIZ_TOTAL} ข้อ · เปิดแล้ว`
+              }
+            />
+            </div>
+          </section>
         )}
-      </section>
-
-      {/* หมวดยังไม่มีคำ → ไม่เปิดกิจกรรมให้เดินเข้าทางตัน */}
-      {ids.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center text-sm text-slate-400">
-          หมวดนี้กำลังเติมคำศัพท์ — ลองหมวดอื่นก่อนนะ
-        </div>
-      )}
-
-      {/* เมนูกิจกรรม — เรียงตามลำดับแนะนำ แต่กดอะไรก่อนก็ได้ */}
-      {ids.length > 0 && (<>
-      <ActivityCard
-        href={`/flashcards?cat=${cat}`}
-        icon="cards"
-        title="เรียนคำศัพท์"
-        desc="เปิดบัตรคำทีละใบ ฟังเสียง พลิกดูคำแปล"
-        badge={learned === 0 ? "เริ่มที่นี่" : undefined}
-        primary
-      />
-      {/* ฝึก 4 ทักษะ → เมนูทักษะ (/practice?group=) · รายการแบบฝึกมาจาก lib/practice-menu.ts ชุดเดียวกับเมนูฝึก */}
-      {practiceMenu().map((g) => (
-        <ActivityCard
-          key={g.id}
-          href={groupMenuHref(g.id, cat)}
-          icon={g.icon}
-          title={g.pageTitle}
-          desc={`${g.items.map((i) => i.title).join(" · ")}${g.note ? ` (${g.note})` : ""}`}
-        />
-      ))}
-      {/* เกมทวนคำ — อยู่ที่นี่ที่เดียว (ไม่ใช่รูปแบบข้อสอบ จึงไม่อยู่ในเมนูทักษะ) */}
-      <ActivityCard
-        href={`/match?cat=${cat}`}
-        icon="sparkles"
-        title="เกมจับคู่"
-        desc="ทวนคำที่เรียนแล้วแบบสนุก ๆ — จับคู่คำกับคำแปล หรือเสียงกับตัวจีน"
-      />
-      </>)}
-
-      {/* ควิซท้ายหมวด (โมดูล 3) — เปิดเฉพาะหมวดที่มีคำแล้ว · QZ-12: ล็อกจนกว่าจะผ่านควิซหมวดก่อนหน้า */}
-      {ids.length > 0 && quizLocked && (
-        <div className="flex items-center gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-4">
-          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-400">
-            <Icon name="target" className="h-5 w-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 font-medium text-slate-500">
-              ควิซท้ายหมวด
-              <span className="rounded-md bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">ยังไม่เปิด</span>
-            </div>
-            <div className="text-xs text-slate-400">
-              ผ่านควิซหมวด {(cat ?? 1) - 1} ให้ได้ {QUIZ_PASS}/10 ก่อน แล้วควิซหมวดนี้จะเปิดให้เอง — เรียน/ฝึกหมวดนี้ได้ตามปกติ
-            </div>
-          </div>
-        </div>
-      )}
-      {ids.length > 0 && !quizLocked && (
-        <ActivityCard
-          href={`/quiz?cat=${cat}`}
-          icon="target"
-          title="ควิซท้ายหมวด"
-          desc={
-            quizBest !== null
-              ? `คะแนนเก็บ ${quizBest}/10 · สอบใหม่ได้ไม่จำกัด นับครั้งที่ดีที่สุด`
-              : "สอบย่อย 10 ข้อ ผ่านที่ 7 ขึ้นไป — วัดว่าหมวดนี้แน่นหรือยัง"
-          }
-          badge={quizBest !== null && quizBest >= 7 ? "ผ่านแล้ว" : undefined}
-          badgeTone="correct"
-        />
-      )}
-
-      <p className="mt-1 text-center text-xs leading-relaxed text-slate-400">
-        แนะนำ: เรียนคำศัพท์ก่อน แล้วค่อยฝึกฟัง → อ่าน · แต่เลือกแบบไหนก่อนก็ได้ตามสะดวก
-      </p>
-    </div>
+      </div>
+      <FootBar>
+        <Link href={main.href} className="btn-main flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl text-lg">
+          {main.label}
+          <ArrowRightIcon />
+        </Link>
+      </FootBar>
+    </>
   );
 }
 
-function ActivityCard({
+function Row({
   href,
   icon,
   title,
-  desc,
-  badge,
-  badgeTone = "star",
-  primary = false,
+  note,
+  now = false,
+  tag,
 }: {
-  href: string;
-  icon: IconName;
+  /** ไม่ส่ง = ยังล็อก (แสดงกุญแจ + เหตุผลใน note) */
+  href?: string;
+  icon: React.ReactNode;
   title: string;
-  desc: string;
-  badge?: string;
-  badgeTone?: "star" | "correct";
-  primary?: boolean;
+  note: string;
+  now?: boolean;
+  tag?: string;
 }) {
-  return (
-    <Link
-      href={href}
-      className={`flex items-center gap-3 rounded-2xl border p-4 transition active:scale-[0.99] ${
-        primary ? "border-ocean-200 bg-ocean-50/50 hover:border-ocean-400" : "border-slate-100 bg-white hover:border-ocean-300 hover:shadow-sm"
-      }`}
-    >
-      <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${primary ? "bg-ocean-700 text-white" : "bg-ocean-50 text-ocean-700"}`}>
-        <Icon name={icon} className="h-5 w-5" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 font-medium text-slate-700">
-          {title}
-          {badge && (
-            <span className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${badgeTone === "correct" ? "bg-correct text-white" : "bg-star text-ink"}`}>
-              {badge}
-            </span>
-          )}
-        </div>
-        <div className="text-xs text-slate-400">{desc}</div>
-      </div>
-      <Icon name="arrowRight" className="h-4 w-4 shrink-0 text-slate-300" />
-    </Link>
+  const locked = !href;
+  const body = (
+    <>
+      <span
+        aria-hidden="true"
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] ${
+          now ? "bg-bamboo text-on-bamboo" : locked ? "bg-sand-soft text-ink-3" : "bg-sand text-ink-2"
+        }`}
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          {icon}
+        </svg>
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className={`text-base font-semibold leading-6 ${locked ? "text-ink-3" : ""}`}>{title}</span>
+        <span className="text-[13px] leading-[18px] text-ink-3">{note}</span>
+      </span>
+      {tag ? (
+        <span className="whitespace-nowrap rounded-full bg-bamboo-soft px-2.5 py-[3px] text-[13px] font-semibold leading-[18px] text-bamboo">{tag}</span>
+      ) : locked ? (
+        <LockIcon />
+      ) : (
+        <ChevronIcon />
+      )}
+    </>
   );
+  const cls = "flex min-h-[68px] items-center gap-3.5";
+  return locked ? <div className={cls}>{body}</div> : <Link href={href} className={cls}>{body}</Link>;
 }
 
 // อ่าน ?cat= ผ่าน useSearchParams — key ตาม query ให้เปลี่ยนหมวดแล้ว state รีเซ็ตเสมอ
-export default function CategoryMenu() {
+export default function CategoryPage() {
   return (
-    <Suspense fallback={<Center>กำลังโหลด...</Center>}>
-      <CategoryMenuFromQuery />
+    <Suspense fallback={<Center>กำลังเปิดเล่ม...</Center>}>
+      <CategoryFromQuery />
     </Suspense>
   );
 }
 
-function CategoryMenuFromQuery() {
+function CategoryFromQuery() {
   const sp = useSearchParams();
   const cat = Number(sp.get("cat")) || null;
-  return <CategoryMenuInner key={sp.toString()} cat={cat} />;
+  return <CategoryInner key={sp.toString()} cat={cat} />;
 }
