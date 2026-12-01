@@ -81,30 +81,32 @@ export function buildPretestSet(words: Word[]): PreItem[] {
 
 // ---------- ทำค้างไว้ (กลับมาทำต่อได้ภายในวันเดียวกัน · ข้ามวันต้องเริ่มใหม่) ----------
 
-const RUN_KEY = "xh_pretest_run_v1";
+export type TestKind = "pre" | "post";
+const RUN_KEY: Record<TestKind, string> = { pre: "xh_pretest_run_v1", post: "xh_posttest_run_v1" };
+const POST_KEY = "xh_posttest_v1";
 /** คำตอบรายข้อ: ตัวเลือกที่กด · null = กด "ไม่รู้" */
 export type PreRun = { day: string; startedAt: number; answers: (string | null)[] };
 
-export function loadRun(): PreRun | null {
+export function loadRun(kind: TestKind): PreRun | null {
   try {
-    const raw = window.localStorage.getItem(RUN_KEY);
+    const raw = window.localStorage.getItem(RUN_KEY[kind]);
     return raw ? (JSON.parse(raw) as PreRun) : null;
   } catch {
     return null;
   }
 }
 
-export function saveRun(r: PreRun): void {
+export function saveRun(kind: TestKind, r: PreRun): void {
   try {
-    window.localStorage.setItem(RUN_KEY, JSON.stringify(r));
+    window.localStorage.setItem(RUN_KEY[kind], JSON.stringify(r));
   } catch {
     /* เก็บไม่ได้ — ทำต่อได้จนปิดหน้า */
   }
 }
 
-export function clearRun(): void {
+export function clearRun(kind: TestKind): void {
   try {
-    window.localStorage.removeItem(RUN_KEY);
+    window.localStorage.removeItem(RUN_KEY[kind]);
   } catch {
     /* ไม่เป็นไร */
   }
@@ -116,7 +118,7 @@ export const isToday = (r: PreRun, now: number) => r.day === dayKey(now);
 
 const pct = (got: number, total: number) => (total ? Math.round((got / total) * 100) : 0);
 
-export function gradePretestRun(items: PreItem[], answers: (string | null)[], startedAt: number, now: number): PretestResult {
+export function gradePretestRun(items: PreItem[], answers: (string | null)[], startedAt: number, now: number, kind: TestKind = "pre"): PretestResult {
   const ok = items.map((it, i) => answers[i] === it.answer);
   const count = (f: (it: PreItem) => boolean) => ({ total: items.filter(f).length, got: items.filter((it, i) => f(it) && ok[i]).length });
   const L = count((it) => it.part === "listen");
@@ -131,6 +133,12 @@ export function gradePretestRun(items: PreItem[], answers: (string | null)[], st
     const x = count((it) => it.part === "read" && it.cat === c);
     return x.total > 0 && x.got === x.total;
   });
+  const cats = Object.fromEntries(
+    [1, 2, 3, 4, 5].map((c) => {
+      const x = count((it) => it.cat === c);
+      return [c, [x.got, x.total]];
+    }),
+  ) as Record<number, [number, number]>;
   const listening = pct(L.got, L.total);
   const reading = pct(R.got, R.total);
   const r: PretestResult = {
@@ -142,10 +150,18 @@ export function gradePretestRun(items: PreItem[], answers: (string | null)[], st
     v: 2,
     focus,
     skipCats,
+    cats,
     ms: now - startedAt,
   };
-  savePretest(r);
-  clearRun();
+  if (kind === "pre") savePretest(r);
+  else {
+    try {
+      window.localStorage.setItem(POST_KEY, JSON.stringify(r));
+    } catch {
+      /* เก็บไม่ได้ — ยังเห็นผลในรอบนี้ */
+    }
+  }
+  clearRun(kind);
   return r;
 }
 
@@ -174,4 +190,26 @@ export function saveLevel(id: LevelId): void {
   } catch {
     /* ไม่เป็นไร */
   }
+}
+
+// ---------- ข้อสอบหลังเรียน (FE-01: ชุดเดียวกับก่อนเรียน · FE-15: เปิดเมื่อผ่านควิซครบ 5 หมวด หรือครบ 10 วันนับจากข้อสอบก่อนเรียน · ทำได้ครั้งเดียว) ----------
+
+export const POST_AFTER_DAYS = 10;
+
+export function loadPosttest(): PretestResult | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(POST_KEY);
+    return raw ? (JSON.parse(raw) as PretestResult) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** ข้อสอบหลังเรียนเปิดหรือยัง · daysLeft = อีกกี่วันจะครบ 10 วัน (0 = ครบแล้ว) */
+export function posttestGate(pre: PretestResult | null, passedCats: number, now: number): { open: boolean; daysLeft: number } {
+  if (!pre) return { open: false, daysLeft: POST_AFTER_DAYS };
+  const days = Math.floor((now - pre.ts) / 86_400_000);
+  const daysLeft = Math.max(0, POST_AFTER_DAYS - days);
+  return { open: passedCats >= 5 || daysLeft === 0, daysLeft };
 }

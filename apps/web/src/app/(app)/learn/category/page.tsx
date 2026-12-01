@@ -20,6 +20,7 @@ import { BookCover } from "@/components/BookCover";
 import { ArrowRightIcon, ChevronIcon, FootBar, LockIcon, TopBar } from "@/components/Screen";
 import { foundationGate, loadFoundation } from "@/lib/foundation";
 import { loadPretest } from "@/data/mockData";
+import { supabase } from "@/lib/supabase";
 
 const ICON = {
   words: (
@@ -42,6 +43,7 @@ function CategoryInner({ cat }: { cat: number | null }) {
   const j = useJourney();
   const [todayCount, setTodayCount] = useState(0);
   const [foundLocked, setFoundLocked] = useState(false);
+  const [sentenceCount, setSentenceCount] = useState(0); // ประโยคที่ทีมอนุมัติของหมวดนี้ (มี = ฝึกเรียงประโยคแยกได้)
   const [skippable, setSkippable] = useState(false); // ส่วนอ่านของข้อสอบก่อนเรียนถูกหมด → ข้ามได้ ควิซเปิดทันที (FE-03)
 
   useEffect(() => {
@@ -50,6 +52,18 @@ function CategoryInner({ cat }: { cat: number | null }) {
       setFoundLocked(foundationGate(loadFoundation(), false) === "required");
       setSkippable(cat !== null && (loadPretest()?.skipCats ?? []).includes(cat));
     });
+  }, [cat]);
+
+  useEffect(() => {
+    if (!cat) return;
+    let alive = true;
+    (async () => {
+      const { count } = await supabase.from("sentences").select("id", { count: "exact", head: true }).eq("status", "approved").eq("category", cat);
+      if (alive) setSentenceCount(count ?? 0);
+    })();
+    return () => {
+      alive = false;
+    };
   }, [cat]);
 
   const meta = CATEGORIES.find((c) => c.id === cat);
@@ -194,8 +208,29 @@ function CategoryInner({ cat }: { cat: number | null }) {
               href={practiceOpen ? `/practice/set?cat=${cat}` : undefined}
               icon={ICON.practice}
               title="ฝึก"
-              note={practiceOpen ? "ฟัง อ่าน เรียงประโยค" : "เปิดหลังเรียนคำแรก"}
+              note={practiceOpen ? "ชุดรวม 10 ข้อ · ฟัง อ่าน เรียงประโยค" : "เปิดหลังเรียนคำแรก"}
             />
+            {/* ฝึกทีละทักษะ — เพิ่มจากร่างตะวัน (บอล 2 ธ.ค.: หน้าหมวดควรเลือกทักษะที่จะฝึกได้ · ตรงกรอบอาจารย์ เนื้อหา × ทักษะ) */}
+            {practiceOpen && (
+              <div className="flex flex-wrap items-center gap-2 pb-3 pl-[58px] pr-1" aria-label="ฝึกทีละทักษะ">
+                <span className="w-full text-[13px] text-ink-3">หรือฝึกทีละทักษะ</span>
+                {(
+                  [
+                    ["listen", "ฟัง"],
+                    ["read", "อ่าน"],
+                    ...(sentenceCount > 0 ? [["order", "เรียงประโยค"]] : []),
+                  ] as [string, string][]
+                ).map(([k, label]) => (
+                  <Link
+                    key={k}
+                    href={`/practice/set?cat=${cat}&skill=${k}`}
+                    className="flex min-h-9 items-center rounded-full border-[1.5px] border-line bg-card px-3.5 text-sm font-semibold text-bamboo"
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            )}
             <Row
               href={quizOpen ? `/quiz?cat=${cat}` : undefined}
               icon={ICON.quiz}

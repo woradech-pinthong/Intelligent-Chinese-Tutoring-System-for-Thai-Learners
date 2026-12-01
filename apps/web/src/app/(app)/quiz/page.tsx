@@ -335,8 +335,8 @@ function QuizInner({ cat }: { cat: number | null }) {
         <FootBar>
           {pass ? (
             <>
-              <Link href={nextUnpassed ? `/learn/category?cat=${nextUnpassed}` : "/"} className="btn-main flex min-h-14 w-full items-center justify-center rounded-2xl text-lg">
-                {nextUnpassed ? `เรียนหมวด ${nextUnpassed} ต่อ` : "กลับหน้าวันนี้"}
+              <Link href={nextUnpassed ? `/learn/category?cat=${nextUnpassed}` : "/all-done"} className="btn-main flex min-h-14 w-full items-center justify-center rounded-2xl text-lg">
+                {nextUnpassed ? `เรียนหมวด ${nextUnpassed} ต่อ` : "ไปต่อ"}
               </Link>
               <Link href={exitHref} className="btn-second flex min-h-14 w-full items-center justify-center rounded-2xl text-[17px]">
                 กลับหน้าหมวด {cat}

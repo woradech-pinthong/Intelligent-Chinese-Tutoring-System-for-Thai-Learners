@@ -158,6 +158,8 @@ export type PretestResult = {
   focus?: { tone: [number, number]; retro: [number, number] };
   /** หมวดที่ทำส่วนอ่านถูกหมด → ข้ามได้ (FE-03) */
   skipCats?: number[];
+  /** คะแนนรายหมวด [ถูก, ทั้งหมด] (ใช้เทียบก่อน–หลังเรียน) */
+  cats?: Record<number, [number, number]>;
   /** เวลาที่ใช้ทำ (ms) */
   ms?: number;
 };

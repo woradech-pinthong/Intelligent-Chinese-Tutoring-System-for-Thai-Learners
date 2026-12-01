@@ -65,7 +65,7 @@ function orderItem(s: Sentence): Item {
   return { kind: "order", sentence: s, tiles };
 }
 
-function buildSet(words: Word[], learned: Set<number>, sentences: Sentence[]): Item[] {
+function buildSet(words: Word[], learned: Set<number>, sentences: Sentence[], only: Kind | null): Item[] {
   const withMeaning = words.filter((w) => w.meaning_th && w.meaning_th.trim());
   const prefer = (arr: Word[]) => {
     const l = arr.filter((w) => learned.has(w.id));
@@ -74,6 +74,10 @@ function buildSet(words: Word[], learned: Set<number>, sentences: Sentence[]): I
   const readPool = prefer(withMeaning);
   const listenPool = prefer(withMeaning.filter((w) => w.audio_path));
   if (readPool.length < 4) return [];
+  // ฝึกทีละทักษะ (?skill=) — เลือกจากหน้าหมวด: ทั้งชุดเป็นแบบเดียว · เรียงประโยคมีเท่าที่ทีมอนุมัติไว้ของหมวดนั้น
+  if (only === "order") return shuffle(sentences).slice(0, N_ITEMS).map(orderItem);
+  if (only === "listen") return listenPool.length >= 4 ? shuffle(listenPool).slice(0, N_ITEMS).map((w) => mcq("listen", w, listenPool)) : [];
+  if (only === "read") return shuffle(readPool).slice(0, N_ITEMS).map((w) => mcq("read", w, readPool));
   const orders = shuffle(sentences).slice(0, RECIPE.order);
   const short = RECIPE.order - orders.length; // ประโยคไม่พอ → เติมข้อฟัง/อ่าน
   const canListen = listenPool.length >= 4;
@@ -94,7 +98,7 @@ function buildSet(words: Word[], learned: Set<number>, sentences: Sentence[]): I
 
 type Result = { kind: Kind; ok: boolean; retryOk: boolean | null };
 
-function PracticeSetInner({ cat }: { cat: number }) {
+function PracticeSetInner({ cat, only }: { cat: number; only: Kind | null }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<Item[] | null>(null);
@@ -126,12 +130,12 @@ function PracticeSetInner({ cat }: { cat: number }) {
       else {
         const ws = w.data as Word[];
         const ss = !s.error && s.data ? (s.data as Sentence[]).filter((x) => Array.isArray(x.tokens) && x.tokens.length > 1) : [];
-        setItems(buildSet(ws, new Set(Object.keys(loadCards()).map(Number)), ss));
+        setItems(buildSet(ws, new Set(Object.keys(loadCards()).map(Number)), ss, only));
         startRef.current = Date.now();
       }
       setLoading(false);
     })();
-  }, [cat]);
+  }, [cat, only]);
 
   const meta = CATEGORIES.find((c) => c.id === cat);
   const itemIdx = phase === "retry" ? retryList[pos] : pos;
@@ -565,5 +569,7 @@ export default function PracticeSetPage() {
 function PracticeSetFromQuery() {
   const sp = useSearchParams();
   const cat = Number(sp.get("cat")) || 1;
-  return <PracticeSetInner key={sp.toString()} cat={cat} />;
+  const skill = sp.get("skill");
+  const only = skill === "listen" || skill === "read" || skill === "order" ? skill : null;
+  return <PracticeSetInner key={sp.toString()} cat={cat} only={only} />;
 }

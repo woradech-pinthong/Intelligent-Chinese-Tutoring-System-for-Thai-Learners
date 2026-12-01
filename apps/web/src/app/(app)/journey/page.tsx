@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useJourney } from "@/lib/journey";
 import { loadPretest } from "@/data/mockData";
 import { QUIZ_TOTAL } from "@/lib/quiz";
+import { POST_AFTER_DAYS, loadPosttest } from "@/lib/pretest";
 import { BOOKS } from "@/components/BookCover";
 import { foundationGate, groupPct, loadFoundation, started, type FoundationState } from "@/lib/foundation";
 
@@ -26,10 +27,16 @@ export default function JourneyPage() {
   const j = useJourney();
   const [pretestDone, setPretestDone] = useState<boolean | null>(null);
   const [found, setFound] = useState<FoundationState | null>(null);
+  const [postDone, setPostDone] = useState(false);
+  const [preTs, setPreTs] = useState<number | null>(null);
+  const [nowTs, setNowTs] = useState(0);
   useEffect(() => {
     queueMicrotask(() => {
       setPretestDone(loadPretest() !== null);
       setFound(loadFoundation());
+      setPostDone(loadPosttest() !== null);
+      setPreTs(loadPretest()?.ts ?? null);
+      setNowTs(Date.now());
     });
   }, []);
 
@@ -49,6 +56,8 @@ export default function JourneyPage() {
             : "พินอิน วรรณยุกต์ ฝึกหูแยกเสียง · ไม่บังคับ ฝึกได้ทุกเมื่อ";
 
   const passed = j.islands.filter((i) => i.passed).length;
+  // ข้อสอบหลังเรียน (FE-15): เปิดเมื่อผ่านควิซครบ 5 หมวด หรือครบ 10 วันนับจากข้อสอบก่อนเรียน
+  const postOpen = preTs !== null && (passed >= 5 || nowTs - preTs >= POST_AFTER_DAYS * 86_400_000);
   const stops: Stop[] = [
     {
       key: "pre",
@@ -75,7 +84,11 @@ export default function JourneyPage() {
         state: b.passed ? "done" : now ? "now" : "todo",
       };
     }),
-    { key: "post", title: "ข้อสอบหลังเรียน", note: "ยังล็อก · เปิดเมื่อผ่านควิซครบ 5 หมวด หรือครบ 10 วันนับจากข้อสอบก่อนเรียน", state: "todo" },
+    postDone
+      ? { key: "post", href: "/posttest", title: "ข้อสอบหลังเรียน", note: "ทำแล้ว · ดูผลเทียบกับวันแรก", state: "done" }
+      : postOpen
+        ? { key: "post", href: "/posttest", title: "ข้อสอบหลังเรียน", note: "เปิดให้ทำแล้ว · ทำได้ครั้งเดียว · ชุดเดียวกับข้อสอบก่อนเรียน", state: passed >= j.islands.length ? "now" : "todo" }
+        : { key: "post", href: pretestDone ? "/posttest" : undefined, title: "ข้อสอบหลังเรียน", note: "ยังล็อก · เปิดเมื่อผ่านควิซครบ 5 หมวด หรือครบ 10 วันนับจากข้อสอบก่อนเรียน", state: "todo" },
     { key: "hsk", href: "/mock-test", title: "ข้อสอบ HSK 1", note: "เลือกทำได้ ไม่บังคับ", state: "todo" },
   ];
 

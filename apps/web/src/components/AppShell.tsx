@@ -43,7 +43,7 @@ const NAV: { href: string; label: string; icon: React.ReactNode }[] = [
 
 // จอชั้นในที่วาดใหม่ตามร่างแล้ว — มีแถบบน (ย้อนกลับ) กับแถบล่าง (ปุ่มหลัก) ของตัวเอง จึงไม่วางหัว 星航 กับเมนูล่างซ้อน
 // เพิ่มเส้นทางเข้ารายการนี้เมื่อวาดจอนั้นใหม่เสร็จ (จอที่ยังไม่ได้วาดใหม่ยังต้องพึ่งเมนูล่างในการออก)
-const OWN_CHROME = ["/learn/category", "/learn/word", "/review", "/practice/set", "/quiz", "/cards/list", "/cards/search", "/cards/word", "/progress", "/settings", "/help", "/foundation", "/games", "/match", "/pretest", "/day-done"];
+const OWN_CHROME = ["/learn/category", "/learn/word", "/review", "/practice/set", "/quiz", "/cards/list", "/cards/search", "/cards/word", "/progress", "/settings", "/help", "/foundation", "/games", "/match", "/pretest", "/day-done", "/posttest", "/all-done"];
 
 const DAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
 const MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
