@@ -99,10 +99,10 @@ function CategoryInner({ cat }: { cat: number | null }) {
   // ---- ปุ่มหลัก (ปุ่มเดียว) ----
   let main: { label: string; href: string };
   if (book.total === 0) main = { label: "กลับหน้าวันนี้", href: "/" };
-  else if (book.passed) main = cur ? { label: `ไปเล่มที่อ่านอยู่ · หมวด ${cur.cat.id}`, href: `/learn/category?cat=${cur.cat.id}` } : { label: "ฝึกหมวดนี้", href: `/practice?cat=${cat}` };
+  else if (book.passed) main = cur ? { label: `ไปเล่มที่อ่านอยู่ · หมวด ${cur.cat.id}`, href: `/learn/category?cat=${cur.cat.id}` } : { label: "ฝึกหมวดนี้", href: `/practice/set?cat=${cat}` };
   else if (isCurrent && started && due > 0) main = { label: "ทำแผนวันนี้ · เริ่มที่ทวนคำ", href: "/review" };
-  else if (left === 0) main = quizOpen ? { label: "ทำควิซท้ายหมวด", href: `/quiz?cat=${cat}` } : { label: "ฝึกหมวดนี้", href: `/practice?cat=${cat}` };
-  else if (isCurrent && todayDone) main = { label: "ฝึกหมวดนี้", href: `/practice?cat=${cat}` };
+  else if (left === 0) main = quizOpen ? { label: "ทำควิซท้ายหมวด", href: `/quiz?cat=${cat}` } : { label: "ฝึกหมวดนี้", href: `/practice/set?cat=${cat}` };
+  else if (isCurrent && todayDone) main = { label: "ฝึกหมวดนี้", href: `/practice/set?cat=${cat}` };
   else main = { label: started ? `เรียนต่อ · คำที่ ${nextWord}` : "เริ่มเล่มนี้ · คำที่ 1", href: `/learn/word?cat=${cat}` };
 
   const wordsRowIsNow = !book.passed && left > 0 && (isCurrent || main.href.startsWith("/learn/word"));
@@ -165,7 +165,7 @@ function CategoryInner({ cat }: { cat: number | null }) {
               tag={wordsRowIsNow ? (!started ? "เริ่มที่นี่" : isCurrent ? (todayDone ? "พรุ่งนี้มีคำใหม่" : "ในแผนวันนี้") : "อ่านต่อ") : undefined}
             />
             <Row
-              href={practiceOpen ? `/practice?cat=${cat}` : undefined}
+              href={practiceOpen ? `/practice/set?cat=${cat}` : undefined}
               icon={ICON.practice}
               title="ฝึก"
               note={practiceOpen ? "ฟัง อ่าน เรียงประโยค" : "เปิดหลังเรียนคำแรก"}
