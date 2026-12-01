@@ -49,6 +49,20 @@ export default function HelpPage() {
             <span className="text-sm leading-[21px] text-ink-3">กำลังทำที่เก็บข้อความให้ทีมเปิดอ่านได้ ระหว่างนี้ถ้าเจอคำ เสียง หรือข้อสอบผิด บอกผู้ดูแลที่ชวนคุณมาใช้ได้เลย</span>
           </div>
         </section>
+
+        {/* เครดิตเสียง — เงื่อนไขของสัญญาอนุญาต CC BY-SA ต้องบอกผู้อัดและสัญญาอนุญาต */}
+        <section className="flex flex-col gap-2">
+          <div className="px-1.5 text-[13px] font-semibold leading-5 text-ink-3">เครดิตเสียง</div>
+          <div className="flex flex-col gap-1 rounded-[18px] bg-sand-soft px-4 py-3.5 text-sm leading-[21px] text-ink-3">
+            <span>
+              เสียงอ่านคำบางคำเป็นเสียงคนจริง อัดโดย Yue Tan (มหาวิทยาลัย Caen พ.ศ. 2552) เผยแพร่ภายใต้สัญญาอนุญาต Creative Commons แสดงที่มา-อนุญาตแบบเดียวกัน 3.0 (CC BY-SA 3.0) ปรับความดังให้เท่ากับเสียงอื่นในแอป
+            </span>
+            <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noreferrer" className="self-start font-semibold text-bamboo underline underline-offset-4">
+              ดูชุดเสียงต้นฉบับ
+            </a>
+            <span>เสียงคำและประโยคที่เหลือเป็นเสียงสังเคราะห์</span>
+          </div>
+        </section>
       </div>
     </>
   );
