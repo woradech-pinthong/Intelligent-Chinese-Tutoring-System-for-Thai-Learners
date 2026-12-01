@@ -15,6 +15,7 @@ import { supabase, audioUrl, type Word } from "@/lib/supabase";
 import { CATEGORIES } from "@/data/categories";
 import { loadPretest, type PretestResult } from "@/data/mockData";
 import { Mascot } from "@/components/Mascot";
+import { LoadError, LoadingScreen } from "@/components/SystemState";
 import { Pinyin } from "@/components/Pinyin";
 import { BOOKS } from "@/components/BookCover";
 import { GroupLabel } from "@/components/EarGoal";
@@ -183,14 +184,8 @@ function Pretest({ wantDay1 }: { wantDay1: boolean }) {
     setAudio("idle");
   }
 
-  if (error)
-    return (
-      <>
-        <TopBar title="ข้อสอบก่อนเรียน" backHref="/" />
-        <p className="mt-10 px-6 text-center text-ink-2">โหลดข้อสอบไม่ได้ ลองเปิดใหม่อีกครั้ง</p>
-      </>
-    );
-  if (!stage || !words) return <div className="flex-1" aria-busy="true" />;
+  if (error) return <LoadError />;
+  if (!stage || !words) return <LoadingScreen />;
 
   // ---------- คำถามแรกเข้า (ข้อเดียว) ----------
   if (stage === "level") {
@@ -491,7 +486,7 @@ function Pretest({ wantDay1 }: { wantDay1: boolean }) {
     );
   }
 
-  if (!result) return <div className="flex-1" aria-busy="true" />;
+  if (!result) return <LoadingScreen />;
   const listening = result.skills.listening;
   const reading = result.skills.reading;
   const mode = listening < 40 ? "must" : listening < 60 ? "should" : "ready";

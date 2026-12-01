@@ -21,7 +21,7 @@ import { Center, ErrorState } from "@/components/Feedback";
 import { Mascot } from "@/components/Mascot";
 import { FootBar } from "@/components/Screen";
 
-function ReviewInner({ quiet }: { quiet: boolean }) {
+function ReviewInner({ quiet, max }: { quiet: boolean; max: number | null }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [queue, setQueue] = useState<Word[]>([]);
@@ -43,7 +43,9 @@ function ReviewInner({ quiet }: { quiet: boolean }) {
       else {
         const ws = data as Word[];
         const byId = new Map(ws.map((w) => [w.id, w]));
-        const due = buildQueue(ws.map((w) => w.id)).due.map((id) => byId.get(id)).filter((w): w is Word => !!w);
+        // ?max= : วันกลับมาหลังหายไป ทวนไม่เกินจำนวนนี้ ที่เหลือยกไปวันถัดไป (FE-08)
+        const all = buildQueue(ws.map((w) => w.id)).due.map((id) => byId.get(id)).filter((w): w is Word => !!w);
+        const due = max ? all.slice(0, max) : all;
         setQueue(due);
         setTotal(due.length);
         // เล่มที่กำลังอ่าน = หมวดแรกที่ยังไม่ผ่านควิซ — ใช้บอกว่า "ต่อไป: คำใหม่" ไปที่ไหน
@@ -51,7 +53,7 @@ function ReviewInner({ quiet }: { quiet: boolean }) {
       }
       setLoading(false);
     })();
-  }, []);
+  }, [max]);
 
   const card = queue[idx] as Word | undefined;
 
@@ -217,5 +219,5 @@ export default function ReviewPage() {
 
 function ReviewFromQuery() {
   const sp = useSearchParams();
-  return <ReviewInner quiet={sp.get("quiet") === "1"} />;
+  return <ReviewInner quiet={sp.get("quiet") === "1"} max={Number(sp.get("max")) || null} />;
 }

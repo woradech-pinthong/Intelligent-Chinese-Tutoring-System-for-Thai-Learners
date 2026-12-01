@@ -15,6 +15,7 @@ import { loadPretest } from "@/data/mockData";
 import { WORDS_PER_DAY, learnedTodayCount } from "@/lib/daily";
 import { loadRounds, type Round } from "@/lib/progress";
 import { EarGoals } from "@/components/EarGoal";
+import { COMEBACK_REVIEW_MAX, reviewedTodayCount, touchVisit } from "@/lib/visit";
 import { EAR_MINI, EAR_SET, earDoneToday, foundationGate, loadFoundation, nextStage, type FoundationState } from "@/lib/foundation";
 
 type Step = { title: React.ReactNode; note?: string; href: string; done: boolean };
@@ -42,6 +43,8 @@ export default function Home() {
   const [rounds, setRounds] = useState<Round[]>([]);
   const [found, setFound] = useState<FoundationState | null>(null);
   const [nowTs, setNowTs] = useState(0);
+  const [away, setAway] = useState(0); // จำนวนวันที่หายไป (≥3 = จอกลับมาหลังหายไป · FE-08)
+  const [reviewedToday, setReviewedToday] = useState(0);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -50,6 +53,8 @@ export default function Home() {
       setRounds(loadRounds());
       setFound(loadFoundation());
       setNowTs(Date.now());
+      setAway(touchVisit(Date.now()));
+      setReviewedToday(reviewedTodayCount(Date.now()));
     });
   }, []);
 
@@ -62,7 +67,9 @@ export default function Home() {
   // ผลฟังของข้อสอบก่อนเรียนต่ำกว่า 40% → ช่วงปูพื้นฐานเสียง หมวด 1–5 ยังล็อก (สมุดกฎ FE-02 · ร่าง Home-Foundation)
   if (ready && found && foundationGate(found, j.learnedWords > 0) === "required") return <FoundationHome j={j} found={found} nowTs={nowTs} />;
 
-  const steps = ready ? buildSteps(j, cur, todayCount, rounds, found, nowTs) : [];
+  const comeback = away > 0 && j.learnedWords > 0;
+  const steps = ready ? buildSteps(j, cur, todayCount, rounds, found, nowTs, comeback, reviewedToday) : [];
+  const carry = comeback && (j.due ?? 0) > COMEBACK_REVIEW_MAX && reviewedToday < COMEBACK_REVIEW_MAX ? (j.due ?? 0) - COMEBACK_REVIEW_MAX : 0;
   const next = steps.find((s) => !s.done) ?? null;
   const allDone = ready && steps.length > 0 && !next;
   const remaining = j.islands.filter((i) => !i.passed).reduce((s, i) => s + (i.total - i.learned), 0);
@@ -75,14 +82,16 @@ export default function Home() {
         <Mascot className="h-[84px] w-[84px] shrink-0" mood={allDone ? "celebrate" : "greet"} shadow sparkle={!allDone} />
         <div className="mb-2.5 flex flex-1 flex-col gap-1 rounded-[20px] rounded-bl-md border-[1.5px] border-line bg-card px-4 py-3.5">
           <h1 className="font-[family-name:var(--font-display)] text-[23px] font-medium leading-8">
-            {allDone ? "วันนี้ครบแล้ว" : j.learnedWords === 0 ? "พร้อมเริ่มแล้ว" : "สวัสดี กลับมาแล้วนะ"}
+            {allDone ? "วันนี้ครบแล้ว" : comeback ? "กลับมาแล้ว ดีใจที่เจอกันอีก" : j.learnedWords === 0 ? "พร้อมเริ่มแล้ว" : "สวัสดี กลับมาแล้วนะ"}
           </h1>
           <span className="text-sm leading-[21px] text-ink-3">
             {!ready
               ? "กำลังจัดแผนวันนี้ให้"
               : allDone
                 ? "เก่งมาก พรุ่งนี้ค่อยมาต่อ"
-                : `เสี่ยวซิงจัดแผนให้แล้ว วันนี้มี ${steps.length} ขั้น${steps[0] && !steps[0].done && j.due ? " ทวนก่อนแล้วค่อยไปคำใหม่" : ""}`}
+                : comeback
+                  ? `หายไป ${away} วัน ต่อจากเดิมได้เลย`
+                  : `เสี่ยวซิงจัดแผนให้แล้ว วันนี้มี ${steps.length} ขั้น${steps[0] && !steps[0].done && j.due ? " ทวนก่อนแล้วค่อยไปคำใหม่" : ""}`}
           </span>
         </div>
       </div>
@@ -122,15 +131,21 @@ export default function Home() {
                 );
               })}
             </ol>
+            {carry > 0 && (
+              <div className="mt-1 flex flex-col gap-0.5 rounded-[18px] bg-sand-soft px-4 py-3 text-[15px] leading-[22px]">
+                <span className="font-semibold">ไม่ต้องรีบทวนให้หมดวันนี้</span>
+                <span className="text-ink-3">อีก {carry} คำ ยกไปพรุ่งนี้</span>
+              </div>
+            )}
             {next ? (
               <Link href={next.href} className="btn-main mt-2.5 flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl text-lg">
                 {steps.some((s) => s.done) ? "ทำต่อ" : "เริ่มวันนี้"}
                 <ArrowRight />
               </Link>
             ) : null}
-            {next && next.href === "/review" ? (
+            {next && next.href.startsWith("/review") ? (
               <div className="mt-1 flex justify-center">
-                <Link href="/review?quiet=1" className="flex min-h-11 items-center gap-1.5 text-sm text-ink-2">
+                <Link href={`${next.href}${next.href.includes("?") ? "&" : "?"}quiet=1`} className="flex min-h-11 items-center gap-1.5 text-sm text-ink-2">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
                     <path d="M4 14h3v5H4zM17 14h3v5h-3z" />
@@ -141,9 +156,14 @@ export default function Home() {
               </div>
             ) : null}
             {next ? null : (
-              <p className="mt-1 flex items-center gap-2 rounded-2xl bg-sand-soft px-4 py-3 text-sm text-ink-2">
-                พรุ่งนี้มีคำใหม่อีก {WORDS_PER_DAY} คำรออยู่
-              </p>
+              <>
+                <p className="mt-1 flex items-center gap-2 rounded-2xl bg-sand-soft px-4 py-3 text-sm text-ink-2">
+                  พรุ่งนี้มีคำใหม่อีก {WORDS_PER_DAY} คำรออยู่
+                </p>
+                <Link href="/day-done" className="flex min-h-11 items-center justify-center text-sm font-semibold text-bamboo">
+                  ดูสรุปวันนี้ ›
+                </Link>
+              </>
             )}
           </>
         )}
@@ -261,17 +281,22 @@ function buildSteps(
   rounds: Round[],
   found: FoundationState | null,
   nowTs: number,
+  comeback: boolean,
+  reviewedToday: number,
 ): Step[] {
   const steps: Step[] = [];
   const due = j.due ?? 0;
 
   // ขั้น 1 ทวน — มีเมื่อเคยเรียนคำมาแล้ว
   if (j.learnedWords > 0) {
+    // กลับมาหลังหายไป: วันนี้ทวนไม่เกิน 30 คำ ที่เหลือยกไปวันถัดไป (FE-08)
+    const capped = comeback && due > COMEBACK_REVIEW_MAX;
+    const cappedDone = comeback && reviewedToday >= COMEBACK_REVIEW_MAX;
     steps.push({
-      title: due > 0 ? `ทวนคำ ${due} คำ` : "ทวนคำ",
-      note: due > 0 ? "ทวนตอนที่กำลังจะลืม จำได้นานที่สุด" : "วันนี้ไม่มีคำค้างทวน",
-      href: "/review",
-      done: due === 0,
+      title: cappedDone ? "ทวนคำ" : due > 0 ? `ทวนคำ ${capped ? COMEBACK_REVIEW_MAX : due} คำ` : "ทวนคำ",
+      note: cappedDone ? `วันนี้ทวนแล้ว ${reviewedToday} คำ ที่เหลือยกไปพรุ่งนี้` : capped ? `จากที่ค้าง ${due} คำ` : due > 0 ? "ทวนตอนที่กำลังจะลืม จำได้นานที่สุด" : "วันนี้ไม่มีคำค้างทวน",
+      href: capped ? `/review?max=${COMEBACK_REVIEW_MAX}` : "/review",
+      done: due === 0 || cappedDone,
     });
   }
 

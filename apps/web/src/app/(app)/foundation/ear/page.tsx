@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { supabase, audioUrl, type Word } from "@/lib/supabase";
 import { Mascot } from "@/components/Mascot";
+import { LoadError, LoadingScreen } from "@/components/SystemState";
 import { EarGoals } from "@/components/EarGoal";
 import { ArrowRightIcon } from "@/components/Screen";
 import { audioRate, toggleAudioRate, playAtUserRate } from "@/lib/daily";
@@ -99,13 +100,8 @@ function Ear({ size }: { size: number }) {
     if (picked !== null) nextRef.current?.focus({ preventScroll: true });
   }, [picked]);
 
-  if (error)
-    return (
-      <Shell>
-        <p className="mt-10 px-6 text-center text-ink-2">โหลดชุดฝึกหูไม่ได้ ลองเปิดใหม่อีกครั้ง</p>
-      </Shell>
-    );
-  if (!items || !state) return <div className="flex-1" aria-busy="true" />;
+  if (error) return <LoadError />;
+  if (!items || !state) return <LoadingScreen />;
   if (!items.length)
     return (
       <Shell>

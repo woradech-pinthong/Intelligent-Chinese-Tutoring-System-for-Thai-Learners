@@ -12,6 +12,7 @@ import Link from "next/link";
 import { supabase, audioUrl, type Word } from "@/lib/supabase";
 import { Pinyin } from "@/components/Pinyin";
 import { Mascot } from "@/components/Mascot";
+import { LoadError, LoadingScreen } from "@/components/SystemState";
 import { Combo, GameFoot, GameTop, Stars, Tile } from "@/components/GameBits";
 import { ChevronIcon, TopBar } from "@/components/Screen";
 import { loadCards } from "@/lib/fsrs";
@@ -158,14 +159,8 @@ function MatchInner({ cat, plan }: { cat: number | null; plan: boolean }) {
   const exitHref = plan ? "/games?plan=1" : cat ? `/learn/category?cat=${cat}` : "/games";
   const title = "จับคู่เสียงกับความหมาย";
 
-  if (error)
-    return (
-      <>
-        <TopBar title={title} backHref={exitHref} />
-        <p className="mt-10 px-6 text-center text-ink-2">โหลดเกมไม่ได้ ลองเปิดใหม่อีกครั้ง</p>
-      </>
-    );
-  if (!words) return <div className="flex-1" aria-busy="true" />;
+  if (error) return <LoadError />;
+  if (!words) return <LoadingScreen />;
 
   if (!board)
     return (
@@ -238,7 +233,7 @@ function MatchInner({ cat, plan }: { cat: number | null; plan: boolean }) {
         <div className="sticky bottom-0 z-20 flex flex-col gap-3 border-t-[1.5px] border-line bg-card px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-3">
           {plan ? (
             <>
-              <Link href="/" className="btn-main flex min-h-14 w-full items-center justify-center rounded-2xl text-lg">
+              <Link href="/day-done" className="btn-main flex min-h-14 w-full items-center justify-center rounded-2xl text-lg">
                 จบวันนี้
               </Link>
               <button type="button" onClick={restart} className="btn-second flex min-h-[52px] w-full items-center justify-center rounded-2xl text-base">

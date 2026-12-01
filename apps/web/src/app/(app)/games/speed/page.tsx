@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase, audioUrl, type Word } from "@/lib/supabase";
 import { Mascot } from "@/components/Mascot";
+import { LoadError, LoadingScreen } from "@/components/SystemState";
 import { Combo, GameFoot, GameTop, Tile } from "@/components/GameBits";
 import { TopBar } from "@/components/Screen";
 import { shuffle } from "@/lib/random";
@@ -181,14 +182,15 @@ function Speed({ plan }: { plan: boolean }) {
 
   const exitHref = plan ? "/games?plan=1" : "/games";
 
-  if (error || (pool && !pool.length))
+  if (error) return <LoadError />;
+  if (pool && !pool.length)
     return (
       <>
         <TopBar title="แยกเสียงเร็ว" backHref={exitHref} />
-        <p className="mt-10 px-6 text-center text-ink-2">{error ? "โหลดเกมไม่ได้ ลองเปิดใหม่อีกครั้ง" : "ยังไม่มีคำที่มีไฟล์เสียงให้เล่น"}</p>
+        <p className="mt-10 px-6 text-center text-ink-2">ยังไม่มีคำที่มีไฟล์เสียงให้เล่น</p>
       </>
     );
-  if (!pool) return <div className="flex-1" aria-busy="true" />;
+  if (!pool) return <LoadingScreen />;
 
   if (phase === "done" && done) {
     return (
@@ -213,7 +215,7 @@ function Speed({ plan }: { plan: boolean }) {
         </div>
         <div className="sticky bottom-0 z-20 flex flex-col gap-3 border-t-[1.5px] border-line bg-card px-5 pb-[max(env(safe-area-inset-bottom),20px)] pt-3">
           {plan ? (
-            <Link href="/" className="btn-main flex min-h-14 w-full items-center justify-center rounded-2xl text-lg">
+            <Link href="/day-done" className="btn-main flex min-h-14 w-full items-center justify-center rounded-2xl text-lg">
               จบวันนี้
             </Link>
           ) : (

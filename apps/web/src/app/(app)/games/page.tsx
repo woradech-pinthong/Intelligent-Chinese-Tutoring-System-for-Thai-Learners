@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { TopBar } from "@/components/Screen";
 import { Mascot } from "@/components/Mascot";
+import { LoadingScreen } from "@/components/SystemState";
 import { Stars } from "@/components/GameBits";
 import { useJourney } from "@/lib/journey";
 import { loadFoundation } from "@/lib/foundation";
@@ -67,7 +68,7 @@ function GamesInner() {
     });
   }, [j.loading, canMatch]);
 
-  if (!stats || !rec) return <div className="flex-1" aria-busy="true" />;
+  if (!stats || !rec) return <LoadingScreen />;
 
   const q = plan ? "?plan=1" : "";
   const games = {
