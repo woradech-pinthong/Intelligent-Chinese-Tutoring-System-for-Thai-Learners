@@ -413,7 +413,7 @@ function PracticeSetInner({ cat }: { cat: number }) {
                   type="button"
                   disabled={answered}
                   onClick={() => choose(c.id)}
-                  className={`relative flex min-h-[72px] flex-col items-center justify-center gap-0.5 rounded-[18px] p-2.5 text-center font-[family-name:var(--font-display)] text-lg font-medium ${cls}`}
+                  className={`relative flex min-h-[72px] flex-col items-center justify-center gap-0.5 rounded-[18px] p-2.5 text-center font-[family-name:var(--font-display)] font-medium ${c.meaning_th.length > 14 ? "pt-7 text-[15px] leading-[21px]" : "text-lg"} ${cls}`}
                 >
                   <span className="absolute left-2.5 top-2 font-[family-name:var(--font-thai)] text-[13px] font-semibold text-ink-3">{KEYS[i]}</span>
                   {c.meaning_th}

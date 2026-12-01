@@ -219,7 +219,7 @@ function LearnWordInner({ cat, extra }: { cat: number; extra: boolean }) {
                   type="button"
                   disabled={answered}
                   onClick={() => setCheck({ ...check, picked: o })}
-                  className={`relative flex min-h-[72px] flex-col items-center justify-center gap-0.5 rounded-[18px] p-2.5 text-center font-[family-name:var(--font-display)] text-lg font-medium ${cls}`}
+                  className={`relative flex min-h-[72px] flex-col items-center justify-center gap-0.5 rounded-[18px] p-2.5 text-center font-[family-name:var(--font-display)] font-medium ${o.length > 14 ? "pt-7 text-[15px] leading-[21px]" : "text-lg"} ${cls}`}
                 >
                   <span className="absolute left-2.5 top-2 font-[family-name:var(--font-thai)] text-[13px] font-semibold text-ink-3">{KEYS[i]}</span>
                   {o}
