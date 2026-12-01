@@ -19,7 +19,7 @@ import { logAttempt } from "@/lib/attempts-outbox";
 import { audioRate, toggleAudioRate, playAtUserRate } from "@/lib/daily";
 import { Icon, type IconName } from "@/components/Icon";
 import { Pinyin } from "@/components/Pinyin";
-import { Mascot, MascotSays } from "@/components/Mascot";
+import { Mascot } from "@/components/Mascot";
 import { ProgressBar } from "@/components/ProgressBar";
 import { FeedbackCard } from "@/components/FeedbackCard";
 import { MockBadge } from "@/components/MockBadge";
@@ -210,9 +210,6 @@ function PictureRound({ mode, words, onAgain }: { mode: PicMode; words: PicWord[
         <ProgressBar className="mt-2" size="lg" value={qi} max={questions.length} label="ความคืบหน้าในรอบเลือกรูป" />
       </div>
 
-      {mode === "listen" && !answered && qi === 0 && (
-        <MascotSays mascotClassName="h-10 w-10">ฟังคำแล้วแตะรูปที่ตรงกันนะ ⭐</MascotSays>
-      )}
 
       {/* โจทย์ */}
       <div className="flex flex-col items-center justify-center rounded-3xl border border-slate-100 bg-white p-5 shadow-sm">

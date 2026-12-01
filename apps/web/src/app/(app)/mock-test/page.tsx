@@ -103,7 +103,7 @@ function MockTestInner({ levelId }: { levelId: LevelId }) {
           </div>
           <div className="relative mt-4 grid grid-cols-2 gap-3">
             <div className="rounded-xl bg-white/10 p-3 text-center">
-              <div className="font-[family-name:var(--font-display)] text-2xl font-bold tabular-nums">{MOCK_TEST_META.totalQuestions}</div>
+              <div className="font-[family-name:var(--font-display)] text-2xl font-bold tabular-nums">{PRETEST_QUESTIONS.length}</div>
               <div className="text-[11px] text-ocean-100">ข้อ</div>
             </div>
             <div className="rounded-xl bg-white/10 p-3 text-center">
@@ -145,10 +145,6 @@ function MockTestInner({ levelId }: { levelId: LevelId }) {
         >
           เริ่มทำข้อสอบ
         </button>
-
-        <p className="text-center text-[11px] leading-relaxed text-slate-400">
-          เดโม: ชุดนี้แสดงจริง {PRETEST_QUESTIONS.length} ข้อ · ชุดเต็ม {MOCK_TEST_META.totalQuestions} ข้อรอออกแบบพร้อมชุด pre-test
-        </p>
       </div>
     );
   }

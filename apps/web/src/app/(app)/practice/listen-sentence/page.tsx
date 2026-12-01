@@ -13,7 +13,7 @@ import { MenuLink } from "@/components/MenuLink";
 import { SENTENCES, draftSentenceRef, type SentenceItem } from "@/data/sentences";
 import { FeedbackCard } from "@/components/FeedbackCard";
 import { Icon } from "@/components/Icon";
-import { Mascot, MascotSays } from "@/components/Mascot";
+import { Mascot } from "@/components/Mascot";
 import { Pinyin } from "@/components/Pinyin";
 import { ProgressBar } from "@/components/ProgressBar";
 import { shuffle } from "@/lib/random";
@@ -135,10 +135,7 @@ export default function ListenSentence() {
           <p className="mt-1 text-sm text-slate-400">
             ฟังประโยคจีน → ตัดสินว่าข้อความภาษาไทยตรงกับที่ได้ยินไหม · {N_QUESTIONS} ข้อ/รอบ · ฟังซ้ำได้ไม่จำกัด
           </p>
-          <TempVoiceBadge className="mt-2" />
         </header>
-
-        <MascotSays>ไม่ต้องแปลทุกคำ — จับคำสำคัญให้ได้ก็พอ เหมือนข้อสอบฟัง HSK 1 ⭐</MascotSays>
 
         {voice === false && <NoVoice onRetry={retryVoice} />}
         {voice === null && <p className="text-center text-xs text-slate-400">กำลังเช็กเสียงภาษาจีนในเครื่อง…</p>}
@@ -228,9 +225,6 @@ export default function ListenSentence() {
         <ProgressBar className="mt-2" size="lg" value={qi} max={questions.length} label="ความคืบหน้าในรอบฟังประโยค" />
       </div>
 
-      {!answered && (
-        <MascotSays mascotClassName="h-10 w-10">ฟังประโยค แล้วดูว่าข้อความด้านล่างตรงกับที่ได้ยินไหม ⭐</MascotSays>
-      )}
 
       {/* โจทย์: เสียงอย่างเดียว (PR-02) — ตอบแล้วค่อยเผยประโยค */}
       <div className="flex flex-col items-center rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">

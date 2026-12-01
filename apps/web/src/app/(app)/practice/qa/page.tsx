@@ -14,7 +14,7 @@ import { saveRound } from "@/lib/progress";
 import { logAttempt } from "@/lib/attempts-outbox";
 import { Icon } from "@/components/Icon";
 import { Pinyin } from "@/components/Pinyin";
-import { Mascot, MascotSays } from "@/components/Mascot";
+import { Mascot } from "@/components/Mascot";
 import { ProgressBar } from "@/components/ProgressBar";
 import { FeedbackCard } from "@/components/FeedbackCard";
 import { MockBadge } from "@/components/MockBadge";
@@ -131,9 +131,6 @@ function QARound({ onAgain }: { onAgain: () => void }) {
         <ProgressBar className="mt-2" size="lg" value={qi} max={items.length} label="ความคืบหน้าในรอบจับคู่ถาม-ตอบ" />
       </div>
 
-      {qi === 0 && !answered && (
-        <MascotSays mascotClassName="h-10 w-10">อ่านคำถาม แล้วเลือกคำตอบที่เข้ากันที่สุดนะ ⭐</MascotSays>
-      )}
 
       {/* คำถาม (อ่านอย่างเดียว ไม่มีเสียง — PR-06) */}
       <div className="flex flex-col items-center rounded-3xl border border-slate-100 bg-white p-5 text-center shadow-sm">

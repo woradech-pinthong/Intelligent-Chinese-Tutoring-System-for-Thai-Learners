@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { SENTENCES, SENTENCES_REVIEWED, draftSentenceRef, type SentenceItem } from "@/data/sentences";
 // คำอธิบายสำหรับผู้เรียน (ไฟล์เล็ก) — ไม่ import คลัง Thai-L1 JSON (~140 KB) เข้า bundle แรกของ /practice
-import { DRAFT_NOTE_TH, kcTip } from "@/data/kc-tips";
+import { kcTip } from "@/data/kc-tips";
 import { saveRound } from "@/lib/progress";
 import { logAttempt } from "@/lib/attempts-outbox";
 import { shuffle } from "@/lib/random";
@@ -377,7 +377,6 @@ export default function SentenceOrder({ onExit }: { onExit: () => void }) {
             <div className="mt-3 border-t border-star/30 pt-3 text-xs leading-relaxed text-slate-600">
               <span className="font-semibold text-star-ink">เคล็ดลับ: </span>
               {tip}
-              <span className="ml-1 text-[10px] text-slate-400">({DRAFT_NOTE_TH})</span>
             </div>
           )}
         </div>

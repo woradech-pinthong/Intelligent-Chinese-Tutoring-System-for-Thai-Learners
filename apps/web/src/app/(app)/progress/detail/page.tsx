@@ -25,7 +25,7 @@ import {
   type OutboxStats,
 } from "@/lib/attempts-outbox";
 import type { AnySkillCode } from "@/data/thaiL1";
-import { DRAFT_NOTE_TH, kcTip } from "@/data/kc-tips";
+import { kcTip } from "@/data/kc-tips";
 import { loadCards } from "@/lib/fsrs";
 import { Icon } from "@/components/Icon";
 import { ProgressBar } from "@/components/ProgressBar";
@@ -79,7 +79,7 @@ export default function Progress() {
             return {
               key: code,
               label: l1.SKILL_LABEL_TH[code as AnySkillCode] ?? code,
-              detail: tip ? `${tip} (${DRAFT_NOTE_TH})` : undefined,
+              detail: tip ?? undefined,
               b,
             };
           })
@@ -124,7 +124,7 @@ export default function Progress() {
                 <span className="text-slate-600">
                   {sk.label}
                   {isDemo(sk.mode) && (
-                    <span className="ml-1.5 rounded bg-amber-50 px-1 py-px text-[10px] font-semibold text-amber-800">เดโม · ไม่นับ</span>
+                    <span className="ml-1.5 rounded bg-amber-50 px-1 py-px text-[10px] font-semibold text-amber-800">ไม่นับคะแนน</span>
                   )}
                 </span>
                 <span className="tabular-nums text-slate-400">
@@ -209,7 +209,7 @@ export default function Progress() {
                   >
                     {scored ? `${r.correct}/${r.total}` : `ฝึกพูด ${r.total} คำ`}
                     <span className="ml-1 text-xs font-normal text-slate-400">
-                      {!scored ? "ไม่นับคะแนน" : demo ? "เดโม" : `${pct}%`}
+                      {!scored || demo ? "ไม่นับคะแนน" : `${pct}%`}
                     </span>
                   </div>
                 </div>
@@ -268,7 +268,7 @@ export default function Progress() {
             </p>
           )}
           <p className="mt-3 border-t border-slate-100 pt-2 text-[11px] leading-relaxed text-slate-400">
-            ตอนนี้เก็บไว้ในเครื่องนี้ก่อน · เมื่อมีระบบล็อกอิน คำตอบเหล่านี้จะส่งขึ้นฐานข้อมูลให้เอง (ยกเว้นข้อจากเนื้อหาสมมุติและฉบับร่าง)
+            ตอนนี้เก็บไว้ในเครื่องนี้ก่อน
           </p>
         </div>
       </section>

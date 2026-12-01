@@ -22,18 +22,9 @@ import {
   type HubGroup,
   type MenuGroup,
   type MenuItem,
-  type MenuStatus,
 } from "@/lib/practice-menu";
 import { Icon } from "@/components/Icon";
 
-const STATUS: Record<MenuStatus, { label: string; cls: string; legend: string }> = {
-  ready: { label: "พร้อม", cls: "bg-emerald-50 text-emerald-700", legend: "ใช้คำศัพท์จริงจากคลัง HSK 1 ที่ตรวจแล้ว (ข้อฟังใช้ไฟล์เสียงจริง)" },
-  demo: { label: "เดโม", cls: "bg-amber-50 text-amber-800", legend: "ใช้ได้ แต่เสียงยังเป็นเสียงอ่านอัตโนมัติจากเครื่อง (รอเสียงจริง)" },
-  draft: { label: "ร่าง", cls: "bg-slate-100 text-slate-600", legend: "เนื้อหาฉบับร่าง (ประโยค / คู่เสียง) รอครูตรวจความถูกต้อง" },
-  mock: { label: "เนื้อหาสมมุติ", cls: "bg-star-soft text-star-ink", legend: "เนื้อหาตัวอย่างไว้ลองใช้ ยังไม่ใช่ข้อสอบจริง" },
-  tempimg: { label: "รูปชั่วคราว", cls: "bg-ocean-50 text-ocean-700", legend: "ใช้อีโมจิแทนรูปจริงไปก่อน" },
-  beta: { label: "ทดลอง", cls: "bg-coral-soft text-rose-700", legend: "ระบบฟังเสียงพูดยังเช็กได้คร่าว ๆ จึงไม่นับคะแนน" },
-};
 
 export type PracticeHubProps = {
   cat: number | null;
@@ -88,13 +79,11 @@ export default function PracticeHub(p: PracticeHubProps) {
             <SkillCard key={g.id} group={g} href={groupMenuHref(g.id, p.cat)} />
           ))}
         </div>
-        <Tip />
       </div>
     );
   }
 
   // ---------- เมนูทักษะ ----------
-  const usedStatus = new Set(focus.items.map((c) => c.status));
   const byCat = focus.items.filter((i) => i.byCategory).map((i) => i.title);
   return (
     <div className="flex flex-col gap-5 p-5">
@@ -132,24 +121,7 @@ export default function PracticeHub(p: PracticeHubProps) {
         </div>
       </section>
 
-      {/* คำอธิบายป้าย */}
-      <section aria-labelledby="hub-legend" className="rounded-2xl border border-slate-100 bg-white p-4">
-        <h2 id="hub-legend" className="mb-2 text-xs font-semibold text-slate-500">
-          ป้ายบนการ์ดหมายถึง
-        </h2>
-        <dl className="flex flex-col gap-1.5 text-[11px] leading-snug text-slate-500">
-          {(Object.keys(STATUS) as MenuStatus[]).filter((s) => usedStatus.has(s)).map((s) => (
-            <div key={s} className="flex items-start gap-2">
-              <dt className="shrink-0">
-                <StatusBadge status={s} />
-              </dt>
-              <dd className="pt-px">{STATUS[s].legend}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
 
-      <Tip />
     </div>
   );
 }
@@ -186,7 +158,6 @@ function HubCard({ item, avail, onStart }: { item: MenuItem; avail: string; onSt
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
           <span className="font-medium text-slate-700">{item.title}</span>
-          <StatusBadge status={item.status} text={item.badge} />
         </span>
         <span className="mt-0.5 block text-xs leading-snug text-slate-500">{item.desc}</span>
         <span className="mt-1 block text-[11px] text-slate-400">{avail}</span>
@@ -205,28 +176,7 @@ function HubCard({ item, avail, onStart }: { item: MenuItem; avail: string; onSt
   );
 }
 
-function StatusBadge({ status, text }: { status: MenuStatus; text?: string }) {
-  return (
-    <span className={`inline-block rounded-md px-1.5 py-0.5 text-[10px] font-bold leading-tight ${STATUS[status].cls}`}>
-      {text ?? STATUS[status].label}
-    </span>
-  );
-}
 
-function Tip() {
-  return (
-    <div className="flex gap-2 rounded-2xl bg-slate-50 p-4 text-xs leading-relaxed text-slate-500">
-      <Icon name="bulb" className="mt-0.5 h-4 w-4 shrink-0 text-xp" />
-      <p>
-        ข้อสอบสุ่มจากคลัง HSK 1 ตรวจตามเฉลยแบบเดียวกับข้อสอบจริง ไม่ใช้ AI เดา (พูดตามเป็นตัวช่วยเช็กคร่าว ๆ
-        ไม่นับคะแนน) · ผลการฝึกจะไปแสดงในหน้า{" "}
-        <Link href="/progress" className="text-ocean-500 underline">
-          ผล
-        </Link>
-      </p>
-    </div>
-  );
-}
 
 // ---------- ตัวเลข "คลังพร้อม" ----------
 
@@ -251,29 +201,29 @@ function countPools(words: Word[], learned: ReadonlySet<number>) {
   };
 }
 
-const ready = (count: number, unit: string) => (count >= 4 ? `คลังพร้อม ${count} ${unit}` : `${unit}ในคลังยังไม่พอ`);
+const ready = (count: number, unit: string) => (count >= 4 ? `${count} ${unit}` : `ยังมี${unit}ไม่พอ`);
 
 function availOf(item: MenuItem, p: PracticeHubProps, n: Pools): string {
-  const S = `คลังพร้อม ${SENTENCES.length} ประโยค`;
+  const S = `${SENTENCES.length} ประโยค`;
   switch (item.id) {
     case "listen":
       return `${ready(p.listenCount, "คำ")} · ตัวเลือก: ${p.listenChoice === "hanzi" ? "ตัวจีน" : "คำแปล"}`;
     case "read":
       return ready(p.readCount, "คำ");
     case "ear":
-      return `คู่เสียงชุดทดลอง ${n.pairs} คู่ · รอครูคัดและฟังยืนยัน`; // PR-05: คู่ปั้นอัตโนมัติ ยังไม่ผ่านการคัด
+      return `${n.pairs} คู่เสียง`; // PR-05: คู่ปั้นอัตโนมัติ ยังไม่ผ่านการคัด
     case "picture-listen":
-      return `คลังพร้อม ${n.pictureListen} รูป`;
+      return `${n.pictureListen} รูป`;
     case "picture-read":
-      return `คลังพร้อม ${n.pictureRead} รูป`;
+      return `${n.pictureRead} รูป`;
     case "truefalse":
       return ready(n.truefalse, "คำ");
     case "dialogue":
-      return `คลังพร้อม ${DIALOGUES.length} บทสนทนา`;
+      return `${DIALOGUES.length} บทสนทนา`;
     case "qa":
-      return `คลังพร้อม ${QA_PAIRS.length} คู่`;
+      return `${QA_PAIRS.length} คู่`;
     case "speak":
-      return `คลังพร้อม ${n.speak} คำ`;
+      return `${n.speak} คำ`;
     default:
       return S; // ฟังประโยค · อ่านประโยค · เติมคำ · เรียงประโยค
   }

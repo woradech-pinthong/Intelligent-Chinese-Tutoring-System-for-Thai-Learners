@@ -20,7 +20,6 @@ import { audioRate, toggleAudioRate } from "@/lib/daily";
 import { speakZh } from "@/lib/speak";
 import { logAttempt } from "@/lib/attempts-outbox";
 import { pickSpeakWords, speakFocus } from "@/lib/thai-l1-rules";
-import { DRAFT_NOTE_TH } from "@/data/kc-tips";
 import {
   asrSupport,
   checkSpeech,
@@ -166,10 +165,6 @@ function Intro({
           แบบเดียวกับข้อสอบพูด HSKK ระดับต้น “ฟังแล้วพูดซ้ำ” · {N_WORDS} คำ/รอบ · ฟังซ้ำได้ไม่จำกัด
         </p>
       </header>
-
-      <MascotSays>
-        ฟังเสียงต้นแบบ แล้วแตะ “พูดตาม” พูดคำนั้นดัง ๆ — จะบอกว่าระบบได้ยินเป็นคำอะไร ถ้าเพี้ยนจะชี้จุดที่คนไทยมักพลาดให้
-      </MascotSays>
 
       <div className="flex flex-col gap-2 rounded-2xl bg-slate-50 p-4 text-xs leading-relaxed text-slate-500">
         <p className="flex gap-2">
@@ -549,7 +544,6 @@ function ResultCard({ check, word }: { check: SpeakCheck; word: Word }) {
           <Icon name="bulb" className="mt-0.5 h-4 w-4 shrink-0 text-star-dark" />
           <span>
             {check.tip_th}
-            {check.tip_draft && <span className="ml-1 text-[10px] text-slate-400">({DRAFT_NOTE_TH})</span>}
           </span>
         </p>
       )}

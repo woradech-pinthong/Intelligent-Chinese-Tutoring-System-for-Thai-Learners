@@ -16,7 +16,7 @@ import { HUB_GROUPS, groupOfStart, type HubGroup } from "@/lib/practice-menu";
 import { Icon } from "@/components/Icon";
 import { Pinyin, PinyinMasked, PinyinToggle } from "@/components/Pinyin";
 import { usePinyinHidden } from "@/lib/pinyin-pref";
-import { Mascot, MascotSays } from "@/components/Mascot";
+import { Mascot } from "@/components/Mascot";
 import { audioRate, toggleAudioRate, playAtUserRate } from "@/lib/daily";
 import { ProgressBar } from "@/components/ProgressBar";
 import { FeedbackCard, type AnswerFace } from "@/components/FeedbackCard";
@@ -302,7 +302,6 @@ function PracticeInner({ cat, modeParam, group }: { cat: number | null; modePara
       </div>
 
       {/* 小星 ช่วยตั้งหลักก่อนฟัง (โหมดฟังเท่านั้น — โหมดอ่านโจทย์ชัดอยู่แล้ว ไม่ต้องมีเสียงรบกวน) */}
-      {mode === "listen" && !answered && <MascotSays mascotClassName="h-10 w-10">ลองฟังให้ดีนะ ⭐</MascotSays>}
 
       {/* โจทย์ */}
       <div className="flex min-h-[34vh] flex-col items-center justify-center rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">

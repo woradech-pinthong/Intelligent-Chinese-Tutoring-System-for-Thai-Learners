@@ -5,7 +5,7 @@
 //   ① ชุดรวม 10 ข้อ (แนะนำ — ปุ่มหลักปุ่มเดียวของจอ)
 //   ② แบบฝึกแยกตามทักษะ ฟัง / อ่าน / เขียน / พูด — รายการเดียวกับเมนูฝึกเดิม (lib/practice-menu)
 //      ฟังคำ · อ่านคำ · เรียงประโยค ใช้จอฝึกแบบใหม่ (ชุดเดียวทั้งชุด 10 ข้อของหมวดนี้) · แบบอื่นเปิดหน้าของตัวเอง
-// แบบฝึกที่เนื้อหายังไม่ผ่านทีม (ร่าง/เดโม/สมมุติ/รูปชั่วคราว) ติดป้ายบอกตรง ๆ และหายไปเองเมื่อ build รอบทดลอง (NEXT_PUBLIC_SHOW_DEMO=0)
+// ไม่แสดงป้ายสถานะภายในของทีม (ร่าง/เดโม/สมมุติ/รูปชั่วคราว) บนจอผู้เรียน (บอล 2 ธ.ค.) — แบบฝึกที่เนื้อหายังไม่ผ่านทีมจะหายไปเองเมื่อ build รอบทดลอง (NEXT_PUBLIC_SHOW_DEMO=0)
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
@@ -15,9 +15,7 @@ import { CATEGORIES } from "@/data/categories";
 import { Center } from "@/components/Feedback";
 import { BOOKS } from "@/components/BookCover";
 import { ArrowRightIcon, ChevronIcon, FootBar, TopBar } from "@/components/Screen";
-import { practiceMenu, rememberPracticeMenu, type MenuItem, type MenuStatus } from "@/lib/practice-menu";
-
-const BADGE: Partial<Record<MenuStatus, string>> = { demo: "เดโม", draft: "ร่าง", mock: "เนื้อหาสมมุติ", tempimg: "รูปชั่วคราว", beta: "ทดลอง" };
+import { practiceMenu, rememberPracticeMenu, type MenuItem } from "@/lib/practice-menu";
 
 function MenuInner({ cat }: { cat: number }) {
   const meta = CATEGORIES.find((c) => c.id === cat);
@@ -44,7 +42,7 @@ function MenuInner({ cat }: { cat: number }) {
       return { href: `${setHref}&skill=order`, note: sentences ? `${Math.min(sentences, 10)} ข้อ · คำในหมวดนี้` : "คำในหมวดนี้" };
     }
     if (item.start) return { href: `${setHref}&skill=${item.start}`, note: "10 ข้อ · คำในหมวดนี้" };
-    return { href: item.href, note: item.badge ?? "รวมคำทุกหมวด" };
+    return { href: item.href, note: item.id === "speak" ? "ไม่นับคะแนน" : "รวมคำทุกหมวด" };
   }
 
   return (
@@ -78,13 +76,11 @@ function MenuInner({ cat }: { cat: number }) {
             <div className="overflow-hidden rounded-[22px] border-[1.5px] border-line bg-card">
               {g.items.map((item, i) => {
                 const t = target(item);
-                const badge = item.start ? undefined : BADGE[item.status];
                 const body = (
                   <>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <span className={`text-base font-semibold leading-6 ${t.href ? "" : "text-ink-3"}`}>{item.title}</span>
-                        {badge && <span className="rounded-full bg-sand px-2 py-px text-[12px] font-semibold leading-[18px] text-ink-2">{badge}</span>}
                       </span>
                       <span className="text-[13px] leading-[19px] text-ink-3">{t.note}</span>
                     </span>
@@ -105,7 +101,7 @@ function MenuInner({ cat }: { cat: number }) {
             </div>
           </section>
         ))}
-        <span className="px-1.5 text-[13px] leading-[19px] text-ink-3">ฝึกไม่นับคะแนนควิซ · แบบที่ติดป้ายคือเนื้อหายังไม่ใช่ฉบับจริง</span>
+        <span className="px-1.5 text-[13px] leading-[19px] text-ink-3">ฝึกไม่นับคะแนนควิซ</span>
       </div>
       <FootBar>
         <Link href={setHref} className="btn-main flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl text-lg">

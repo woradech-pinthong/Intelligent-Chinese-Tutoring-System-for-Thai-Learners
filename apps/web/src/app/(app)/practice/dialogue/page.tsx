@@ -240,7 +240,7 @@ export default function DialoguePractice() {
         </p>
       ) : (
         qi === 0 &&
-        !answered && <MascotSays mascotClassName="h-10 w-10">ฟังให้จบทั้ง A และ B ก่อน แล้วค่อยตอบนะ ⭐</MascotSays>
+        !answered && <MascotSays mascotClassName="h-10 w-10">ฟังให้จบทั้ง A และ B ก่อน แล้วค่อยตอบนะ</MascotSays>
       )}
 
       {/* บทสนทนา (ซ่อนข้อความจนกว่าจะตอบ — PR-02) */}

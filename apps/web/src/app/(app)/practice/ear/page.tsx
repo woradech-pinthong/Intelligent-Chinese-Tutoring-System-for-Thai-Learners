@@ -24,7 +24,7 @@ import { audioRate, toggleAudioRate, playAtUserRate } from "@/lib/daily";
 import { logAttempt } from "@/lib/attempts-outbox";
 import { classifyPair, findMinimalPairs, markTone, toNumbered, variant, type MinimalPair } from "@/lib/thai-l1-rules";
 import { SKILL_LABEL_TH, type KcCode } from "@/data/thaiL1";
-import { DRAFT_NOTE_TH, kcTip } from "@/data/kc-tips";
+import { kcTip } from "@/data/kc-tips";
 
 const N_QUESTIONS = 10;
 const FEW_PAIRS = 6; // ต่ำกว่านี้ = บอกผู้เรียนว่าคู่เสียงยังน้อย (บางคู่วนซ้ำในรอบ)
@@ -102,7 +102,6 @@ export default function EarGame() {
     }
     return m;
   }, [words]);
-  const coverage = useMemo(() => countBy(pairs.map((p) => labelOf(p.kc, p.kind))), [pairs]);
 
   function playWord(w: Word | undefined) {
     if (w?.audio_path) playAtUserRate(audioUrl(w.audio_path)); // ความเร็วตามค่า "ฟังช้า" ที่ผู้เรียนตั้ง
@@ -178,10 +177,6 @@ export default function EarGame() {
           </p>
         </header>
 
-        <MascotSays>
-          คนไทยมักสับสนเสียง 2 กับ 3 และแยกเสียงม้วนลิ้น zh/ch/sh กับ z/c/s ไม่ออก — เกมนี้ฝึกหูเรื่องพวกนี้ (และคู่วรรณยุกต์อื่น ๆ) โดยเฉพาะ ⭐
-        </MascotSays>
-
         <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-ocean-50">
@@ -192,18 +187,6 @@ export default function EarGame() {
               <div className="text-xs text-slate-400">คู่คำที่ต่างกันแค่จุดเดียว เช่น shì / sì หรือ wán / wǎn</div>
             </div>
           </div>
-          {coverage.length > 0 && (
-            <>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {coverage.map(([label, n]) => (
-                  <span key={label} className="rounded-full bg-ocean-50 px-2.5 py-1 text-[11px] text-ocean-700">
-                    {label} · {n} คู่
-                  </span>
-                ))}
-              </div>
-              <p className="mt-1.5 text-[10px] text-slate-400">({DRAFT_NOTE_TH})</p>
-            </>
-          )}
           {pairs.length > 0 && pairs.length < FEW_PAIRS && (
             <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-700">
               คู่เสียงในคลังยังน้อย บางคู่จะวนมาซ้ำในรอบเดียว — ไม่เป็นไร ฟังซ้ำยิ่งแม่น
@@ -224,15 +207,6 @@ export default function EarGame() {
           <Icon name="play" className="h-4 w-4" /> เริ่มฟัง
         </button>
 
-        <div className="flex gap-2 rounded-2xl bg-slate-50 p-4 text-xs leading-relaxed text-slate-500">
-          <Icon name="bulb" className="mt-0.5 h-4 w-4 shrink-0 text-xp" />
-          <p>
-            ไม่ต้องรู้คำแปลก่อนก็เล่นได้ — ตอบแล้วจะเห็นตัวจีน คำแปล และแตะฟังเทียบทั้ง 2 คำได้ · ผลการฝึกไปแสดงในหน้า{" "}
-            <Link href="/progress" className="text-ocean-500 underline">
-              ผล
-            </Link>
-          </p>
-        </div>
       </div>
     );
   }
@@ -273,7 +247,6 @@ export default function EarGame() {
                 </span>
               ))}
             </div>
-            <p className="mt-1.5 text-[10px] text-slate-400">({DRAFT_NOTE_TH})</p>
           </div>
         )}
         <div className="flex w-full gap-3">
@@ -322,8 +295,8 @@ export default function EarGame() {
       {!answered && (
         <MascotSays mascotClassName="h-10 w-10">
           {q.pair.kind === "tone"
-            ? "ตั้งใจฟังวรรณยุกต์ — สูงเรียบ ขึ้น ลงแล้วขึ้น หรือตก ⭐"
-            : "ตั้งใจฟังเสียงต้น — ม้วนลิ้นหรือไม่ม้วน ⭐"}
+            ? "ตั้งใจฟังวรรณยุกต์ — สูงเรียบ ขึ้น ลงแล้วขึ้น หรือตก"
+            : "ตั้งใจฟังเสียงต้น — ม้วนลิ้นหรือไม่ม้วน"}
         </MascotSays>
       )}
 
@@ -455,7 +428,6 @@ function KcTip({ kc, fallback }: { kc?: KcCode; fallback?: string }) {
           <span>{tip}</span>
         </p>
       )}
-      {kc && <p className="mt-1 text-[10px] text-slate-400">({DRAFT_NOTE_TH})</p>}
     </div>
   );
 }
