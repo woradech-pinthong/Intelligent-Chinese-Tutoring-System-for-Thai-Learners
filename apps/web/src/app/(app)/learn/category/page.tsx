@@ -103,9 +103,9 @@ function CategoryInner({ cat }: { cat: number | null }) {
   else if (isCurrent && started && due > 0) main = { label: "ทำแผนวันนี้ · เริ่มที่ทวนคำ", href: "/review" };
   else if (left === 0) main = quizOpen ? { label: "ทำควิซท้ายหมวด", href: `/quiz?cat=${cat}` } : { label: "ฝึกหมวดนี้", href: `/practice?cat=${cat}` };
   else if (isCurrent && todayDone) main = { label: "ฝึกหมวดนี้", href: `/practice?cat=${cat}` };
-  else main = { label: started ? `เรียนต่อ · คำที่ ${nextWord}` : "เริ่มเล่มนี้ · คำที่ 1", href: `/flashcards?cat=${cat}` };
+  else main = { label: started ? `เรียนต่อ · คำที่ ${nextWord}` : "เริ่มเล่มนี้ · คำที่ 1", href: `/learn/word?cat=${cat}` };
 
-  const wordsRowIsNow = !book.passed && left > 0 && (isCurrent || main.href.startsWith("/flashcards"));
+  const wordsRowIsNow = !book.passed && left > 0 && (isCurrent || main.href.startsWith("/learn/word"));
 
   return (
     <>
@@ -151,7 +151,7 @@ function CategoryInner({ cat }: { cat: number | null }) {
             <h2 className="pb-1 pt-2 font-[family-name:var(--font-display)] text-[19px] font-medium leading-7">สารบัญ</h2>
             <div className="flex flex-col divide-y divide-dashed divide-line">
             <Row
-              href={`/flashcards?cat=${cat}`}
+              href={`/learn/word?cat=${cat}`}
               icon={ICON.words}
               title={book.passed && left > 0 ? `คำที่ยังไม่ได้เรียน ${left} คำ` : left === 0 ? "คำศัพท์ทั้งเล่ม" : "เรียนคำใหม่"}
               note={

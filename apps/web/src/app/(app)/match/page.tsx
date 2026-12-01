@@ -162,7 +162,7 @@ function MatchInner({ cat }: { cat: number | null }) {
         )}
         {!enough && (
           <Link
-            href={cat ? `/flashcards?cat=${cat}` : "/flashcards"}
+            href={cat ? `/learn/word?cat=${cat}` : "/flashcards"}
             className="rounded-xl bg-ocean-700 px-4 py-3.5 text-center font-semibold text-white shadow transition hover:bg-ocean-900"
           >
             ไปเรียนคำศัพท์ก่อน

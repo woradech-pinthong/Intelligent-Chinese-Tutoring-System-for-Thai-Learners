@@ -117,7 +117,20 @@ export default function Home() {
                 {steps.some((s) => s.done) ? "ทำต่อ" : "เริ่มวันนี้"}
                 <ArrowRight />
               </Link>
-            ) : (
+            ) : null}
+            {next && next.href === "/review" ? (
+              <div className="mt-1 flex justify-center">
+                <Link href="/review?quiet=1" className="flex min-h-11 items-center gap-1.5 text-sm text-ink-2">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+                    <path d="M4 14h3v5H4zM17 14h3v5h-3z" />
+                    <path d="M3 3l18 18" />
+                  </svg>
+                  ไม่มีหูฟัง
+                </Link>
+              </div>
+            ) : null}
+            {next ? null : (
               <p className="mt-1 flex items-center gap-2 rounded-2xl bg-sand-soft px-4 py-3 text-sm text-ink-2">
                 พรุ่งนี้มีคำใหม่อีก {WORDS_PER_DAY} คำรออยู่
               </p>
@@ -254,7 +267,7 @@ function buildSteps(j: ReturnType<typeof useJourney>, cur: Island | null, todayC
       steps.push({
         title: `คำใหม่ ${n} คำ`,
         note: `หมวด ${cur.cat.id} · คำที่ ${from} ถึง ${Math.min(from + n - 1, cur.total)}`,
-        href: `/flashcards?cat=${cur.cat.id}`,
+        href: `/learn/word?cat=${cur.cat.id}`,
         done: todayCount >= n,
       });
     } else {

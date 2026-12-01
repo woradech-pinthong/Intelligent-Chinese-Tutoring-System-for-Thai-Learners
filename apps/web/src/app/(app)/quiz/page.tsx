@@ -194,7 +194,7 @@ function QuizInner({ cat }: { cat: number | null }) {
         </div>
         <div className="flex flex-col gap-2">
           <Link
-            href={`/flashcards?cat=${cat}`}
+            href={`/learn/word?cat=${cat}`}
             className="btn-main flex min-h-14 items-center justify-center rounded-2xl text-lg"
           >
             เรียนคำแรกของหมวดนี้
